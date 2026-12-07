@@ -4,10 +4,11 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: first P0 adapters implemented.** `modules/mekanism/neoforge/1.21.1` and
-`modules/ae2/neoforge/1.21.1` target NeoForge 1.21.1 and are build-verified against
-Mekanism 10.7.17.83 / AE2 19.2.17. They have not been run in-game yet; see
-`docs/VERSION-MATRIX.md` for status and limits.
+**Status: machine adapters + recipe providers implemented.** `modules/mekanism/neoforge/1.21.1`
+and `modules/ae2/neoforge/1.21.1` target NeoForge 1.21.1 and are build-verified against
+Mekanism 10.7.17.83 / AE2 19.2.17. `modules/recipe-jei`, `modules/recipe-emi` and
+`modules/recipe-mekanism` implement the Tandem `RecipeProvider` SPI with public APIs only.
+They have not been run in-game yet; see `docs/VERSION-MATRIX.md`.
 
 ## Repository boundary
 
@@ -27,6 +28,9 @@ tandem-compat/
     _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
     mekanism/neoforge/1.21.1/      # Mekanism side modes / eject / strict input
     ae2/neoforge/1.21.1/           # AE2 bus filters / part settings
+    recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
+    recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
+    recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
     <mod>/<loader>/<mc-version>/    # one real adapter per combination
   dist/
     ATM10-5.4/                     # distribution slots for modpacks
@@ -45,10 +49,11 @@ tandem-compat/
 | Item | Rule |
 | --- | --- |
 | Module path | `modules/<mod>/<loader>/<target-mc-version>/` |
-| Mod id | `tandem_compat_<mod>` |
+| Mod id | `tandem_compat_<mod>` (recipe modules: `tandem_compat_recipe_<provider>`) |
 | Jar | `tandem-compat-<mod>-<loader>-<mcVersion>-<adapterVersion>.jar` |
-| Provider id | `tandem-compat:<mod>` |
+| Provider id | `tandem-compat:<mod>` (recipe: `tandem-compat:recipe-<provider>`) |
 | Adapter version | independent SemVer per module, starting at `0.1.0` |
+| API version | explicit `apiVersion()` in every provider; must match `tandem_api_version` |
 | Loader | the loader directory (`neoforge`, `forge`, `fabric`) |
 | Target MC | the third path segment, for example `1.21.1` |
 
