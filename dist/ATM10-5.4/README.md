@@ -22,15 +22,37 @@ tandem-compat-<mod>-neoforge-1.21.1-<adapterVersion>.jar
 
 Do not put Fabric/Forge or other Minecraft-version jars in this pack.
 
-## Current build (2026-12-07, not committed)
+The P4 batch adds:
+
+```
+tandem-compat-sophisticatedstorage-neoforge-1.21.1-0.1.0.jar
+tandem-compat-sophisticatedbackpacks-neoforge-1.21.1-0.1.0.jar
+tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar
+```
+
+## Current build (2026-12-08, not committed)
 
 | Jar | Target build | Status |
 | --- | --- | --- |
 | `tandem-compat-mekanism-neoforge-1.21.1-0.1.0.jar` | Mekanism 10.7.17.83 | build-verified only |
 | `tandem-compat-ae2-neoforge-1.21.1-0.1.0.jar` | AE2 19.2.17 | build-verified only |
+| `tandem-compat-sophisticatedstorage-neoforge-1.21.1-0.1.0.jar` | Sophisticated Storage 1.21.1-1.5.16.1369 | build-verified only |
+| `tandem-compat-sophisticatedbackpacks-neoforge-1.21.1-0.1.0.jar` | Sophisticated Backpacks 1.21.1-3.25.14.1410 | build-verified only |
+| `tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar` | Refined Storage 2.0.0 (v2) | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. Rebuild from
 source and re-check `docs/VERSION-MATRIX.md` before shipping.
+
+## P4 adapter limits
+
+| Adapter | Implemented | Requires menu | Deliberately not exposed |
+| --- | --- | --- | --- |
+| Sophisticated Storage | lock, controller counts, upgrade toggles, contents filters, hopper per-side pull/push + input/output filters | no | storage/controller priority (no public API in 1.5.16) |
+| Sophisticated Backpacks | upgrade/pickup toggles, contents filters, battery charge indicator (placed block + item menu) | only for item backpack filters | invented FE charging; charge is done by the battery upgrade tick |
+| Refined Storage v2 | grid status/resources/crafting + sorting/view settings, storage priorities/access/filter modes/void excess, storage/external/importer/exporter/interface filters | yes for grid display settings and all filters | autocrafter priority (package-private) |
+
+All three adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
+Tandem API classes bundled into the adapter jar.
 
 ## Install
 

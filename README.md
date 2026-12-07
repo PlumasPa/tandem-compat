@@ -4,11 +4,12 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine adapters + recipe providers implemented.** `modules/mekanism/neoforge/1.21.1`
-and `modules/ae2/neoforge/1.21.1` target NeoForge 1.21.1 and are build-verified against
-Mekanism 10.7.17.83 / AE2 19.2.17. `modules/recipe-jei`, `modules/recipe-emi` and
-`modules/recipe-mekanism` implement the Tandem `RecipeProvider` SPI with public APIs only.
-They have not been run in-game yet; see `docs/VERSION-MATRIX.md`.
+**Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
+`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
+build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
+`modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
+`RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
+`docs/VERSION-MATRIX.md`.
 
 ## Repository boundary
 
@@ -28,6 +29,9 @@ tandem-compat/
     _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
     mekanism/neoforge/1.21.1/      # Mekanism side modes / eject / strict input
     ae2/neoforge/1.21.1/           # AE2 bus filters / part settings
+    sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
+    sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
+    refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
