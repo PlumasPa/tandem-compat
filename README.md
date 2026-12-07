@@ -4,8 +4,10 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: skeleton only.** There is no Mekanism, AE2 or other domain logic yet. Adapters will be
-implemented after the Tandem core API freezes and the research results land.
+**Status: first P0 adapters implemented.** `modules/mekanism/neoforge/1.21.1` and
+`modules/ae2/neoforge/1.21.1` target NeoForge 1.21.1 and are build-verified against
+Mekanism 10.7.17.83 / AE2 19.2.17. They have not been run in-game yet; see
+`docs/VERSION-MATRIX.md` for status and limits.
 
 ## Repository boundary
 
@@ -23,13 +25,15 @@ implemented after the Tandem core API freezes and the research results land.
 tandem-compat/
   modules/
     _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
+    mekanism/neoforge/1.21.1/      # Mekanism side modes / eject / strict input
+    ae2/neoforge/1.21.1/           # AE2 bus filters / part settings
     <mod>/<loader>/<mc-version>/    # one real adapter per combination
   dist/
     ATM10-5.4/                     # distribution slots for modpacks
     ATM9-1.20.1/
   docs/
     ADDING-A-COMPAT.md
-    VERSION-MATRIX.md              # filled from research (currently empty)
+    VERSION-MATRIX.md              # adapter status, target ranges and notes
     RELEASE.md
   libs/
     tandem-api-<version>.jar       # first-party compile-only API contract
@@ -83,8 +87,9 @@ Requirements: JDK 21 and the Gradle wrapper (Gradle 8.12 is pinned).
 The Tandem API jar must exist at `libs/tandem-api-<version>.jar`. It is first-party and tracked; see
 [libs/README.md](libs/README.md) for how to refresh it from the sibling `tandem` repository.
 
-CI (`.github/workflows/build.yml`) is a placeholder matrix that builds every discovered module on
-Ubuntu and Windows. It contains no secrets and does not publish.
+CI (`.github/workflows/build.yml`) builds the template and every discovered module that has its
+compile-only target jar in `libs/` on Ubuntu and Windows. Modules without a target jar are skipped
+because their sources cannot resolve the target API. It contains no secrets and does not publish.
 
 ## Distribution priority
 

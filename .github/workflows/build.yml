@@ -34,11 +34,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build all discovered compat modules
+      - name: Build the template and every module with its target jar present
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace
+          # Real adapters import the target mod, which is compile-only and never committed.
+          # Build a module only when its libs/ directory actually contains a target jar;
+          # the template has no target imports and is always built.
+          TASKS=":modules:_template:build"
+          for libs in modules/*/*/*/libs; do
+            [ -d "$libs" ] || continue
+            if compgen -G "$libs/*.jar" > /dev/null; then
+              module="${libs#modules/}"
+              module="${module%/libs}"
+              IFS='/' read -r mod loader mc <<< "$module"
+              TASKS="$TASKS :modules:$mod:$loader:$mc:build"
+            fi
+          done
+          echo "Gradle tasks: $TASKS"
+          ./gradlew $TASKS --no-daemon --stacktrace
 
       - name: Upload compat jars
         uses: actions/upload-artifact@v4

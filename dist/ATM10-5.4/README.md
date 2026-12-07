@@ -22,6 +22,16 @@ tandem-compat-<mod>-neoforge-1.21.1-<adapterVersion>.jar
 
 Do not put Fabric/Forge or other Minecraft-version jars in this pack.
 
+## Current build (2026-12-07, not committed)
+
+| Jar | Target build | Status |
+| --- | --- | --- |
+| `tandem-compat-mekanism-neoforge-1.21.1-0.1.0.jar` | Mekanism 10.7.17.83 | build-verified only |
+| `tandem-compat-ae2-neoforge-1.21.1-0.1.0.jar` | AE2 19.2.17 | build-verified only |
+
+Built jars are copied here for local inspection; `.gitignore` keeps them out of git. Rebuild from
+source and re-check `docs/VERSION-MATRIX.md` before shipping.
+
 ## Install
 
 1. Confirm the pack and Tandem core versions above.
