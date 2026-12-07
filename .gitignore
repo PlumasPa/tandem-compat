@@ -26,3 +26,4 @@ dist/**/*.jar
 # OS
 Thumbs.db
 .DS_Store
+dist/**/SHA256SUMS
