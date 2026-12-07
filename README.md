@@ -1,0 +1,116 @@
+# tandem-compat
+
+Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI player mod; this
+repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
+operate machines from other mods.
+
+**Status: skeleton only.** There is no Mekanism, AE2 or other domain logic yet. Adapters will be
+implemented after the Tandem core API freezes and the research results land.
+
+## Repository boundary
+
+- This is an **independent repository**. It does not modify `AIPlayer` or Tandem core sources.
+- **Tandem core does not bundle any third-party adapter.** Optional integrations live here and in
+  the installed compat jar, never in the core jar.
+- At runtime the Tandem core mod is **required** by every adapter. The adapted mod is **optional**:
+  the adapter loads and stays inert when the target mod is absent.
+- Third-party mod jars are **compile-only**. This repository never downloads, redistributes, or
+  shades them; place the matching jar in the module's `libs/` directory to build.
+
+## Layout
+
+```
+tandem-compat/
+  modules/
+    _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
+    <mod>/<loader>/<mc-version>/    # one real adapter per combination
+  dist/
+    ATM10-5.4/                     # distribution slots for modpacks
+    ATM9-1.20.1/
+  docs/
+    ADDING-A-COMPAT.md
+    VERSION-MATRIX.md              # filled from research (currently empty)
+    RELEASE.md
+  libs/
+    tandem-api-<version>.jar       # first-party compile-only API contract
+  .github/workflows/build.yml
+```
+
+## Naming and versions
+
+| Item | Rule |
+| --- | --- |
+| Module path | `modules/<mod>/<loader>/<target-mc-version>/` |
+| Mod id | `tandem_compat_<mod>` |
+| Jar | `tandem-compat-<mod>-<loader>-<mcVersion>-<adapterVersion>.jar` |
+| Provider id | `tandem-compat:<mod>` |
+| Adapter version | independent SemVer per module, starting at `0.1.0` |
+| Loader | the loader directory (`neoforge`, `forge`, `fabric`) |
+| Target MC | the third path segment, for example `1.21.1` |
+
+Each module is self-contained: its own `gradle.properties`, `build.gradle` and
+`META-INF/neoforge.mods.toml`. Real modules are discovered automatically by `settings.gradle`.
+
+## Adding an adapter
+
+See [docs/ADDING-A-COMPAT.md](docs/ADDING-A-COMPAT.md). Short version:
+
+```bash
+cp -r modules/_template modules/<mod>/<loader>/<mc>
+# edit identity, ranges and package; put the target jar in the module's libs/
+./gradlew :modules:<mod>:<loader>:<mc>:build
+```
+
+`_template` demonstrates the required **two-stage loading** pattern: the entry point never imports
+the target mod, runs API/loader/target/version gates, and only then calls a bootstrap class that may
+import target classes. Bootstrap failures are caught and logged as "adapter disabled".
+
+## Dependencies
+
+- `tandem` core: **required**, range declared in `neoforge.mods.toml`.
+- `tandem-api`: **compile-only** (`libs/tandem-api-*.jar`), provided at runtime by core.
+- Target mod: **optional**, range declared in `neoforge.mods.toml`, compile-only jar in `libs/`.
+- Loader/NeoForge/Minecraft: required, matching the module's target versions.
+
+## Build
+
+Requirements: JDK 21 and the Gradle wrapper (Gradle 8.12 is pinned).
+
+```bash
+./gradlew build
+```
+
+The Tandem API jar must exist at `libs/tandem-api-<version>.jar`. It is first-party and tracked; see
+[libs/README.md](libs/README.md) for how to refresh it from the sibling `tandem` repository.
+
+CI (`.github/workflows/build.yml`) is a placeholder matrix that builds every discovered module on
+Ubuntu and Windows. It contains no secrets and does not publish.
+
+## Distribution priority
+
+When shipping an adapter for a modpack, use this order:
+
+1. **Modpack** — the pack ships the matching `tandem-compat-*.jar` in its `mods/` directory
+   (preferred: versions are pinned and tested together).
+2. **Compat pack zip** — a versioned zip containing only the compat jar(s) plus checksums and a
+   short README, for players adding Tandem to a pack.
+3. **Single jar** — last resort, manual install; the user must pick the exact loader × Minecraft ×
+   adapter version.
+
+Rules:
+
+- Never redistribute the target mod or the Tandem core jar inside a compat pack.
+- Never download third-party jars automatically from the compat mod.
+- Keep `dist/<pack>/` metadata (jar names, SHA-256, tested pack version) next to the released files;
+  built jars themselves are not committed to git.
+
+## License
+
+`LICENSE` is a **placeholder**. The final license is not confirmed (MIT is under consideration).
+Do not publish source or binaries until the owner replaces it.
+
+## Related
+
+- Tandem core: `../tandem` (not modified by this repository)
+- Version matrix: [docs/VERSION-MATRIX.md](docs/VERSION-MATRIX.md)
+- Release process: [docs/RELEASE.md](docs/RELEASE.md)

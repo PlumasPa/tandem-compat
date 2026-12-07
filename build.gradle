@@ -1,0 +1,14 @@
+// Root project is an aggregator only. Each compat module owns its plugins,
+// dependencies and version metadata so it stays independently copyable.
+allprojects {
+    group = compat_group_id
+
+    repositories {
+        // Mirrored NeoForged repository first: maven.neoforged.net is blocked on
+        // the developer machine that produced this skeleton.
+        maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        maven { url = uri('https://mirrors.cloud.tencent.com/nexus/repository/maven-public/') }
+        mavenCentral()
+        maven { url = uri('https://libraries.minecraft.net') }
+    }
+}

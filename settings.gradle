@@ -1,0 +1,35 @@
+pluginManagement {
+    repositories {
+        // Mirrored NeoForged repository first: maven.neoforged.net is blocked on the
+        // developer machine that produced this skeleton.
+        maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'tandem-compat'
+
+// The template is always part of the build so CI proves the skeleton compiles.
+include ':modules:_template'
+project(':modules:_template').projectDir = file('modules/_template')
+
+// Real adapters live at modules/<mod>/<loader>/<target-mc-version>/. They are
+// discovered automatically: creating the directory with a build.gradle is enough.
+def modulesDir = file('modules')
+if (modulesDir.isDirectory()) {
+    modulesDir.eachDir { modDir ->
+        if (modDir.name.startsWith('_')) {
+            return
+        }
+        modDir.eachDir { loaderDir ->
+            loaderDir.eachDir { mcDir ->
+                if (new File(mcDir, 'build.gradle').isFile()) {
+                    def projectPath = ":modules:${modDir.name}:${loaderDir.name}:${mcDir.name}"
+                    include projectPath
+                    project(projectPath).projectDir = mcDir
+                }
+            }
+        }
+    }
+}
