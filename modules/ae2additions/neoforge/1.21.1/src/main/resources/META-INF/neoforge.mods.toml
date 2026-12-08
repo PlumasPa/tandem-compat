@@ -18,7 +18,7 @@ clicking, packet forging or NBT writes.
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 

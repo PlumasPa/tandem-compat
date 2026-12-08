@@ -16,7 +16,7 @@ per-side item/fluid IO and redstone mode, redstone manager, filter slots, augmen
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 

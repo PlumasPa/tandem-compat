@@ -22,8 +22,15 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
+// Compile baseline: modules that need a newer NeoForge API line declare
+// compat_neo_baseline in this module's gradle.properties. It is independent of
+// the runtime declaration (neo_runtime_range), which stays [21.1.215,21.2).
+def compatNeoBaseline = providers.gradleProperty('compat_neo_baseline')
+        .getOrElse(providers.gradleProperty('neo_version').getOrElse('21.1.215'))
+ext.neo_version = compatNeoBaseline
+
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
+    implementation "net.neoforged:neoforge:${compatNeoBaseline}"
 
     // First-party Tandem API contract, built from the sibling tandem repository.
     // compileOnly: the installed tandem core supplies these classes at runtime.
@@ -52,7 +59,7 @@ processResources {
                 compat_target_mod_id: compat_target_mod_id,
                 compat_target_mod_range: compat_target_mod_range,
                 version: project.version,
-                neo_version: neo_version,
+                neo_runtime_range: neo_runtime_range,
                 tandem_version_range: tandem_version_range,
                 tandem_api_range: tandem_api_range
         )

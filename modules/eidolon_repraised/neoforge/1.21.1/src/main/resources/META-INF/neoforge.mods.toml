@@ -15,7 +15,7 @@ Server-side controls for Eidolon: Repraised 0.5.x on neoforge 1.21.1: crucible f
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 

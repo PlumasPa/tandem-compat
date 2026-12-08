@@ -15,7 +15,7 @@ Server-side controls for Malum 1.8.x on neoforge 1.21.1: spirit altar, crucible 
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 

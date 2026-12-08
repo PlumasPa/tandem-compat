@@ -16,7 +16,7 @@ Croptopia is a NO_GUI mod: crops, food, placement and recipes are handled by the
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 

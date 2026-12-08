@@ -17,7 +17,7 @@ craft attempt, and magebloom/sourceberry crop status with guarded harvest. Publi
 [[dependencies.${compat_mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},21.2)"
+versionRange = "${neo_runtime_range}"
 ordering = "NONE"
 side = "BOTH"
 
