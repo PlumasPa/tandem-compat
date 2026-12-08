@@ -44,7 +44,18 @@ tandem-compat-apothic_spawners-neoforge-1.21.1-0.1.0.jar
 tandem-compat-projecte-neoforge-1.21.1-0.1.0.jar
 ```
 
-## Current build (2026-12-08, all 16 modules; not committed)
+The industry/logistics batch adds:
+
+```
+tandem-compat-industrialforegoing-neoforge-1.21.1-0.1.0.jar
+tandem-compat-actuallyadditions-neoforge-1.21.1-0.1.0.jar
+tandem-compat-justdirethings-neoforge-1.21.1-0.1.0.jar
+tandem-compat-rftoolsstorage-neoforge-1.21.1-0.1.0.jar
+tandem-compat-entangled-neoforge-1.21.1-0.1.0.jar
+tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar
+```
+
+## Current build (2026-12-08, build-verified modules; not committed)
 
 | Jar | Target build | Status |
 | --- | --- | --- |
@@ -65,6 +76,12 @@ tandem-compat-projecte-neoforge-1.21.1-0.1.0.jar
 | `tandem-compat-apothic_enchanting-neoforge-1.21.1-0.1.0.jar` | Apothic Enchanting 1.21.1-1.5.0 | build-verified only |
 | `tandem-compat-apothic_spawners-neoforge-1.21.1-0.1.0.jar` | Apothic Spawners 1.21.1-1.3.2 | build-verified only |
 | `tandem-compat-projecte-neoforge-1.21.1-0.1.0.jar` | ProjectE 1.21.1-PE1.1.0 | build-verified only |
+| `tandem-compat-industrialforegoing-neoforge-1.21.1-0.1.0.jar` | Industrial Foregoing 1.21-3.6.36 | build-verified only |
+| `tandem-compat-actuallyadditions-neoforge-1.21.1-0.1.0.jar` | Actually Additions 1.3.22 | build-verified only |
+| `tandem-compat-justdirethings-neoforge-1.21.1-0.1.0.jar` | Just Dire Things 1.5.5 | build-verified only |
+| `tandem-compat-rftoolsstorage-neoforge-1.21.1-0.1.0.jar` | RFTools Storage 6.0.4 | build-verified only |
+| `tandem-compat-entangled-neoforge-1.21.1-0.1.0.jar` | Entangled 1.3.20a | build-verified only |
+| `tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar` | XNet 7.0.6 | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -87,6 +104,20 @@ is regenerated whenever the jars are refreshed. Rebuild from source and re-check
 | ProjectE | transmutation EMC/knowledge/filter/page, condenser/collector/relay/furnace/chest state | yes for transmutation filter/page; no for block EMC views | item/EMC-consuming shortcuts |
 
 All three adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
+Tandem API classes bundled into the adapter jar.
+
+## Industry/logistics adapter limits
+
+| Adapter | Implemented | Deliberately not exposed |
+| --- | --- | --- |
+| Industrial Foregoing | per-side modes for every sided inventory/tank, redstone action, filter list mode + ghost items, augment/energy status | machine progress/recipe internals and augment insertion (no public setters) |
+| Actually Additions | redstone pulse mode, stop-dropping, crusher auto-split, energy/inventory/side read-out | per-side IO modes and filter editing (1.3.x exposes no public setter) |
+| Just Dire Things | redstone mode, tick speed, area radius/offset/render, filter allowlist/compare-NBT/slots, breaker sneak mode | per-side item/fluid IO modes (not modelled by the mod) |
+| RFTools Storage | scanner radius/wide view/export/sort/energy + per-inventory routing; modular lock/group/name filter/sort/view/size; shared redstone mode | per-inventory access flags (no public getter in 6.0.x) |
+| Entangled | bind/unbind with target validation, bound-target status, per-side signal and analog output | item/fluid/energy transfer (the link is a capability proxy, not a machine) |
+| XNet | channel name/enabled, channel/connected lists, connector name/enable per side, energy/power read-out | channel create/remove and connector JSON settings (private commands in 7.0.x) |
+
+All six adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.
 
 ## Install
