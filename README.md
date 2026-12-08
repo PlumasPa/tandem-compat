@@ -5,11 +5,12 @@ repository holds the per-mod, per-loader, per-Minecraft-version code that teache
 operate machines from other mods.
 
 **Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
-`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
-build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
-`modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
-`RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
-`docs/VERSION-MATRIX.md`.
+`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`, `refinedstorage`,
+`powah`, `mekanismgenerators`, `bigreactors`, `draconicevolution`, `fluxnetworks` and
+`generatorgalore` are build-verified against the ATM10 5.4 versions recorded in
+`docs/VERSION-MATRIX.md`. `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism`
+implement the Tandem `RecipeProvider` SPI with public APIs only. They have not been run in-game
+yet; see `docs/VERSION-MATRIX.md` and `docs/ENERGY-ADAPTERS.md`.
 
 ## Repository boundary
 
@@ -32,6 +33,12 @@ tandem-compat/
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
+    powah/neoforge/1.21.1/         # energy cells / reactors / ender channels
+    mekanismgenerators/neoforge/1.21.1/  # fission / fusion / turbine / generators
+    bigreactors/neoforge/1.21.1/   # Extreme Reactors reactor / turbine / energizer
+    draconicevolution/neoforge/1.21.1/   # energy core / reactor / pylon / transfuser
+    fluxnetworks/neoforge/1.21.1/  # Flux device limits / network settings
+    generatorgalore/neoforge/1.21.1/     # read-only generator status
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -41,6 +48,7 @@ tandem-compat/
     ATM9-1.20.1/
   docs/
     ADDING-A-COMPAT.md
+    ENERGY-ADAPTERS.md             # energy/reactor batch controls and GUI_UNSUPPORTED list
     VERSION-MATRIX.md              # adapter status, target ranges and notes
     RELEASE.md
   libs/
