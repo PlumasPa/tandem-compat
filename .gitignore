@@ -20,6 +20,9 @@ libs/*.jar
 modules/*/*/*/libs/*.jar
 !modules/*/*/*/libs/README.md
 
+# Downloaded upstream artifacts used only for local compile verification.
+vendor/
+
 # Built adapters are produced under build/libs, never committed under dist/.
 dist/**/*.jar
 
