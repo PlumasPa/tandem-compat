@@ -1,16 +1,16 @@
 package com.tandem.compat.enderio.neoforge.mc1_21_1;
 
-import com.enderio.base.api.io.IOConfigurable;
-import com.enderio.base.api.io.IOMode;
-import com.enderio.base.api.misc.RedstoneControl;
-import com.enderio.machines.common.blockentity.base.LegacyMachineBlockEntity;
-import com.enderio.machines.common.blockentity.base.LegacyPoweredMachineBlockEntity;
-import com.enderio.machines.common.blocks.base.blockentity.MachineBlockEntity;
-import com.enderio.machines.common.blocks.base.blockentity.PoweredMachineBlockEntity;
-import com.enderio.machines.common.blocks.base.energy.PoweredMachineEnergyStorage;
-import com.enderio.machines.common.blocks.base.inventory.MachineInventory;
-import com.enderio.machines.common.blocks.base.state.MachineState;
-import com.enderio.machines.common.io.energy.IMachineEnergyStorage;
+import com.enderio.enderio.api.io.IOConfigurable;
+import com.enderio.enderio.api.io.IOMode;
+import com.enderio.enderio.api.io.RedstoneControl;
+import com.enderio.enderio.foundation.block.entity.legacy.LegacyMachineBlockEntity;
+import com.enderio.enderio.foundation.block.entity.legacy.LegacyPoweredMachineBlockEntity;
+import com.enderio.enderio.foundation.block.entity.MachineBlockEntity;
+import com.enderio.enderio.foundation.block.entity.PoweredMachineBlockEntity;
+import com.enderio.enderio.foundation.energy.PoweredMachineEnergyStorage;
+import com.enderio.enderio.foundation.inventory.MachineInventory;
+import com.enderio.enderio.foundation.state.MachineState;
+import com.enderio.enderio.foundation.io.energy.IMachineEnergyStorage;
 import com.tandem.api.ControlAction;
 import com.tandem.api.ControlDescriptor;
 import com.tandem.api.ControlKind;
@@ -495,8 +495,8 @@ final class EnderIOControlProvider implements MachineControlProvider {
 
     private static String stateOptions() {
         StringBuilder builder = new StringBuilder();
-        for (com.enderio.machines.common.blocks.base.state.MachineStateType type
-                : com.enderio.machines.common.blocks.base.state.MachineStateType.values()) {
+        for (com.enderio.enderio.foundation.state.MachineStateType type
+                : com.enderio.enderio.foundation.state.MachineStateType.values()) {
             if (builder.length() > 0) {
                 builder.append(',');
             }
