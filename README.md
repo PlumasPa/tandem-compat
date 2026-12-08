@@ -4,17 +4,21 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine, magic/agriculture and endgame adapters + recipe providers implemented.** The
-NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`,
-`refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`, `apothic_enchanting`,
-`apothic_spawners`, `mysticalagriculture`, `croptopia`, `mysticalagradditions`, `projecte`,
-`ars_nouveau`, `occultism`, `draconicevolution`, `industrialforegoing`, `productivebees`,
-`hostilenetworks`, `powah` and `oritech` are build-verified against the ATM10 5.4 versions
-recorded in `docs/VERSION-MATRIX.md`. The Create family is covered by `create` plus the actual
-ATM10 Create addons `createaddition`, `create_aquatic_ambitions`, `create_hypertube`,
-`create_dragons_plus` and `create_enchantment_industry`. This batch also introduces explicit
-**NO_GUI** adapters: `croptopia` and the misc status-only views expose only a read-only
-status/registry view because those mods have no block entity or container menu.
+**Status: machine, magic/agriculture, endgame and AE2-addon adapters + recipe providers
+implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
+`sophisticatedbackpacks`, `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`,
+`apothic_enchanting`, `apothic_spawners`, `mysticalagriculture`, `croptopia`,
+`mysticalagradditions`, `projecte`, `ars_nouveau`, `occultism`, `draconicevolution`,
+`industrialforegoing`, `productivebees`, `hostilenetworks`, `powah` and `oritech` are
+build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`. The AE2 addon
+set `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae`, `merequester`,
+`arseng`, `immeng`, `ae2importexportcard`, `ae2ct`, `aeinfinitybooster`, `appmek`,
+`enderdrives`, `ae2netanalyser`, `ae2jeiintegration` and `soulplied_energistics` is documented in
+`docs/AE2-ADDONS.md`. The Create family is covered by `create` plus the actual ATM10 Create addons
+`createaddition`, `create_aquatic_ambitions`, `create_hypertube`, `create_dragons_plus` and
+`create_enchantment_industry`. This batch also introduces explicit **NO_GUI** adapters:
+`croptopia` and the misc status-only views expose only a read-only status/registry view because
+those mods have no block entity or container menu.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
 `docs/VERSION-MATRIX.md`, `docs/MAGIC-AGRICULTURE.md` and `docs/UNSUPPORTED.md`.
@@ -47,6 +51,23 @@ tandem-compat/
     _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
     mekanism/neoforge/1.21.1/      # Mekanism side modes / eject / strict input
     ae2/neoforge/1.21.1/           # AE2 bus filters / part settings
+    appflux/neoforge/1.21.1/       # AppliedFlux accessor fast mode / FE buffer
+    extendedae/neoforge/1.21.1/    # ExtendedAE interfaces / threshold / machines
+    ae2wtlib/neoforge/1.21.1/      # wireless terminal link / terminal settings
+    megacells/neoforge/1.21.1/     # MEGA cell dock / interface / pattern provider
+    expandedae/neoforge/1.21.1/    # Expanded AE pattern provider / drive
+    advanced_ae/neoforge/1.21.1/   # Advanced AE buses / pattern provider / reaction chamber
+    merequester/neoforge/1.21.1/   # ME Requester request slots / status
+    arseng/neoforge/1.21.1/        # Ars Energistique converter / source jar status
+    immeng/neoforge/1.21.1/        # Immersive Energistics connector (GUI_UNSUPPORTED)
+    ae2importexportcard/neoforge/1.21.1/ # GUI_UNSUPPORTED (mixin-only)
+    ae2ct/neoforge/1.21.1/         # GUI_UNSUPPORTED (client crafting tree)
+    aeinfinitybooster/neoforge/1.21.1/   # GUI_UNSUPPORTED (mixin-only)
+    appmek/neoforge/1.21.1/        # GUI_UNSUPPORTED (chemical cells)
+    enderdrives/neoforge/1.21.1/   # GUI_UNSUPPORTED (mixin-only)
+    ae2netanalyser/neoforge/1.21.1/ # GUI_UNSUPPORTED (client tool)
+    ae2jeiintegration/neoforge/1.21.1/ # GUI_UNSUPPORTED (client JEI bridge)
+    soulplied_energistics/neoforge/1.21.1/ # GUI_UNSUPPORTED (storage strategies)
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
@@ -169,5 +190,6 @@ Do not publish source or binaries until the owner replaces it.
 ## Related
 
 - Tandem core: `../tandem` (not modified by this repository)
+- AE2 addon coverage: [docs/AE2-ADDONS.md](docs/AE2-ADDONS.md)
 - Version matrix: [docs/VERSION-MATRIX.md](docs/VERSION-MATRIX.md)
 - Release process: [docs/RELEASE.md](docs/RELEASE.md)

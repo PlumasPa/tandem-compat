@@ -65,6 +65,31 @@ tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar
 `mysticalagriculture`, `mysticalagradditions` and `farmersdelight` are listed once above; the
 magic branch's copies of those modules were superseded by the winners recorded in the merge log.
 
+The AE2 addon batch adds:
+
+```
+tandem-compat-appflux-neoforge-1.21.1-0.1.0.jar
+tandem-compat-extendedae-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ae2wtlib-neoforge-1.21.1-0.1.0.jar
+tandem-compat-megacells-neoforge-1.21.1-0.1.0.jar
+tandem-compat-expandedae-neoforge-1.21.1-0.1.0.jar
+tandem-compat-advanced_ae-neoforge-1.21.1-0.1.0.jar
+tandem-compat-merequester-neoforge-1.21.1-0.1.0.jar
+tandem-compat-arseng-neoforge-1.21.1-0.1.0.jar
+tandem-compat-immeng-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ae2importexportcard-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ae2ct-neoforge-1.21.1-0.1.0.jar
+tandem-compat-aeinfinitybooster-neoforge-1.21.1-0.1.0.jar
+tandem-compat-appmek-neoforge-1.21.1-0.1.0.jar
+tandem-compat-enderdrives-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ae2netanalyser-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ae2jeiintegration-neoforge-1.21.1-0.1.0.jar
+tandem-compat-soulplied_energistics-neoforge-1.21.1-0.1.0.jar
+```
+
+See `docs/AE2-ADDONS.md` for which of these are full controls versus explicit `GUI_UNSUPPORTED`
+metadata adapters.
+
 ## Current build (2026-12-08, build-verified modules; not committed)
 
 | Jar | Target build | Status |
@@ -165,6 +190,7 @@ Tandem API classes bundled into the adapter jar.
 
 All six adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.
+
 ## Magic / agriculture limits
 
 | Adapter | Implemented | Deliberately not exposed |
@@ -177,6 +203,22 @@ Tandem API classes bundled into the adapter jar.
 
 These adapters are server-side only: public APIs, `ServerGuard`, `ControlRunner` audit logging,
 no NBT writes, no GUI clicks, and no target mod or Tandem API classes bundled.
+
+## AE2 addon batch limits
+
+| Adapter | Implemented | Requires menu | Deliberately not exposed |
+| --- | --- | --- | --- |
+| AppliedFlux | accessor fast mode, active, local FE buffer | no | network FE accounting and cell contents |
+| ExtendedAE | interfaces, threshold/tag/mod buses, machines, wireless connector/hub, buffer | no | GUI animations/pattern editor |
+| AE2WTLib | terminal link/quantum/definition, refresh binding, terminal settings | yes (terminal menu) | quantum bridge frequency is block-owned |
+| MEGA Cells | cell dock priority/cells, MEGA interface/pattern provider | no | bulk-cell cutoff and portable workbench |
+| Expanded AE | pattern provider, colorable drive, encoding terminal settings | no | drive color/terminal GUI |
+| Advanced AE | buses, advanced pattern provider, reaction chamber status | no | quantum armor/computer/pattern editor |
+| ME Requester | request item/amount/batch/enabled/status, storage known/buffer | no | fabricated crafting jobs |
+| Ars Energistique | converter AE charge/flow, source jar state | no | invented source/FE |
+| GUI_UNSUPPORTED modules | read-only status with `status=GUI_UNSUPPORTED` | n/a | everything without a public API |
+
+See `docs/AE2-ADDONS.md` for the per-addon matrix.
 
 ## Install
 
