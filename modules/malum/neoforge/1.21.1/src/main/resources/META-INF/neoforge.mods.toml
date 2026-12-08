@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Server-side controls for Malum 1.8.x on neoforge 1.21.1: spirit altar, crucible and catalyzer status, public-inventory item IO, altar use interaction, ritual plinth, spirit jar and spirit diode status. Public APIs only; no GUI clicking and no NBT writes.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${compat_mc_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+type = "required"
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+type = "optional"
+versionRange = "${compat_target_mod_range}"
+ordering = "NONE"
+side = "BOTH"

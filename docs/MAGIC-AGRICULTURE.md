@@ -18,7 +18,7 @@ contract as the machine adapters:
 - **Public API first**: no GUI clicks, no NBT reads/writes, no reflection into mod internals.
   GUI-only requests return `GUI_UNSUPPORTED`.
 
-All five modules are build-verified with `compileJava` against the ATM10 5.4 jars below. No
+All nine modules are build-verified with `compileJava`/direct `javac` against the jars below. No
 in-game run has been performed yet.
 
 ## Target versions
@@ -30,6 +30,10 @@ in-game run has been performed yet.
 | Ars Nouveau | `ars_nouveau-1.21.1-5.10.6.jar` (GeckoLib 4.8.2) | `[5.10,6)` |
 | Occultism | `occultism-1.21.1-neoforge-1.197.0.jar` (GeckoLib 4.8.2, Modonomicon 1.117.2) | `[1.197,1.198)` |
 | Farmer's Delight | `FarmersDelight-1.21.1-1.2.9.jar` | `[1.2,1.3)` |
+| Eidolon: Repraised | `eidolon_repraised-1.21.1-0.5.0.9.jar` | `[0.5.0,0.6)` |
+| Malum | `malum-1.21.1-1.8.2.jar` (Lodestone 1.8.2) | `[1.8,1.9)` |
+| Goety | `goety-3.2.3.jar` | `[3.2,3.3)` |
+| Nature's Aura | `NaturesAura-41.10.jar` | `[41.0,42)` |
 
 Third-party jars are copied into each module's `libs/` directory for `compileOnly` access and are
 never committed or shaded.
@@ -92,14 +96,61 @@ never committed or shaded.
   Item movement, serving and cutting-board tool use are menu-only.
 - All requests for those actions return `GUI_UNSUPPORTED`; no NBT is read or written.
 
+### Eidolon: Repraised (`eidolon_repraised`)
+
+- Crucible: public `FluidTank` fluid/amount/capacity, `hasWater`, stirs/stir ticks, step plan and
+  public container slots; destructive `crucible.stir` (public `stir(pos)`) and `crucible.fill`
+  (public `fill()`, 1000 mB water).
+- Brazier and censer: `can_start` and destructive `start` via the public
+  `IBurner.startBurning(player, level, pos)` path, plus `extinguish()`.
+- Goblet public entity type (`setEntityType`), effigy `ready()`/`pray()`, necrotic focus item and
+  public `take()`, soul enchanter status.
+- The burning/ritual flag is package-private in 0.5.0.9 and there is no public "start ritual by
+  id" entry point, so those reads/actions return `GUI_UNSUPPORTED` rather than using NBT or
+  reflection.
+
+### Malum (`malum`)
+
+- Spirit altar: public `recipe`, `isCrafting`, `progress`, `spiritAmount`, `warmupTimer`,
+  accelerator count, possible-recipe count, and the public input/extra/spirit inventories.
+- Spirit crucible: public multiblock component positions, `attributes`, `recipe`, `isCrafting`,
+  `progress`, `spiritAmount` and the public input/spirit/augment/core-augment inventories.
+- Spirit catalyzer (public `burnTicks`/modifier/components), ritual plinth, spirit jar (public
+  `contents`) and spirit diode (public type/frequency/signals).
+- `altar.use` calls the public `onUse(player, main hand)` interaction; item IO is a public
+  `ItemStackHandler` simulate→execute insert/extract. Malum has no public "start infusion by
+  recipe id" method, so direct start/stop requests are `GUI_UNSUPPORTED`.
+
+### Goety (`goety`)
+
+- Dark altar: full public ritual state (`currentRitualRecipe`, `currentRitualRecipeId`,
+  `currentTime`, structure/convert time, XP, sacrifice, consumed/remaining ingredients, casting
+  player, structure search), public altar inventory, `altar.activate` via the checked public
+  `activate(level, pos, player, hand, direction)`, `altar.start` by recipe id via
+  `RecipeManager.byKey` + public `startRitual`, `altar.stop`/`clear`, and `show_area`.
+- Necro brazier: public recipe/current time/items plus `activate(level)` and `stopBrazier(false)`.
+- Pedestal public item and `setLocked(int)`; soul absorber, soul mender and soul candle public
+  container/`ISoulCandle` state.
+
+### Nature's Aura (`naturesaura`)
+
+- Nature altar: public aura container (stored/max/percent/colour), `isComplete`, redstone and the
+  public item handler, with per-slot indicators.
+- Offering table and wood stand: public `ItemStackHandler` contents and per-slot indicators.
+- Aura bloom public `justGenerated`/redstone; flower/moss/oak generators report public redstone
+  and `wantsLimitRemover()`.
+- Item IO on all three inventories uses the same public handler with simulate→execute semantics.
+- Tree-ritual start by recipe id has no public server method, so it is `GUI_UNSUPPORTED`; inserting
+  the ritual item remains the normal interaction.
+
 ## Requested mods that are not present / not doable
 
 The ATM10 5.4 `mods/` directory was inspected for this pass:
 
 | Requested mod | Result |
 | --- | --- |
-| Botania | **Not present** in ATM10 5.4; no adapter possible. |
-| Blood Magic | **Not present** in ATM10 5.4; no adapter possible. |
+| Botania | **Upstream has no 1.21.1 artifact.** Modrinth lists only Fabric/Forge/Quilt through 1.20.1 (latest `1.20.1-456`, 2026-09-17); the NeoForge 1.21.1 version query returns `[]`. GitHub has a `1.21.1-porting` branch but no release or jar. `UNSUPPORTED` on 1.21.1 NeoForge, not because of any pack. |
+| Blood Magic | **Upstream has no 1.21.1 artifact.** Modrinth declares only `forge` and game versions through 1.20.1; the NeoForge 1.21.1 version query returns `[]`. GitHub has a `1.21.1` branch but no release or jar. `UNSUPPORTED` on 1.21.1 NeoForge, not because of any pack. |
 | Mystical Automation | **Not present** in ATM10 5.4; no adapter possible. |
 | Croptopia | **Not present** in ATM10 5.4; no adapter possible. |
 | Mystical Customization | Present (`6.0.0`) but data-only crop/customization content; no machine or crop block API of its own, so no adapter. |
