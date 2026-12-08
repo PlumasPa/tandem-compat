@@ -4,8 +4,8 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine, magic/agriculture, endgame and AE2-addon adapters + recipe providers
-implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
+**Status: machine, energy/reactor, magic/agriculture, endgame and AE2-addon adapters + recipe
+providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
 `sophisticatedbackpacks`, `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`,
 `apothic_enchanting`, `apothic_spawners`, `mysticalagriculture`, `croptopia`,
 `mysticalagradditions`, `projecte`, `ars_nouveau`, `occultism`, `draconicevolution`,
@@ -19,9 +19,12 @@ set `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae
 `create_enchantment_industry`. This batch also introduces explicit **NO_GUI** adapters:
 `croptopia` and the misc status-only views expose only a read-only status/registry view because
 those mods have no block entity or container menu.
+The energy/reactor batch adds `mekanismgenerators`, `bigreactors`, `fluxnetworks` and
+`generatorgalore`, documented in `docs/ENERGY-ADAPTERS.md`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
-`docs/VERSION-MATRIX.md`, `docs/MAGIC-AGRICULTURE.md` and `docs/UNSUPPORTED.md`.
+`docs/VERSION-MATRIX.md`, `docs/ENERGY-ADAPTERS.md`, `docs/MAGIC-AGRICULTURE.md` and
+`docs/UNSUPPORTED.md`.
 
 ### Create-family coverage note
 
@@ -88,12 +91,16 @@ tandem-compat/
     projecte/neoforge/1.21.1/              # transmutation / condenser / EMC blocks
     ars_nouveau/neoforge/1.21.1/           # source / rituals / imbuement / apparatus / crops
     occultism/neoforge/1.21.1/             # ritual bowl / storage / mineshaft / crops
-    draconicevolution/neoforge/1.21.1/     # generators / grinder / fusion / reactor / gates
+    draconicevolution/neoforge/1.21.1/     # generators / grinder / fusion / reactor / gates / energy core / pylon / transfuser
     industrialforegoing/neoforge/1.21.1/   # energy / redstone / progress / augments / filters
     productivebees/neoforge/1.21.1/        # centrifuge / incubator / bottler / beehive
     hostilenetworks/neoforge/1.21.1/       # simulation chamber / loot fabricator
-    powah/neoforge/1.21.1/                 # energy cells / generators / reactor / sides
+    powah/neoforge/1.21.1/                 # energy cells / generators / reactor / ender channels / sides
     oritech/neoforge/1.21.1/               # machines / energy / progress / input mode
+    mekanismgenerators/neoforge/1.21.1/    # fission / fusion / turbine / generators
+    bigreactors/neoforge/1.21.1/           # Extreme Reactors reactor / turbine / energizer
+    fluxnetworks/neoforge/1.21.1/          # Flux device limits / network settings
+    generatorgalore/neoforge/1.21.1/       # read-only generator status
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -103,6 +110,7 @@ tandem-compat/
     ATM9-1.20.1/
   docs/
     ADDING-A-COMPAT.md
+    ENERGY-ADAPTERS.md             # energy/reactor batch controls and GUI_UNSUPPORTED list
     MAGIC-AGRICULTURE.md           # magic/agriculture coverage and unsupported list
     VERSION-MATRIX.md              # adapter status, target ranges and notes
     UNSUPPORTED.md                 # intentionally unexposed surfaces and absent targets

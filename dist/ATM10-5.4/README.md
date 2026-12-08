@@ -90,6 +90,17 @@ tandem-compat-soulplied_energistics-neoforge-1.21.1-0.1.0.jar
 See `docs/AE2-ADDONS.md` for which of these are full controls versus explicit `GUI_UNSUPPORTED`
 metadata adapters.
 
+The energy batch adds:
+
+```
+tandem-compat-powah-neoforge-1.21.1-0.1.0.jar
+tandem-compat-mekanismgenerators-neoforge-1.21.1-0.1.0.jar
+tandem-compat-bigreactors-neoforge-1.21.1-0.1.0.jar
+tandem-compat-draconicevolution-neoforge-1.21.1-0.1.0.jar
+tandem-compat-fluxnetworks-neoforge-1.21.1-0.1.0.jar
+tandem-compat-generatorgalore-neoforge-1.21.1-0.1.0.jar
+```
+
 ## Current build (2026-12-08, build-verified modules; not committed)
 
 | Jar | Target build | Status |
@@ -119,6 +130,12 @@ metadata adapters.
 | `tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar` | XNet 7.0.6 | build-verified only |
 | `tandem-compat-ars_nouveau-neoforge-1.21.1-0.1.0.jar` | Ars Nouveau 5.10.6 | build-verified only |
 | `tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar` | Occultism 1.197.0 | build-verified only |
+| `tandem-compat-powah-neoforge-1.21.1-0.1.0.jar` | Powah 6.2.7 | build-verified only |
+| `tandem-compat-mekanismgenerators-neoforge-1.21.1-0.1.0.jar` | Mekanism Generators 10.7.17.83 | build-verified only |
+| `tandem-compat-bigreactors-neoforge-1.21.1-0.1.0.jar` | Extreme Reactors 2 1.21.1-2.4.26 | build-verified only |
+| `tandem-compat-draconicevolution-neoforge-1.21.1-0.1.0.jar` | Draconic Evolution 3.1.4.630 | build-verified only |
+| `tandem-compat-fluxnetworks-neoforge-1.21.1-0.1.0.jar` | Flux Networks 8.0.0 | build-verified only |
+| `tandem-compat-generatorgalore-neoforge-1.21.1-0.1.0.jar` | Generator Galore 1.21.1-1.6.3 | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -173,9 +190,16 @@ in `docs/UNSUPPORTED.md` as `GUI_UNSUPPORTED`.
 | Mystical Agriculture | machine fuel/progress/energy, inventories/upgrades, altar activation | no | slot transfer shortcuts |
 | Croptopia / Mystical Agradditions | NO_GUI status + registry counts only | no | fake slots/buttons; recipes stay in core `RecipeManager` |
 | ProjectE | transmutation EMC/knowledge/filter/page, condenser/collector/relay/furnace/chest state | yes for transmutation filter/page; no for block EMC views | item/EMC-consuming shortcuts |
+| Powah | energy status, per-side `none/input/output/both`, redstone policy, generator status, reactor auto-throttle/status, ender channel | no | reactor start/stop (auto while fueled); cable face routing |
+| Mekanism Generators | fusion burning/injection/logic, fission active/rate-limit/logic, turbine dump mode, simple generator status | no | fission control-rod insertion, turbine vent/intake setters, reactor port mode cycle (`GUI_UNSUPPORTED`) |
+| Extreme Reactors | reactor on/off/SCRAM/global+per-rod control rods/waste mode/eject, turbine on/off/intake/vent/inductor/SCRAM, energizer on/off, power-port IO, status | no | inventing forms of control with no public API |
+| Draconic Evolution | energy core active, reactor charge/activate/shutdown/failsafe, component RS mode, pylon IO/direction, transfuser balanced + per-side IO, generator mode, crystal IO, status | no | core tier/colour branding, reactor fuel injection, crystal link creation (`GUI_UNSUPPORTED`) |
+| Flux Networks | device priority/limit/surge/chunk-loading, network name/security (permission-gated), status | no | wireless membership, per-side connector routing (`GUI_UNSUPPORTED`) |
+| Generator Galore | read-only energy/fuel/burn status | no | generator toggle, fuel insertion, charge slot (`GUI_UNSUPPORTED`) |
 
-All three adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
-Tandem API classes bundled into the adapter jar.
+All adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
+Tandem API classes bundled into the adapter jar. Every mutation runs through the shared
+`ServerGuard` and is audited (`tandem-compat/audit`).
 
 ## Industry/logistics adapter limits
 

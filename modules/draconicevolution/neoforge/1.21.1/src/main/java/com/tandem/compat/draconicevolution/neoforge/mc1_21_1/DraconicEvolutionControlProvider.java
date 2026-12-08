@@ -1,23 +1,25 @@
 package com.tandem.compat.draconicevolution.neoforge.mc1_21_1;
 
-import com.brandon3055.brandonscore.api.power.IOPStorage;
+import com.brandon3055.draconicevolution.blocks.energynet.tileentity.TileCrystalBase;
+import com.brandon3055.draconicevolution.blocks.energynet.tileentity.TileCrystalDirectIO;
+import com.brandon3055.draconicevolution.blocks.energynet.tileentity.TileCrystalWirelessIO;
 import com.brandon3055.draconicevolution.blocks.machines.EnergyPylon;
+import com.brandon3055.draconicevolution.blocks.reactor.tileentity.TileReactorComponent;
 import com.brandon3055.draconicevolution.blocks.reactor.tileentity.TileReactorCore;
 import com.brandon3055.draconicevolution.blocks.tileentity.TileEnergyCore;
 import com.brandon3055.draconicevolution.blocks.tileentity.TileEnergyPylon;
 import com.brandon3055.draconicevolution.blocks.tileentity.TileEnergyTransfuser;
-import com.brandon3055.draconicevolution.blocks.tileentity.TileFusionCraftingCore;
 import com.brandon3055.draconicevolution.blocks.tileentity.TileGenerator;
-import com.brandon3055.draconicevolution.blocks.tileentity.TileGrinder;
-import com.brandon3055.draconicevolution.blocks.tileentity.chest.SmeltingLogic;
-import com.brandon3055.draconicevolution.blocks.tileentity.chest.TileDraconiumChest;
-import com.brandon3055.draconicevolution.blocks.tileentity.flowgate.TileFlowGate;
 import com.tandem.api.ControlAction;
+import com.tandem.api.ControlCodes;
 import com.tandem.api.ControlDescriptor;
 import com.tandem.api.ControlKind;
 import com.tandem.api.ControlResult;
 import com.tandem.api.MachineContext;
 import com.tandem.api.MachineControlProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
@@ -28,47 +30,49 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Tandem controls for Draconic Evolution machines (3.1.x, NeoForge 1.21.1).
+ * Tandem controls for the energy portion of Draconic Evolution 3.1.x
+ * (NeoForge 1.21.1).
  *
- * <p>Every control is backed by the public server-side tile API. Draconic Evolution stores most
- * live settings in public {@code Managed*} fields (Brandon's Core data manager); no NBT is written
- * directly, no {@code Screen} is clicked and no client packet is forged.</p>
+ * <p>The adapter uses the public tile APIs and Brandon's Core managed data fields:
+ * {@code TileEnergyCore#toggleActivation/deactivateCore},
+ * {@code TileReactorCore#chargeReactor/activateReactor/shutdownReactor/toggleFailSafe},
+ * {@code TileEnergyPylon#ioMode/direction}, {@code TileEnergyTransfuser#ioModes/balancedMode},
+ * {@code TileGenerator#mode} and {@code TileCrystalDirectIO#outputMode} /
+ * {@code TileCrystalWirelessIO#inputMode}. No NBT is written and no packet is forged.</p>
  *
- * <p>Families and representative controls:</p>
- * <ul>
- *   <li>generator &mdash; mode, fuel, production rate and stored OP;</li>
- *   <li>grinder &mdash; AOE, item/XP collection and stored OP;</li>
- *   <li>energy core &mdash; activation, tier, structure validity and fill;</li>
- *   <li>fusion crafting core &mdash; state, progress, start/cancel;</li>
- *   <li>reactor core &mdash; state, temperature, shield, saturation, charge/activate/shutdown,
- *       fail-safe;</li>
- *   <li>energy pylon &mdash; input/output mode and structure validity;</li>
- *   <li>flow gate (flux/fluid) &mdash; min/max rate and rate override;</li>
- *   <li>draconium chest &mdash; smelting feed mode and progress;</li>
- *   <li>energy transfuser &mdash; balanced mode and stored OP.</li>
- * </ul>
+ * <p>Energy core tier/branding controls, reactor fuel injection and crystal link creation are
+ * not exposed: the public API has no server-side setter for them.</p>
  */
 final class DraconicEvolutionControlProvider implements MachineControlProvider {
     private static final String PREFIX = "draconicevolution.";
-    private static final String GENERATOR = PREFIX + "generator.";
-    private static final String GRINDER = PREFIX + "grinder.";
-    private static final String ENERGY_CORE = PREFIX + "energycore.";
-    private static final String FUSION = PREFIX + "fusion.";
-    private static final String REACTOR = PREFIX + "reactor.";
-    private static final String PYLON = PREFIX + "pylon.";
-    private static final String FLOW_GATE = PREFIX + "flowgate.";
-    private static final String CHEST = PREFIX + "chest.";
-    private static final String TRANSFUSER = PREFIX + "transfuser.";
+    private static final String CORE_STATUS = PREFIX + "energy_core.status";
+    private static final String CORE_ACTIVE = PREFIX + "energy_core.active";
+    private static final String REACTOR_STATUS = PREFIX + "reactor.status";
+    private static final String REACTOR_CHARGE = PREFIX + "reactor.charge";
+    private static final String REACTOR_ACTIVATE = PREFIX + "reactor.activate";
+    private static final String REACTOR_SHUTDOWN = PREFIX + "reactor.shutdown";
+    private static final String REACTOR_FAILSAFE = PREFIX + "reactor.failsafe";
+    private static final String COMPONENT_STATUS = PREFIX + "reactor.component.status";
+    private static final String COMPONENT_RS_MODE = PREFIX + "reactor.component.rs_mode";
+    private static final String PYLON_STATUS = PREFIX + "energy_pylon.status";
+    private static final String PYLON_IO_MODE = PREFIX + "energy_pylon.io_mode";
+    private static final String PYLON_DIRECTION = PREFIX + "energy_pylon.direction";
+    private static final String TRANSFUSER_STATUS = PREFIX + "energy_transfuser.status";
+    private static final String TRANSFUSER_BALANCED = PREFIX + "energy_transfuser.balanced";
+    private static final String TRANSFUSER_IO_PREFIX = PREFIX + "energy_transfuser.io.";
+    private static final String GENERATOR_STATUS = PREFIX + "generator.status";
+    private static final String GENERATOR_MODE = PREFIX + "generator.mode";
+    private static final String CRYSTAL_STATUS = PREFIX + "crystal.status";
+    private static final String CRYSTAL_IO_MODE = PREFIX + "crystal.io_mode";
+
+    private static final Direction[] TRANSFUSER_SIDES = {
+            Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
+    };
 
     private static final Set<ControlAction> TOGGLE_ACTIONS =
             Set.of(ControlAction.CLICK, ControlAction.SET_VALUE, ControlAction.SELECT);
     private static final Set<ControlAction> SELECT_ACTIONS =
             Set.of(ControlAction.SELECT, ControlAction.SET_VALUE);
-    private static final Set<ControlAction> NUMBER_ACTIONS =
-            Set.of(ControlAction.SET_VALUE, ControlAction.SUBMIT, ControlAction.INCREMENT,
-                    ControlAction.DECREMENT);
-    private static final Set<ControlAction> BUTTON_ACTIONS =
-            Set.of(ControlAction.CLICK, ControlAction.SUBMIT, ControlAction.CUSTOM);
 
     private final String providerId;
     private final String targetModId;
@@ -109,15 +113,13 @@ final class DraconicEvolutionControlProvider implements MachineControlProvider {
             return false;
         }
         BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
-        return blockEntity instanceof TileGenerator
-                || blockEntity instanceof TileGrinder
-                || blockEntity instanceof TileEnergyCore
-                || blockEntity instanceof TileFusionCraftingCore
+        return blockEntity instanceof TileEnergyCore
                 || blockEntity instanceof TileReactorCore
+                || blockEntity instanceof TileReactorComponent
                 || blockEntity instanceof TileEnergyPylon
-                || blockEntity instanceof TileFlowGate
-                || blockEntity instanceof TileDraconiumChest
-                || blockEntity instanceof TileEnergyTransfuser;
+                || blockEntity instanceof TileEnergyTransfuser
+                || blockEntity instanceof TileGenerator
+                || blockEntity instanceof TileCrystalBase;
     }
 
     @Override
@@ -125,35 +127,38 @@ final class DraconicEvolutionControlProvider implements MachineControlProvider {
         if (context == null) {
             return List.of();
         }
-        BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
-        if (blockEntity == null) {
-            return List.of();
-        }
-        List<ControlDescriptor> controls = new ArrayList<>();
         try {
-            if (blockEntity instanceof TileGenerator generator) {
-                addGeneratorControls(controls, generator);
-            } else if (blockEntity instanceof TileGrinder grinder) {
-                addGrinderControls(controls, grinder);
-            } else if (blockEntity instanceof TileEnergyCore core) {
+            BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
+            if (blockEntity == null) {
+                return List.of();
+            }
+            List<ControlDescriptor> controls = new ArrayList<>();
+            if (blockEntity instanceof TileEnergyCore core) {
                 addEnergyCoreControls(controls, core);
-            } else if (blockEntity instanceof TileFusionCraftingCore fusion) {
-                addFusionControls(controls, fusion);
-            } else if (blockEntity instanceof TileReactorCore reactor) {
+            }
+            if (blockEntity instanceof TileReactorCore reactor) {
                 addReactorControls(controls, reactor);
-            } else if (blockEntity instanceof TileEnergyPylon pylon) {
+            }
+            if (blockEntity instanceof TileReactorComponent component) {
+                addReactorComponentControls(controls, component);
+            }
+            if (blockEntity instanceof TileEnergyPylon pylon) {
                 addPylonControls(controls, pylon);
-            } else if (blockEntity instanceof TileFlowGate gate) {
-                addFlowGateControls(controls, gate);
-            } else if (blockEntity instanceof TileDraconiumChest chest) {
-                addChestControls(controls, chest);
-            } else if (blockEntity instanceof TileEnergyTransfuser transfuser) {
+            }
+            if (blockEntity instanceof TileEnergyTransfuser transfuser) {
                 addTransfuserControls(controls, transfuser);
             }
-        } catch (RuntimeException ignored) {
-            // A single broken component must not hide the rest of the machine.
+            if (blockEntity instanceof TileGenerator generator) {
+                addGeneratorControls(controls, generator);
+            }
+            if (blockEntity instanceof TileCrystalBase crystal) {
+                addCrystalControls(controls, crystal);
+            }
+            return List.copyOf(controls);
+        } catch (RuntimeException error) {
+            Audit.describeFailed(targetModId, context, error);
+            return List.of();
         }
-        return List.copyOf(controls);
     }
 
     @Override
@@ -161,647 +166,564 @@ final class DraconicEvolutionControlProvider implements MachineControlProvider {
                                 Map<String, Object> arguments) {
         ControlResult guard = ServerGuard.verify(context);
         if (guard != null) {
+            Audit.record(targetModId, context, controlId, String.valueOf(action), guard);
             return guard;
         }
-        BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
-        if (blockEntity == null) {
-            return ControlResult.fail("DE_NO_BLOCK_ENTITY", "Block entity is not a Draconic machine");
-        }
         Map<String, Object> args = arguments == null ? Map.of() : arguments;
+        ControlResult result;
         try {
-            if (controlId.startsWith(GENERATOR) && blockEntity instanceof TileGenerator generator) {
-                return invokeGenerator(generator, controlId, args);
-            }
-            if (controlId.startsWith(GRINDER) && blockEntity instanceof TileGrinder grinder) {
-                return invokeGrinder(grinder, controlId, args);
-            }
-            if (controlId.startsWith(ENERGY_CORE) && blockEntity instanceof TileEnergyCore core) {
-                return invokeEnergyCore(core, controlId, args);
-            }
-            if (controlId.startsWith(FUSION) && blockEntity instanceof TileFusionCraftingCore fusion) {
-                return invokeFusion(fusion, controlId, action, args);
-            }
-            if (controlId.startsWith(REACTOR) && blockEntity instanceof TileReactorCore reactor) {
-                return invokeReactor(reactor, controlId, args);
-            }
-            if (controlId.startsWith(PYLON) && blockEntity instanceof TileEnergyPylon pylon) {
-                return invokePylon(pylon, controlId, args);
-            }
-            if (controlId.startsWith(FLOW_GATE) && blockEntity instanceof TileFlowGate gate) {
-                return invokeFlowGate(gate, controlId, args);
-            }
-            if (controlId.startsWith(CHEST) && blockEntity instanceof TileDraconiumChest chest) {
-                return invokeChest(chest, controlId, args);
-            }
-            if (controlId.startsWith(TRANSFUSER)
-                    && blockEntity instanceof TileEnergyTransfuser transfuser) {
-                return invokeTransfuser(transfuser, controlId, args);
-            }
+            result = dispatch(context, controlId, action, args);
         } catch (RuntimeException error) {
-            return ControlResult.fail("DE_ERROR", describeError(error));
+            return Audit.error("DRACONICEVOLUTION_ERROR", targetModId, context, controlId,
+                    String.valueOf(action), error);
         }
-        return ControlResult.fail("UNKNOWN_CONTROL",
+        Audit.record(targetModId, context, controlId, String.valueOf(action), result);
+        return result;
+    }
+
+    private ControlResult dispatch(MachineContext context, String controlId, ControlAction action,
+                                   Map<String, Object> args) {
+        if (CORE_STATUS.equals(controlId) || REACTOR_STATUS.equals(controlId)
+                || COMPONENT_STATUS.equals(controlId) || PYLON_STATUS.equals(controlId)
+                || TRANSFUSER_STATUS.equals(controlId) || GENERATOR_STATUS.equals(controlId)
+                || CRYSTAL_STATUS.equals(controlId)) {
+            return ControlResult.fail(ControlCodes.READ_ONLY,
+                    "Draconic Evolution status indicator '" + controlId + "' is read-only");
+        }
+        if (CORE_ACTIVE.equals(controlId)) {
+            return invokeCoreActive(context, args);
+        }
+        if (REACTOR_CHARGE.equals(controlId)) {
+            return invokeReactorCharge(context);
+        }
+        if (REACTOR_ACTIVATE.equals(controlId)) {
+            return invokeReactorActivate(context);
+        }
+        if (REACTOR_SHUTDOWN.equals(controlId)) {
+            return invokeReactorShutdown(context);
+        }
+        if (REACTOR_FAILSAFE.equals(controlId)) {
+            return invokeReactorFailsafe(context, args);
+        }
+        if (COMPONENT_RS_MODE.equals(controlId)) {
+            return invokeComponentRsMode(context, args);
+        }
+        if (PYLON_IO_MODE.equals(controlId)) {
+            return invokePylonIoMode(context, args);
+        }
+        if (PYLON_DIRECTION.equals(controlId)) {
+            return invokePylonDirection(context, args);
+        }
+        if (TRANSFUSER_BALANCED.equals(controlId)) {
+            return invokeTransfuserBalanced(context, args);
+        }
+        if (controlId.startsWith(TRANSFUSER_IO_PREFIX)) {
+            return invokeTransfuserIo(context, controlId, args);
+        }
+        if (GENERATOR_MODE.equals(controlId)) {
+            return invokeGeneratorMode(context, args);
+        }
+        if (CRYSTAL_IO_MODE.equals(controlId)) {
+            return invokeCrystalIoMode(context, args);
+        }
+        return ControlResult.fail(ControlCodes.UNSUPPORTED_CONTROL,
                 "Unknown Draconic Evolution control '" + controlId + "'");
     }
 
-    // ------------------------------------------------------------------ generator
-
-    private static void addGeneratorControls(List<ControlDescriptor> controls,
-                                             TileGenerator generator) {
-        addEnergy(controls, GENERATOR, generator.opStorage);
-        controls.add(indicator(GENERATOR + "active", "Generator active",
-                Boolean.toString(generator.active.get())));
-        controls.add(indicator(GENERATOR + "fuel", "Fuel remaining",
-                Integer.toString(generator.fuelRemaining.get())));
-        controls.add(indicator(GENERATOR + "production", "Production rate",
-                Integer.toString(generator.productionRate.get())));
-        TileGenerator.Mode mode = generator.mode.get();
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", mode == null ? "" : mode.name());
-        metadata.put("options", optionNames(TileGenerator.Mode.values()));
-        metadata.put("group", "generator");
-        controls.add(new ControlDescriptor(GENERATOR + "mode", "Generator mode",
-                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, metadata));
-    }
-
-    private static ControlResult invokeGenerator(TileGenerator generator, String controlId,
-                                                 Map<String, Object> args) {
-        if ((GENERATOR + "active").equals(controlId)
-                || (GENERATOR + "fuel").equals(controlId)
-                || (GENERATOR + "production").equals(controlId)) {
-            return ControlResult.fail("READ_ONLY", "Generator state amounts are read-only");
-        }
-        if ((GENERATOR + "mode").equals(controlId)) {
-            TileGenerator.Mode mode = parseEnum(TileGenerator.Mode.class,
-                    firstString(args, "value", "text", "mode"));
-            if (mode == null) {
-                return ControlResult.fail("BAD_VALUE",
-                        "Expected one of " + optionNames(TileGenerator.Mode.values()));
-            }
-            generator.mode.set(mode);
-            markChanged(generator);
-            return ok(controlId, "mode", mode.name(), "generator mode");
-        }
-        return ControlResult.fail("UNKNOWN_CONTROL",
-                "Unknown Draconic generator control '" + controlId + "'");
-    }
-
-    // ------------------------------------------------------------------ grinder
-
-    private static void addGrinderControls(List<ControlDescriptor> controls, TileGrinder grinder) {
-        addEnergy(controls, GRINDER, grinder.opStorage);
-        controls.add(indicator(GRINDER + "active", "Grinder active",
-                Boolean.toString(grinder.active.get())));
-        controls.add(indicator(GRINDER + "stored_xp", "Stored XP",
-                Integer.toString(grinder.storedXP.get())));
-        Map<String, String> aoeMetadata = new LinkedHashMap<>();
-        aoeMetadata.put("value", Integer.toString(grinder.aoe.get()));
-        aoeMetadata.put("min", "0");
-        aoeMetadata.put("max", Integer.toString(grinder.getMaxAOE()));
-        aoeMetadata.put("step", "1");
-        controls.add(new ControlDescriptor(GRINDER + "aoe", "Grinder AOE", ControlKind.TEXT_FIELD,
-                NUMBER_ACTIONS, true, false, aoeMetadata));
-        controls.add(toggle(GRINDER + "collect_items", "Collect items",
-                grinder.collectItems.get()));
-        controls.add(toggle(GRINDER + "collect_xp", "Collect XP", grinder.collectXP.get()));
-        controls.add(toggle(GRINDER + "show_aoe", "Show AOE", grinder.showAOE.get()));
-    }
-
-    private static ControlResult invokeGrinder(TileGrinder grinder, String controlId,
-                                               Map<String, Object> args) {
-        switch (controlId.substring(GRINDER.length())) {
-            case "active", "stored_xp" -> {
-                return ControlResult.fail("READ_ONLY", "Grinder state amounts are read-only");
-            }
-            case "aoe" -> {
-                Integer value = intObject(args, "value", "text", "amount");
-                if (value == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected an integer AOE");
-                }
-                int clamped = Math.max(0, Math.min(grinder.getMaxAOE(), value));
-                grinder.aoe.set(clamped);
-                grinder.validateKillZone(true);
-                markChanged(grinder);
-                return ok(controlId, "aoe", Integer.toString(clamped), "grinder AOE");
-            }
-            case "collect_items" -> {
-                Boolean desired = desiredBoolean(args, grinder.collectItems.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                grinder.collectItems.set(desired);
-                markChanged(grinder);
-                return ok(controlId, "value", Boolean.toString(desired), "collect items");
-            }
-            case "collect_xp" -> {
-                Boolean desired = desiredBoolean(args, grinder.collectXP.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                grinder.collectXP.set(desired);
-                markChanged(grinder);
-                return ok(controlId, "value", Boolean.toString(desired), "collect XP");
-            }
-            case "show_aoe" -> {
-                Boolean desired = desiredBoolean(args, grinder.showAOE.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                grinder.showAOE.set(desired);
-                markChanged(grinder);
-                return ok(controlId, "value", Boolean.toString(desired), "show AOE");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic grinder control '" + controlId + "'");
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ energy core
+    // ------------------------------------------------------------------ describe
 
     private static void addEnergyCoreControls(List<ControlDescriptor> controls,
                                               TileEnergyCore core) {
-        addEnergy(controls, ENERGY_CORE, core.energy);
-        controls.add(indicator(ENERGY_CORE + "tier", "Energy core tier",
-                Integer.toString(core.tier.get())));
-        controls.add(indicator(ENERGY_CORE + "fill", "Energy core fill",
-                String.format(Locale.ROOT, "%.2f", core.fillPercent.get())));
-        controls.add(indicator(ENERGY_CORE + "structure", "Energy core structure",
-                Boolean.toString(core.isStructureValid())));
-        controls.add(toggle(ENERGY_CORE + "active", "Energy core active", core.active.get()));
-    }
-
-    private static ControlResult invokeEnergyCore(TileEnergyCore core, String controlId,
-                                                  Map<String, Object> args) {
-        switch (controlId.substring(ENERGY_CORE.length())) {
-            case "tier", "fill", "structure" -> {
-                return ControlResult.fail("READ_ONLY", "Energy core state is read-only");
-            }
-            case "active" -> {
-                Boolean desired = desiredBoolean(args, core.active.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                if (desired != core.active.get()) {
-                    core.toggleActivation();
-                }
-                markChanged(core);
-                return ok(controlId, "value", Boolean.toString(desired), "energy core active");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic energy core control '" + controlId + "'");
-            }
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("tier", Integer.toString(core.tier.get()));
+        status.put("active", Boolean.toString(core.active.get()));
+        status.put("structure_valid", Boolean.toString(core.isStructureValid()));
+        status.put("core_valid", Boolean.toString(core.coreValid.get()));
+        status.put("stabilizers_valid", Boolean.toString(core.stabilizersValid.get()));
+        status.put("fill_percent", Float.toString(core.fillPercent.get()));
+        if (core.energy != null) {
+            status.put("energy", Long.toString(core.energy.getOPStored()));
+            status.put("energy_capacity", Long.toString(core.energy.getMaxOPStored()));
         }
+        status.put("energy_target", Values.safe(core.energyTarget.get()));
+        controls.add(indicator(CORE_STATUS, "Energy core status", status));
+
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put("value", Boolean.toString(core.active.get()));
+        metadata.put("options", "true,false");
+        metadata.put("structure_valid", Boolean.toString(core.isStructureValid()));
+        controls.add(new ControlDescriptor(CORE_ACTIVE, "Energy core active",
+                ControlKind.TOGGLE, TOGGLE_ACTIONS, core.isStructureValid(), false, metadata));
     }
-
-    // ------------------------------------------------------------------ fusion
-
-    private static void addFusionControls(List<ControlDescriptor> controls,
-                                          TileFusionCraftingCore fusion) {
-        controls.add(indicator(FUSION + "state", "Fusion state",
-                fusion.getFusionState() == null ? "" : fusion.getFusionState().name()));
-        controls.add(indicator(FUSION + "crafting", "Fusion crafting",
-                Boolean.toString(fusion.isCrafting())));
-        controls.add(indicator(FUSION + "progress", "Fusion progress",
-                Integer.toString(fusion.getCounter())));
-        Map<String, String> craftMetadata = new LinkedHashMap<>();
-        craftMetadata.put("value", "");
-        craftMetadata.put("action", "start");
-        craftMetadata.put("recipe", "catalyst + injectors must be present");
-        controls.add(new ControlDescriptor(FUSION + "craft", "Start fusion craft",
-                ControlKind.BUTTON, BUTTON_ACTIONS, true, true, craftMetadata));
-        controls.add(new ControlDescriptor(FUSION + "cancel", "Cancel fusion craft",
-                ControlKind.BUTTON, BUTTON_ACTIONS, fusion.isCrafting(), true, Map.of()));
-    }
-
-    private static ControlResult invokeFusion(TileFusionCraftingCore fusion, String controlId,
-                                              ControlAction action, Map<String, Object> args) {
-        switch (controlId.substring(FUSION.length())) {
-            case "state", "crafting", "progress" -> {
-                return ControlResult.fail("READ_ONLY", "Fusion state is read-only");
-            }
-            case "craft" -> {
-                if (fusion.getCatalystStack().isEmpty()) {
-                    return ControlResult.fail("NO_CATALYST",
-                            "Place a fusion catalyst in the core before starting");
-                }
-                fusion.startCraft();
-                markChanged(fusion);
-                return ok(controlId, "state",
-                        fusion.getFusionState() == null ? "" : fusion.getFusionState().name(),
-                        "fusion craft");
-            }
-            case "cancel" -> {
-                fusion.cancelCraft();
-                markChanged(fusion);
-                return ok(controlId, "state", "CANCELLED", "fusion craft");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic fusion control '" + controlId + "'");
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ reactor
 
     private static void addReactorControls(List<ControlDescriptor> controls,
                                            TileReactorCore reactor) {
-        controls.add(indicator(REACTOR + "state", "Reactor state",
-                reactor.reactorState.get() == null ? "" : reactor.reactorState.get().name()));
-        controls.add(indicator(REACTOR + "temperature", "Reactor temperature",
-                String.format(Locale.ROOT, "%.2f", reactor.temperature.get())));
-        controls.add(indicator(REACTOR + "shield", "Reactor shield",
-                String.format(Locale.ROOT, "%.2f / %.2f", reactor.shieldCharge.get(),
-                        reactor.maxShieldCharge.get())));
-        controls.add(indicator(REACTOR + "saturation", "Reactor saturation",
-                reactor.saturation.get() + " / " + reactor.maxSaturation.get()));
-        controls.add(toggle(REACTOR + "failsafe", "Reactor fail-safe",
-                reactor.failSafeMode.get()));
-        Map<String, String> chargeMetadata = new LinkedHashMap<>();
-        chargeMetadata.put("value", "");
-        chargeMetadata.put("enabled", Boolean.toString(reactor.canCharge()));
-        controls.add(new ControlDescriptor(REACTOR + "charge", "Charge reactor",
-                ControlKind.BUTTON, BUTTON_ACTIONS, reactor.canCharge(), true, chargeMetadata));
-        controls.add(new ControlDescriptor(REACTOR + "activate", "Activate reactor",
-                ControlKind.BUTTON, BUTTON_ACTIONS, reactor.canActivate(), true,
-                Map.of("value", "")));
-        controls.add(new ControlDescriptor(REACTOR + "shutdown", "Shutdown reactor",
-                ControlKind.BUTTON, BUTTON_ACTIONS, reactor.canStop(), true,
-                Map.of("value", "")));
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("state", reactor.reactorState.get() == null ? "INVALID"
+                : reactor.reactorState.get().name());
+        status.put("structure_valid", Boolean.toString(reactor.structureValid.get()));
+        status.put("structure_error", Values.safe(reactor.structureError.get()));
+        status.put("reactable_fuel", Double.toString(reactor.reactableFuel.get()));
+        status.put("converted_fuel", Double.toString(reactor.convertedFuel.get()));
+        status.put("temperature", Double.toString(reactor.temperature.get()));
+        status.put("shield_charge", Double.toString(reactor.shieldCharge.get()));
+        status.put("max_shield_charge", Double.toString(reactor.maxShieldCharge.get()));
+        status.put("saturation", Long.toString(reactor.saturation.get()));
+        status.put("max_saturation", Long.toString(reactor.maxSaturation.get()));
+        status.put("generation_rate", Double.toString(reactor.generationRate.get()));
+        status.put("field_drain", Integer.toString(reactor.fieldDrain.get()));
+        status.put("fuel_use_rate", Double.toString(reactor.fuelUseRate.get()));
+        status.put("explosion_countdown", Integer.toString(reactor.explosionCountdown.get()));
+        status.put("fail_safe", Boolean.toString(reactor.failSafeMode.get()));
+        controls.add(indicator(REACTOR_STATUS, "Reactor status", status));
+
+        controls.add(new ControlDescriptor(REACTOR_CHARGE, "Charge reactor",
+                ControlKind.BUTTON, Set.of(ControlAction.CLICK), reactor.canCharge(), false,
+                Map.of("effect", "start reactor charge-up")));
+        controls.add(new ControlDescriptor(REACTOR_ACTIVATE, "Activate reactor",
+                ControlKind.BUTTON, Set.of(ControlAction.CLICK), reactor.canActivate(), false,
+                Map.of("effect", "ignite the reactor")));
+        controls.add(new ControlDescriptor(REACTOR_SHUTDOWN, "Shutdown reactor",
+                ControlKind.BUTTON, Set.of(ControlAction.CLICK), reactor.canStop(), false,
+                Map.of("effect", "shut the reactor down")));
+
+        Map<String, String> meta = new LinkedHashMap<>();
+        meta.put("value", Boolean.toString(reactor.failSafeMode.get()));
+        meta.put("options", "true,false");
+        controls.add(new ControlDescriptor(REACTOR_FAILSAFE, "Reactor fail-safe",
+                ControlKind.TOGGLE, TOGGLE_ACTIONS, true, false, meta));
     }
 
-    private static ControlResult invokeReactor(TileReactorCore reactor, String controlId,
-                                               Map<String, Object> args) {
-        switch (controlId.substring(REACTOR.length())) {
-            case "state", "temperature", "shield", "saturation" -> {
-                return ControlResult.fail("READ_ONLY", "Reactor telemetry is read-only");
-            }
-            case "failsafe" -> {
-                Boolean desired = desiredBoolean(args, reactor.failSafeMode.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                if (desired != reactor.failSafeMode.get()) {
-                    reactor.toggleFailSafe();
-                }
-                markChanged(reactor);
-                return ok(controlId, "value", Boolean.toString(desired), "reactor fail-safe");
-            }
-            case "charge" -> {
-                if (!reactor.canCharge()) {
-                    return ControlResult.fail("REACTOR_NOT_CHARGEABLE",
-                            "Reactor cannot be charged in its current state");
-                }
-                reactor.chargeReactor();
-                return ok(controlId, "state",
-                        reactor.reactorState.get() == null ? "" : reactor.reactorState.get().name(),
-                        "reactor charge");
-            }
-            case "activate" -> {
-                if (!reactor.canActivate()) {
-                    return ControlResult.fail("REACTOR_NOT_ACTIVATABLE",
-                            "Reactor cannot be activated in its current state");
-                }
-                reactor.activateReactor();
-                return ok(controlId, "state",
-                        reactor.reactorState.get() == null ? "" : reactor.reactorState.get().name(),
-                        "reactor activate");
-            }
-            case "shutdown" -> {
-                if (!reactor.canStop()) {
-                    return ControlResult.fail("REACTOR_NOT_RUNNING",
-                            "Reactor cannot be shut down in its current state");
-                }
-                reactor.shutdownReactor();
-                return ok(controlId, "state",
-                        reactor.reactorState.get() == null ? "" : reactor.reactorState.get().name(),
-                        "reactor shutdown");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic reactor control '" + controlId + "'");
-            }
-        }
+    private static void addReactorComponentControls(List<ControlDescriptor> controls,
+                                                    TileReactorComponent component) {
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("bound", Boolean.toString(component.isBound.get()));
+        status.put("core_present", Boolean.toString(component.tryGetCore() != null));
+        status.put("rs_power", Integer.toString(component.rsPower.get()));
+        status.put("failure_imminent", Boolean.toString(component.coreFalureIminent));
+        status.put("facing", component.facing.get() == null ? ""
+                : component.facing.get().getName());
+        controls.add(indicator(COMPONENT_STATUS, "Reactor component status", status));
+
+        Map<String, String> meta = new LinkedHashMap<>();
+        meta.put("value", component.rsMode.get() == null ? "" : component.rsMode.get().name());
+        meta.put("options", enumOptions(TileReactorComponent.RSMode.values()));
+        controls.add(new ControlDescriptor(COMPONENT_RS_MODE, "Component redstone mode",
+                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, meta));
     }
 
-    // ------------------------------------------------------------------ pylon
+    private static void addPylonControls(List<ControlDescriptor> controls,
+                                         TileEnergyPylon pylon) {
+        BlockPos core = pylon.getCore() == null ? null : pylon.getCore().getBlockPos();
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("structure_valid", Boolean.toString(pylon.structureValid.get()));
+        status.put("core_present", Boolean.toString(core != null));
+        status.put("core_pos", core == null ? "" : core.getX() + "," + core.getY() + "," + core.getZ());
+        status.put("io_mode", pylon.ioMode.get() == null ? "OUTPUT" : pylon.ioMode.get().name());
+        status.put("direction", pylon.direction.get() == null ? "" : pylon.direction.get().getName());
+        controls.add(indicator(PYLON_STATUS, "Energy pylon status", status));
 
-    private static void addPylonControls(List<ControlDescriptor> controls, TileEnergyPylon pylon) {
-        addEnergy(controls, PYLON, pylon.opAdapter);
-        controls.add(indicator(PYLON + "structure", "Pylon structure",
-                Boolean.toString(pylon.isStructureValid())));
-        EnergyPylon.Mode mode = pylon.ioMode.get();
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", mode == null ? "" : mode.name());
-        metadata.put("options", optionNames(EnergyPylon.Mode.values()));
-        controls.add(new ControlDescriptor(PYLON + "mode", "Pylon mode",
-                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, metadata));
-    }
+        Map<String, String> io = new LinkedHashMap<>();
+        io.put("value", pylon.ioMode.get() == null ? "OUTPUT" : pylon.ioMode.get().name());
+        io.put("options", "OUTPUT,INPUT");
+        controls.add(new ControlDescriptor(PYLON_IO_MODE, "Energy pylon IO mode",
+                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, io));
 
-    private static ControlResult invokePylon(TileEnergyPylon pylon, String controlId,
-                                             Map<String, Object> args) {
-        switch (controlId.substring(PYLON.length())) {
-            case "structure" -> {
-                return ControlResult.fail("READ_ONLY", "Pylon structure is read-only");
-            }
-            case "mode" -> {
-                EnergyPylon.Mode mode = parseEnum(EnergyPylon.Mode.class,
-                        firstString(args, "value", "text", "mode"));
-                if (mode == null) {
-                    return ControlResult.fail("BAD_VALUE",
-                            "Expected one of " + optionNames(EnergyPylon.Mode.values()));
-                }
-                pylon.ioMode.set(mode);
-                markChanged(pylon);
-                return ok(controlId, "mode", mode.name(), "pylon mode");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic pylon control '" + controlId + "'");
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ flow gate
-
-    private static void addFlowGateControls(List<ControlDescriptor> controls, TileFlowGate gate) {
-        controls.add(indicator(FLOW_GATE + "flow", "Current flow",
-                gate.getFlow() + " " + gate.getUnits()));
-        controls.add(longControl(FLOW_GATE + "min", "Minimum flow", gate.minFlow.get(),
-                gate.getUnits()));
-        controls.add(longControl(FLOW_GATE + "max", "Maximum flow", gate.maxFlow.get(),
-                gate.getUnits()));
-        controls.add(toggle(FLOW_GATE + "override", "Override flow",
-                gate.flowOverridden.get()));
-        controls.add(longControl(FLOW_GATE + "override_value", "Override value",
-                gate.flowOverride.get(), gate.getUnits()));
-    }
-
-    private static ControlResult invokeFlowGate(TileFlowGate gate, String controlId,
-                                                Map<String, Object> args) {
-        Long value = longObject(args, "value", "text", "amount");
-        switch (controlId.substring(FLOW_GATE.length())) {
-            case "flow" -> {
-                return ControlResult.fail("READ_ONLY", "Current flow is read-only");
-            }
-            case "min" -> {
-                if (value == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected a long minimum");
-                }
-                long min = Math.max(0L, Math.min(value, gate.maxFlow.get()));
-                gate.minFlow.set(min);
-                markChanged(gate);
-                return ok(controlId, "value", Long.toString(min), "minimum flow");
-            }
-            case "max" -> {
-                if (value == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected a long maximum");
-                }
-                long max = Math.max(gate.minFlow.get(), value);
-                gate.maxFlow.set(max);
-                markChanged(gate);
-                return ok(controlId, "value", Long.toString(max), "maximum flow");
-            }
-            case "override" -> {
-                Boolean desired = desiredBoolean(args, gate.flowOverridden.get());
-                if (desired == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected true/false");
-                }
-                gate.flowOverridden.set(desired);
-                markChanged(gate);
-                return ok(controlId, "value", Boolean.toString(desired), "flow override");
-            }
-            case "override_value" -> {
-                if (value == null) {
-                    return ControlResult.fail("BAD_VALUE", "Expected a long override value");
-                }
-                long clamped = Math.max(0L, value);
-                gate.flowOverride.set(clamped);
-                markChanged(gate);
-                return ok(controlId, "value", Long.toString(clamped), "flow override value");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic flow gate control '" + controlId + "'");
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ chest / transfuser
-
-    private static void addChestControls(List<ControlDescriptor> controls,
-                                         TileDraconiumChest chest) {
-        addEnergy(controls, CHEST, chest.opStorage);
-        SmeltingLogic smelting = chest.smeltingLogic;
-        if (smelting == null) {
-            return;
-        }
-        controls.add(indicator(CHEST + "smelt_progress", "Smelting progress",
-                String.format(Locale.ROOT, "%.2f", smelting.smeltProgress.get())));
-        SmeltingLogic.FeedMode feedMode = smelting.feedMode.get();
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", feedMode == null ? "" : feedMode.name());
-        metadata.put("options", optionNames(SmeltingLogic.FeedMode.values()));
-        controls.add(new ControlDescriptor(CHEST + "feed_mode", "Chest smelting feed mode",
-                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, metadata));
-    }
-
-    private static ControlResult invokeChest(TileDraconiumChest chest, String controlId,
-                                             Map<String, Object> args) {
-        SmeltingLogic smelting = chest.smeltingLogic;
-        if (smelting == null) {
-            return ControlResult.fail("CHEST_NO_SMELTING", "Chest has no smelting logic");
-        }
-        switch (controlId.substring(CHEST.length())) {
-            case "smelt_progress" -> {
-                return ControlResult.fail("READ_ONLY", "Smelting progress is read-only");
-            }
-            case "feed_mode" -> {
-                SmeltingLogic.FeedMode mode = parseEnum(SmeltingLogic.FeedMode.class,
-                        firstString(args, "value", "text", "mode"));
-                if (mode == null) {
-                    return ControlResult.fail("BAD_VALUE",
-                            "Expected one of " + optionNames(SmeltingLogic.FeedMode.values()));
-                }
-                smelting.feedMode.set(mode);
-                markChanged(chest);
-                return ok(controlId, "mode", mode.name(), "chest feed mode");
-            }
-            default -> {
-                return ControlResult.fail("UNKNOWN_CONTROL",
-                        "Unknown Draconic chest control '" + controlId + "'");
-            }
-        }
+        Map<String, String> direction = new LinkedHashMap<>();
+        direction.put("value", pylon.direction.get() == null ? ""
+                : pylon.direction.get().getName());
+        direction.put("options", "down,up,north,south,west,east");
+        controls.add(new ControlDescriptor(PYLON_DIRECTION, "Energy pylon direction",
+                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, direction));
     }
 
     private static void addTransfuserControls(List<ControlDescriptor> controls,
                                               TileEnergyTransfuser transfuser) {
-        addEnergy(controls, TRANSFUSER, transfuser.opStorage);
-        controls.add(toggle(TRANSFUSER + "balanced", "Balanced mode",
-                transfuser.balancedMode.get()));
+        Map<String, String> status = new LinkedHashMap<>();
+        if (transfuser.opStorage != null) {
+            status.put("energy", Long.toString(transfuser.opStorage.getOPStored()));
+            status.put("energy_capacity",
+                    Long.toString(transfuser.opStorage.getMaxOPStored()));
+        }
+        status.put("balanced", Boolean.toString(transfuser.balancedMode.get()));
+        controls.add(indicator(TRANSFUSER_STATUS, "Energy transfuser status", status));
+
+        Map<String, String> balanced = new LinkedHashMap<>();
+        balanced.put("value", Boolean.toString(transfuser.balancedMode.get()));
+        balanced.put("options", "true,false");
+        controls.add(new ControlDescriptor(TRANSFUSER_BALANCED, "Transfuser balanced mode",
+                ControlKind.TOGGLE, TOGGLE_ACTIONS, true, false, balanced));
+
+        for (int index = 0; index < TRANSFUSER_SIDES.length; index++) {
+            if (transfuser.ioModes == null || index >= transfuser.ioModes.length) {
+                break;
+            }
+            Direction side = TRANSFUSER_SIDES[index];
+            var mode = transfuser.ioModes[index].get();
+            Map<String, String> meta = new LinkedHashMap<>();
+            meta.put("value", mode == null ? "disabled" : mode.name().toLowerCase(Locale.ROOT));
+            meta.put("options", "charge,discharge,buffer,disabled");
+            meta.put("side", side.getName());
+            meta.put("index", Integer.toString(index));
+            controls.add(new ControlDescriptor(TRANSFUSER_IO_PREFIX + side.getName(),
+                    "Transfuser IO " + side.getName(), ControlKind.DROPDOWN, SELECT_ACTIONS,
+                    true, false, meta));
+        }
     }
 
-    private static ControlResult invokeTransfuser(TileEnergyTransfuser transfuser, String controlId,
-                                                  Map<String, Object> args) {
-        if ((TRANSFUSER + "balanced").equals(controlId)) {
-            Boolean desired = desiredBoolean(args, transfuser.balancedMode.get());
-            if (desired == null) {
-                return ControlResult.fail("BAD_VALUE", "Expected true/false");
-            }
-            transfuser.balancedMode.set(desired);
-            markChanged(transfuser);
-            return ok(controlId, "value", Boolean.toString(desired), "balanced mode");
+    private static void addGeneratorControls(List<ControlDescriptor> controls,
+                                             TileGenerator generator) {
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("mode", generator.mode.get() == null ? "NORMAL"
+                : generator.mode.get().name());
+        status.put("active", Boolean.toString(generator.active.get()));
+        status.put("fuel_value", Integer.toString(generator.fuelValue.get()));
+        status.put("fuel_remaining", Integer.toString(generator.fuelRemaining.get()));
+        status.put("production_rate", Integer.toString(generator.productionRate.get()));
+        if (generator.opStorage != null) {
+            status.put("energy", Long.toString(generator.opStorage.getOPStored()));
+            status.put("energy_capacity",
+                    Long.toString(generator.opStorage.getMaxOPStored()));
         }
-        return ControlResult.fail("UNKNOWN_CONTROL",
-                "Unknown Draconic transfuser control '" + controlId + "'");
+        controls.add(indicator(GENERATOR_STATUS, "Generator status", status));
+
+        Map<String, String> meta = new LinkedHashMap<>();
+        meta.put("value", generator.mode.get() == null ? "NORMAL"
+                : generator.mode.get().name());
+        meta.put("options", enumOptions(TileGenerator.Mode.values()));
+        controls.add(new ControlDescriptor(GENERATOR_MODE, "Generator mode",
+                ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, meta));
+    }
+
+    private static void addCrystalControls(List<ControlDescriptor> controls,
+                                           TileCrystalBase crystal) {
+        List<BlockPos> links = crystal.getLinks();
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("crystal_type", crystal.getCrystalType() == null ? ""
+                : crystal.getCrystalType().name());
+        status.put("tier", Integer.toString(crystal.getTier()));
+        status.put("energy", Long.toString(crystal.getEnergyStored()));
+        status.put("energy_capacity", Long.toString(crystal.getMaxEnergyStored()));
+        status.put("links", Integer.toString(links == null ? 0 : links.size()));
+        controls.add(indicator(CRYSTAL_STATUS, "Energy crystal status", status));
+
+        if (crystal instanceof TileCrystalDirectIO direct) {
+            Map<String, String> meta = new LinkedHashMap<>();
+            meta.put("value", Boolean.toString(direct.outputMode.get()));
+            meta.put("options", "true,false");
+            meta.put("meaning", "true=output, false=input");
+            controls.add(new ControlDescriptor(CRYSTAL_IO_MODE, "Crystal output mode",
+                    ControlKind.TOGGLE, TOGGLE_ACTIONS, true, false, meta));
+        } else if (crystal instanceof TileCrystalWirelessIO wireless) {
+            Map<String, String> meta = new LinkedHashMap<>();
+            meta.put("value", Boolean.toString(wireless.inputMode.get()));
+            meta.put("options", "true,false");
+            meta.put("meaning", "true=input, false=output");
+            controls.add(new ControlDescriptor(CRYSTAL_IO_MODE, "Crystal input mode",
+                    ControlKind.TOGGLE, TOGGLE_ACTIONS, true, false, meta));
+        }
+    }
+
+    // ------------------------------------------------------------------ invoke
+
+    private ControlResult invokeCoreActive(MachineContext context, Map<String, Object> args) {
+        TileEnergyCore core = context.blockEntity(TileEnergyCore.class);
+        if (core == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_CORE",
+                    "Block entity is not an energy core");
+        }
+        boolean current = core.active.get();
+        Boolean desired = Values.desiredBoolean(args, current);
+        if (desired == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Expected true/false for energy core active");
+        }
+        if (desired == current) {
+            return ok(CORE_ACTIVE, "value", desired, "energy core already " + desired);
+        }
+        if (desired && !core.isStructureValid()) {
+            return ControlResult.fail("DRACONICEVOLUTION_STRUCTURE_INVALID",
+                    "Energy core structure is not valid");
+        }
+        if (desired) {
+            core.toggleActivation();
+        } else {
+            core.deactivateCore();
+        }
+        return ok(CORE_ACTIVE, "value", desired, "energy core active -> " + desired);
+    }
+
+    private ControlResult invokeReactorCharge(MachineContext context) {
+        TileReactorCore reactor = context.blockEntity(TileReactorCore.class);
+        if (reactor == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_REACTOR",
+                    "Block entity is not a reactor core");
+        }
+        if (!reactor.canCharge()) {
+            return ControlResult.fail("DRACONICEVOLUTION_CANNOT_CHARGE",
+                    "Reactor cannot charge in its current state");
+        }
+        reactor.chargeReactor();
+        return ok(REACTOR_CHARGE, "state", "charging", "reactor charging");
+    }
+
+    private ControlResult invokeReactorActivate(MachineContext context) {
+        TileReactorCore reactor = context.blockEntity(TileReactorCore.class);
+        if (reactor == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_REACTOR",
+                    "Block entity is not a reactor core");
+        }
+        if (!reactor.canActivate()) {
+            return ControlResult.fail("DRACONICEVOLUTION_CANNOT_ACTIVATE",
+                    "Reactor cannot activate in its current state");
+        }
+        reactor.activateReactor();
+        return ok(REACTOR_ACTIVATE, "state", "running", "reactor activated");
+    }
+
+    private ControlResult invokeReactorShutdown(MachineContext context) {
+        TileReactorCore reactor = context.blockEntity(TileReactorCore.class);
+        if (reactor == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_REACTOR",
+                    "Block entity is not a reactor core");
+        }
+        if (!reactor.canStop()) {
+            return ControlResult.fail("DRACONICEVOLUTION_CANNOT_STOP",
+                    "Reactor cannot stop in its current state");
+        }
+        reactor.shutdownReactor();
+        return ok(REACTOR_SHUTDOWN, "state", "stopping", "reactor shutdown");
+    }
+
+    private ControlResult invokeReactorFailsafe(MachineContext context,
+                                                Map<String, Object> args) {
+        TileReactorCore reactor = context.blockEntity(TileReactorCore.class);
+        if (reactor == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_REACTOR",
+                    "Block entity is not a reactor core");
+        }
+        Boolean desired = Values.desiredBoolean(args, reactor.failSafeMode.get());
+        if (desired == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Expected true/false for reactor fail-safe");
+        }
+        reactor.failSafeMode.set(desired);
+        reactor.setChanged();
+        return ok(REACTOR_FAILSAFE, "value", desired, "reactor fail-safe -> " + desired);
+    }
+
+    private ControlResult invokeComponentRsMode(MachineContext context,
+                                                Map<String, Object> args) {
+        TileReactorComponent component = context.blockEntity(TileReactorComponent.class);
+        if (component == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_COMPONENT",
+                    "Block entity is not a reactor component");
+        }
+        String text = Values.text(args, "value", "mode");
+        TileReactorComponent.RSMode mode = enumByName(TileReactorComponent.RSMode.values(), text);
+        if (mode == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown redstone mode '" + text + "'");
+        }
+        ServerPlayer player = ServerGuard.player(context);
+        if (player != null) {
+            component.setRSMode(player, mode);
+        } else {
+            component.rsMode.set(mode);
+            component.setChanged();
+        }
+        return ok(COMPONENT_RS_MODE, "value", mode.name(),
+                "reactor component redstone -> " + mode.name());
+    }
+
+    private ControlResult invokePylonIoMode(MachineContext context, Map<String, Object> args) {
+        TileEnergyPylon pylon = context.blockEntity(TileEnergyPylon.class);
+        if (pylon == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_PYLON",
+                    "Block entity is not an energy pylon");
+        }
+        String text = Values.text(args, "value", "mode");
+        EnergyPylon.Mode mode = ioModeByName(text);
+        if (mode == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown energy pylon IO mode '" + text + "'");
+        }
+        pylon.ioMode.set(mode);
+        pylon.setChanged();
+        return ok(PYLON_IO_MODE, "value", mode.name(), "energy pylon -> " + mode.name());
+    }
+
+    private ControlResult invokePylonDirection(MachineContext context,
+                                               Map<String, Object> args) {
+        TileEnergyPylon pylon = context.blockEntity(TileEnergyPylon.class);
+        if (pylon == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_PYLON",
+                    "Block entity is not an energy pylon");
+        }
+        String text = Values.text(args, "value", "direction");
+        Direction direction = Direction.byName(text);
+        if (direction == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown energy pylon direction '" + text + "'");
+        }
+        pylon.direction.set(direction);
+        pylon.setChanged();
+        return ok(PYLON_DIRECTION, "value", direction.getName(),
+                "energy pylon direction -> " + direction.getName());
+    }
+
+    private ControlResult invokeTransfuserBalanced(MachineContext context,
+                                                   Map<String, Object> args) {
+        TileEnergyTransfuser transfuser = context.blockEntity(TileEnergyTransfuser.class);
+        if (transfuser == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_TRANSFUSER",
+                    "Block entity is not an energy transfuser");
+        }
+        Boolean desired = Values.desiredBoolean(args, transfuser.balancedMode.get());
+        if (desired == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Expected true/false for transfuser balanced mode");
+        }
+        transfuser.balancedMode.set(desired);
+        transfuser.setChanged();
+        return ok(TRANSFUSER_BALANCED, "value", desired,
+                "transfuser balanced -> " + desired);
+    }
+
+    private ControlResult invokeTransfuserIo(MachineContext context, String controlId,
+                                             Map<String, Object> args) {
+        TileEnergyTransfuser transfuser = context.blockEntity(TileEnergyTransfuser.class);
+        if (transfuser == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_TRANSFUSER",
+                    "Block entity is not an energy transfuser");
+        }
+        String sideName = controlId.substring(TRANSFUSER_IO_PREFIX.length());
+        Direction side = Direction.byName(sideName);
+        int index = -1;
+        for (int i = 0; i < TRANSFUSER_SIDES.length; i++) {
+            if (TRANSFUSER_SIDES[i] == side) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0 || transfuser.ioModes == null || index >= transfuser.ioModes.length) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown transfuser side '" + sideName + "'");
+        }
+        String text = Values.text(args, "value", "mode");
+        TileEnergyTransfuser.ItemIOMode mode = itemIoByName(text);
+        if (mode == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown transfuser IO mode '" + text + "'");
+        }
+        transfuser.ioModes[index].set(mode);
+        transfuser.setChanged();
+        return ok(TRANSFUSER_IO_PREFIX + sideName, "value", mode.name().toLowerCase(Locale.ROOT),
+                "transfuser " + sideName + " -> " + mode.name().toLowerCase(Locale.ROOT));
+    }
+
+    private ControlResult invokeGeneratorMode(MachineContext context,
+                                              Map<String, Object> args) {
+        TileGenerator generator = context.blockEntity(TileGenerator.class);
+        if (generator == null) {
+            return ControlResult.fail("DRACONICEVOLUTION_NO_GENERATOR",
+                    "Block entity is not a Draconic Evolution generator");
+        }
+        String text = Values.text(args, "value", "mode");
+        TileGenerator.Mode mode = enumByName(TileGenerator.Mode.values(), text);
+        if (mode == null) {
+            return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                    "Unknown generator mode '" + text + "'");
+        }
+        generator.mode.set(mode);
+        generator.setChanged();
+        return ok(GENERATOR_MODE, "value", mode.name(), "generator mode -> " + mode.name());
+    }
+
+    private ControlResult invokeCrystalIoMode(MachineContext context,
+                                              Map<String, Object> args) {
+        BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
+        if (blockEntity instanceof TileCrystalDirectIO direct) {
+            Boolean value = args == null ? null : Values.desiredBoolean(args, direct.outputMode.get());
+            if (value == null) {
+                return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                        "Expected true/false for crystal output mode");
+            }
+            direct.outputMode.set(value);
+            direct.setChanged();
+            return ok(CRYSTAL_IO_MODE, "value", value, "crystal output -> " + value);
+        }
+        if (blockEntity instanceof TileCrystalWirelessIO wireless) {
+            Boolean value = args == null ? null : Values.desiredBoolean(args, wireless.inputMode.get());
+            if (value == null) {
+                return ControlResult.fail(ControlCodes.INVALID_ARGS,
+                        "Expected true/false for crystal input mode");
+            }
+            wireless.inputMode.set(value);
+            wireless.setChanged();
+            return ok(CRYSTAL_IO_MODE, "value", value, "crystal input -> " + value);
+        }
+        return ControlResult.fail("DRACONICEVOLUTION_NO_CRYSTAL_IO",
+                "Block entity is not a direct/wireless energy crystal");
     }
 
     // ------------------------------------------------------------------ helpers
 
-    private static void addEnergy(List<ControlDescriptor> controls, String prefix,
-                                  IOPStorage storage) {
-        if (storage == null) {
-            return;
-        }
-        Map<String, String> stored = new LinkedHashMap<>();
-        stored.put("value", Long.toString(storage.getOPStored()));
-        stored.put("unit", "OP");
-        controls.add(new ControlDescriptor(prefix + "energy.stored", "Stored energy",
-                ControlKind.INDICATOR, Set.of(), true, false, stored));
-        Map<String, String> capacity = new LinkedHashMap<>();
-        capacity.put("value", Long.toString(storage.getMaxOPStored()));
-        capacity.put("unit", "OP");
-        controls.add(new ControlDescriptor(prefix + "energy.capacity", "Energy capacity",
-                ControlKind.INDICATOR, Set.of(), true, false, capacity));
-    }
-
-    private static ControlDescriptor indicator(String id, String label, String value) {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", value);
+    private static ControlDescriptor indicator(String id, String label,
+                                               Map<String, String> metadata) {
         return new ControlDescriptor(id, label, ControlKind.INDICATOR, Set.of(), true, false,
                 metadata);
     }
 
-    private static ControlDescriptor toggle(String id, String label, boolean value) {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", Boolean.toString(value));
-        metadata.put("options", "true,false");
-        return new ControlDescriptor(id, label, ControlKind.TOGGLE, TOGGLE_ACTIONS, true, false,
-                metadata);
-    }
-
-    private static ControlDescriptor longControl(String id, String label, long value,
-                                                 String unit) {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", Long.toString(value));
-        metadata.put("min", "0");
-        metadata.put("step", "1");
-        metadata.put("unit", unit == null ? "" : unit);
-        return new ControlDescriptor(id, label, ControlKind.TEXT_FIELD, NUMBER_ACTIONS, true,
-                false, metadata);
-    }
-
-    private static ControlResult ok(String controlId, String field, String value, String what) {
+    private static ControlResult ok(String controlId, String key, Object value, String message) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("control", controlId);
-        data.put(field, value);
-        return ControlResult.ok(what + " -> " + value, data);
+        data.put(key, value);
+        return ControlResult.ok(message, data);
     }
 
-    private static void markChanged(BlockEntity blockEntity) {
-        blockEntity.setChanged();
-    }
-
-    private static String firstString(Map<String, Object> args, String... keys) {
-        for (String key : keys) {
-            Object value = args.get(key);
-            if (value != null) {
-                return String.valueOf(value);
+    private static String enumOptions(Enum<?>[] values) {
+        StringBuilder options = new StringBuilder();
+        for (Enum<?> value : values) {
+            if (options.length() > 0) {
+                options.append(',');
             }
+            options.append(value.name());
         }
-        return null;
+        return options.toString();
     }
 
-    private static Integer intObject(Map<String, Object> args, String... keys) {
-        for (String key : keys) {
-            Object raw = args.get(key);
-            if (raw instanceof Number number) {
-                return number.intValue();
-            }
-            if (raw != null) {
-                try {
-                    return Integer.parseInt(String.valueOf(raw).trim());
-                } catch (NumberFormatException ignored) {
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
-
-    private static Long longObject(Map<String, Object> args, String... keys) {
-        for (String key : keys) {
-            Object raw = args.get(key);
-            if (raw instanceof Number number) {
-                return number.longValue();
-            }
-            if (raw != null) {
-                try {
-                    return Long.parseLong(String.valueOf(raw).trim());
-                } catch (NumberFormatException ignored) {
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
-
-    private static Boolean desiredBoolean(Map<String, Object> args, boolean current) {
-        String text = firstString(args, "value", "text", "enabled", "state");
-        if (text == null || text.isBlank()) {
-            return !current;
-        }
-        String value = text.trim().toLowerCase(Locale.ROOT);
-        if ("true".equals(value) || "on".equals(value) || "yes".equals(value)
-                || "1".equals(value) || "enabled".equals(value)) {
-            return Boolean.TRUE;
-        }
-        if ("false".equals(value) || "off".equals(value) || "no".equals(value)
-                || "0".equals(value) || "disabled".equals(value)) {
-            return Boolean.FALSE;
-        }
-        return null;
-    }
-
-    private static <E extends Enum<E>> E parseEnum(Class<E> type, String text) {
-        if (text == null) {
+    private static <E extends Enum<E>> E enumByName(E[] values, String text) {
+        String wanted = Values.lower(text);
+        if (wanted.isEmpty()) {
             return null;
         }
-        String wanted = text.trim();
-        for (E value : type.getEnumConstants()) {
-            if (value.name().equalsIgnoreCase(wanted)) {
+        for (E value : values) {
+            if (value.name().equalsIgnoreCase(wanted)
+                    || value.name().toLowerCase(Locale.ROOT).equals(wanted)) {
                 return value;
             }
         }
         return null;
     }
 
-    private static String optionNames(Enum<?>[] values) {
-        StringBuilder builder = new StringBuilder();
-        for (Enum<?> value : values) {
-            if (builder.length() > 0) {
-                builder.append(',');
-            }
-            builder.append(value.name());
-        }
-        return builder.toString();
+    private static EnergyPylon.Mode ioModeByName(String text) {
+        String value = Values.lower(text);
+        return switch (value) {
+            case "input", "in", "receive" -> EnergyPylon.Mode.INPUT;
+            case "output", "out", "extract" -> EnergyPylon.Mode.OUTPUT;
+            default -> null;
+        };
     }
 
-    private static String describeError(RuntimeException error) {
-        return error.getClass().getSimpleName()
-                + (error.getMessage() == null ? "" : ": " + error.getMessage());
+    private static TileEnergyTransfuser.ItemIOMode itemIoByName(String text) {
+        String value = Values.lower(text);
+        return switch (value) {
+            case "charge", "charging" -> TileEnergyTransfuser.ItemIOMode.CHARGE;
+            case "discharge", "discharging" -> TileEnergyTransfuser.ItemIOMode.DISCHARGE;
+            case "buffer", "both" -> TileEnergyTransfuser.ItemIOMode.BUFFER;
+            case "disabled", "off", "none" -> TileEnergyTransfuser.ItemIOMode.DISABLED;
+            default -> null;
+        };
     }
 }

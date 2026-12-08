@@ -7,9 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Runtime gates evaluated before any AE2 class is touched.
+ * Runtime gates evaluated before any target-mod class is touched.
  *
- * <p>Must not import AE2 classes. See the two-stage loading rule in
+ * <p>Must not import target-mod classes. See the two-stage loading rule in
  * {@code docs/ADDING-A-COMPAT.md}.</p>
  */
 final class CompatGate {
@@ -39,7 +39,7 @@ final class CompatGate {
         return true;
     }
 
-    /** Target mod presence plus version-range check (for example {@code [19.2,20)}). */
+    /** Target mod presence plus version-range check (for example {@code [10.7,11)}). */
     static boolean targetReady(String compatModId, String targetModId, String supportedRange) {
         ModList modList = ModList.get();
         if (modList == null || !modList.isLoaded(targetModId)) {
@@ -77,4 +77,3 @@ final class CompatGate {
                 .orElse("*");
     }
 }
-

@@ -9,8 +9,8 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Tandem compatibility adapter for draconicevolution on NeoForge 1.21.1.
-Generators, grinder, fusion crafting, energy core/pylon, reactor and flow gates.
+Server-side control adapter for Draconic Evolution on ${compat_loader} ${compat_mc_version}.
+Energy core activation, reactor charge/activate/shutdown/failsafe, pylon IO, transfuser side modes, generator mode and crystal IO/status through public data-manager fields.
 '''
 
 [[dependencies.${compat_mod_id}]]
