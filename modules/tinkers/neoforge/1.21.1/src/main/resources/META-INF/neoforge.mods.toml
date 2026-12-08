@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Server-side control adapter for the 1.21.1 NeoForge Tinkers continuation (mod id modernfoundry):
+smeltery/melter fluid drain, fuel and temperature indicators, faucet activation,
+casting swap/reset, part-builder recipe selection, modifier-worktable selection and
+tinker-station naming/sync. Public smeltery and table APIs only.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${compat_mc_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+# Required core: the adapter has no meaning without Tandem.
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+type = "required"
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Optional target: the adapter loads but stays inert when the mod is absent.
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+type = "optional"
+versionRange = "[1.21.1-0,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
