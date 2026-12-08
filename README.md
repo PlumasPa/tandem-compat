@@ -7,8 +7,8 @@ Tandem how to operate machines from other mods.
 This is the Forge counterpart of [tandem-compat](../tandem-compat) (NeoForge). The two repositories
 are independent: same module layout, same two-stage loading contract, different loader APIs.
 
-**Status: buildable Forge 1.21.1 skeleton.** `_template` compiles against Forge 1.21.1-52.1.21 and
-is the CI canary. The Mekanism and AE2 modules are **compile skeletons behind a build gate**: both
+**Status: buildable Forge 1.21.1 skeleton (template build verified 2026-12-08).** `_template`
+compiles against Forge 1.21.1-52.1.21 and is the CI canary. The Mekanism and AE2 modules are **compile skeletons behind a build gate**: both
 mods are NeoForge-only on 1.21.1, so there is no Forge target jar to link against. Their Gradle
 tasks report `SKIPPED` until a jar is placed in `libs/`; the build stays green and no fake jar is
 produced. No semantic adapter is implemented or run in-game yet. See [blockers](#blockers) and
@@ -101,6 +101,24 @@ several minutes.
 Local build hygiene: build only what changed, do not run `clean` unless the ForgeGradle cache is
 corrupt, and keep the memory ceiling low (`GRADLE_OPTS=-Xmx2G`, `--max-workers=2`). The template is
 the toolchain canary; the ForgeGradle 1.21.1 environment is cached after its first successful run.
+
+Verified locally on 2026-12-08 with JDK 21, Gradle 8.12 and a repo-local Gradle user home
+(`GRADLE_USER_HOME=./.gradle-home`, git-ignored):
+
+```bash
+./gradlew :modules:_template:jar --max-workers=1
+# BUILD SUCCESSFUL in 3m 22s
+# modules/_template/build/libs/tandem-compat-example-forge-1.21.1-0.1.0.jar (10,034 bytes)
+```
+
+Mekanism and AE2 reported `SKIPPED` in the same run. The game was not launched.
+
+If the first template build appears to hang after `Running 'rename'`, ForgeGradle is provisioning
+its patching tooling. In this environment the `net.minecraftforge:binarypatcher:1.2.0` download
+from `maven.neoforged.net` stalled and left a zero-byte
+`.../caches/forge_gradle/maven_downloader/net/minecraftforge/binarypatcher/1.2.0/binarypatcher-1.2.0-fatjar.jar`;
+supplying a complete jar (MD5 `769bcd76ba0865dc8af2a6a9b2442603`) at that path unblocks the
+decompile/patch step. Do not delete the cache to "fix" it; only replace the zero-byte file.
 
 ```bash
 ./gradlew build
