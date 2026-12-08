@@ -5,7 +5,8 @@ repository holds the per-mod, per-loader, per-Minecraft-version code that teache
 operate machines from other mods.
 
 **Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
-`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
+`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`, `refinedstorage`,
+`immersiveengineering`, `modern_industrialization`, `enderio`, `mekmm` and `pneumaticcraft` are
 build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
@@ -32,6 +33,11 @@ tandem-compat/
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
+    immersiveengineering/neoforge/1.21.1/  # IE multiblock / redstone / capability ports
+    modern_industrialization/neoforge/1.21.1/ # MI output side / extract / energy / progress
+    enderio/neoforge/1.21.1/               # EnderIO side IO / redstone / capacitor / state
+    mekmm/neoforge/1.21.1/                 # MoreMachine factories / tanks / progress
+    pneumaticcraft/neoforge/1.21.1/        # PNC side config / redstone / air / energy
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
