@@ -1,8 +1,11 @@
 package com.tandem.compat.enderio.neoforge.mc1_21_1;
 
 import com.tandem.api.CompatRegistry;
+import net.neoforged.fml.ModList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 /**
  * Stage 2 bootstrap for the Ender IO adapter.
@@ -12,6 +15,9 @@ import org.slf4j.LoggerFactory;
  */
 final class CompatBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
+
+    /** Addon verified to register machines through Ender IO's base {@code MachineBlockEntity}. */
+    private static final List<String> KNOWN_ADDONS = List.of("enderio_evolution");
 
     private CompatBootstrap() {
     }
@@ -29,5 +35,20 @@ final class CompatBootstrap {
         }
         LOG.info("[{}] provider '{}' {} ({})", CompatMod.MOD_ID, providerId,
                 registration.status(), registration.message());
+        logAddonCoverage();
+    }
+
+    private static void logAddonCoverage() {
+        ModList mods = ModList.get();
+        if (mods == null) {
+            return;
+        }
+        for (String addon : KNOWN_ADDONS) {
+            if (mods.isLoaded(addon)) {
+                LOG.info("[{}] addon '{}' detected; its machines extend Ender IO's base"
+                        + " MachineBlockEntity and are covered by this provider.",
+                        CompatMod.MOD_ID, addon);
+            }
+        }
     }
 }

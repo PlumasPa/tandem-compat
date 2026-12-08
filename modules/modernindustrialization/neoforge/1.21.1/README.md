@@ -69,7 +69,8 @@ their machines extend `aztech.modern_industrialization.machines.MachineBlockEnti
 | Industrialization Overdrive | `industrialization_overdrive` | 1.10.7+1.21.1 | multiblock BEs extend MI-derived multiblock BEs |
 | Modern Dynamics | `moderndynamics` | 0.9.6 | pipe/network addon, not a `MachineBlockEntity`; machines are not claimed |
 
-Addon-specific components that are not part of MI's public machine API are not assumed.
+Addon-specific components that are not part of MI's public machine API are not assumed. When a
+known addon is installed, `CompatBootstrap` logs a one-line coverage notice at startup.
 
 ## Not supported (documented, not faked)
 

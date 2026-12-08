@@ -61,7 +61,8 @@ No menu is opened, no `ServerboundCycleIOConfigPacket` is forged, and no NBT is 
 
 Ender IO's own `enderio-endergy`, `enderio-base`, `enderio-machines` and `enderio-conduits` projects
 are the distribution split of the same 8.x jar; they expose the same classes. No separate adapter is
-needed. Conduit blocks are not machines and are not claimed by this provider.
+needed. Conduit blocks are not machines and are not claimed by this provider. When a known addon is
+installed, `CompatBootstrap` logs a one-line coverage notice at startup.
 
 ## Not supported (documented, not faked)
 
