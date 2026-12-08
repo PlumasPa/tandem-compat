@@ -9,8 +9,9 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Tandem compatibility adapter for ${compat_target_mod_id} on ${compat_loader} ${compat_mc_version}.
-Mystical Agradditions is a NO_GUI add-on: crops, items and recipes only. This adapter reports the NO_GUI status and registry counts and fabricates no controls.
+Server-side controls for Mystical Agradditions 8.x on ${compat_loader} ${compat_mc_version}:
+infused farmland status and crop/soil status with a guarded harvest action. Public block APIs
+only; no GUI clicking and no NBT writes.
 '''
 
 [[dependencies.${compat_mod_id}]]
@@ -27,7 +28,6 @@ versionRange = "[${compat_mc_version},1.21.2)"
 ordering = "NONE"
 side = "BOTH"
 
-# Required core: the adapter has no meaning without Tandem.
 [[dependencies.${compat_mod_id}]]
 modId = "tandem"
 type = "required"
@@ -35,7 +35,6 @@ versionRange = "${tandem_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 
-# Optional target: the adapter loads but stays inert when the mod is absent.
 [[dependencies.${compat_mod_id}]]
 modId = "${compat_target_mod_id}"
 type = "optional"

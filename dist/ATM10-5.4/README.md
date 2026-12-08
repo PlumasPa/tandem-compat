@@ -55,6 +55,16 @@ tandem-compat-entangled-neoforge-1.21.1-0.1.0.jar
 tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar
 ```
 
+The magic batch adds:
+
+```
+tandem-compat-ars_nouveau-neoforge-1.21.1-0.1.0.jar
+tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar
+```
+
+`mysticalagriculture`, `mysticalagradditions` and `farmersdelight` are listed once above; the
+magic branch's copies of those modules were superseded by the winners recorded in the merge log.
+
 ## Current build (2026-12-08, build-verified modules; not committed)
 
 | Jar | Target build | Status |
@@ -82,6 +92,8 @@ tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar
 | `tandem-compat-rftoolsstorage-neoforge-1.21.1-0.1.0.jar` | RFTools Storage 6.0.4 | build-verified only |
 | `tandem-compat-entangled-neoforge-1.21.1-0.1.0.jar` | Entangled 1.3.20a | build-verified only |
 | `tandem-compat-xnet-neoforge-1.21.1-0.1.0.jar` | XNet 7.0.6 | build-verified only |
+| `tandem-compat-ars_nouveau-neoforge-1.21.1-0.1.0.jar` | Ars Nouveau 5.10.6 | build-verified only |
+| `tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar` | Occultism 1.197.0 | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -119,6 +131,18 @@ Tandem API classes bundled into the adapter jar.
 
 All six adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.
+## Magic / agriculture limits
+
+| Adapter | Implemented | Deliberately not exposed |
+| --- | --- | --- |
+| Mystical Agriculture | machine progress/fuel/FE + slot snapshots, infusion altar activate/pedestals, crop/soil status + harvest | per-side IO modes (no public API in 8.0.x), item movement, auto-replant |
+| Mystical Agradditions | infused farmland status, crop status + harvest | no machines in 8.0.10 |
+| Ars Nouveau | source status, imbuement/apparatus status + craft, ritual pause/resume/start, crop status + harvest | ritual creation, source set/transfer, item movement |
+| Occultism | ritual item/status/activate/start/stop, storage sort settings, mineshaft status, crop harvest (replants) | spirit fire (no BE API), storage item movement/familiar screens |
+| Farmer's Delight | read-only cooking pot/skillet/stove/cutting board/basket status + slots | cooking start (automatic), item movement/serving/tool use |
+
+These adapters are server-side only: public APIs, `ServerGuard`, `ControlRunner` audit logging,
+no NBT writes, no GUI clicks, and no target mod or Tandem API classes bundled.
 
 ## Install
 

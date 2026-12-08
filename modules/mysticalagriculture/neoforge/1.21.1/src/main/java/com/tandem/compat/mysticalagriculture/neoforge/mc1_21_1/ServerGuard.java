@@ -15,13 +15,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * thread, the actor must still exist as a live non-spectator player in the same dimension, the
  * block must be loaded and within interaction reach, and the AI's live menu must still be the one
  * described by {@link MachineContext}. Any failure is returned as a {@link ControlResult}; the
- * caller never mutates block state before this guard passes.</p>
+ * caller never mutates machine state before this guard passes.</p>
  */
 final class ServerGuard {
-    /**
-     * Eight blocks is more generous than vanilla block reach but still prevents remote edits.
-     * A Tandem player may be a little further away than a vanilla player while the menu stays open.
-     */
+    /** Eight blocks is more generous than vanilla block reach but still prevents remote edits. */
     private static final double MAX_DISTANCE_SQR = 8.0D * 8.0D;
 
     private ServerGuard() {
@@ -55,13 +52,9 @@ final class ServerGuard {
         if (player.serverLevel() != level) {
             return ControlResult.fail("ACTOR_WRONG_LEVEL", "AI player is in another dimension");
         }
-        // Defense in depth: a player in a different game mode may still hold a stale menu,
-        // but it must not be able to drive arbitrary block state through an adapter.
         if (player.isBlocking()) {
             return ControlResult.fail("ACTOR_BUSY", "AI player is currently blocking");
         }
-        // Covers adventure-mode restrictions and spawn protection in addition to the
-        // adapter-local distance/state checks below.
         if (!player.mayInteract(level, pos)) {
             return ControlResult.fail("NO_PERMISSION",
                     "AI player may not interact with this block");
@@ -84,9 +77,12 @@ final class ServerGuard {
     }
 
     static ServerPlayer actor(MachineContext context, ServerLevel level) {
-        if (context.actorId() == null) {
+        if (context == null || level == null || context.actorId() == null) {
             return null;
         }
         return level.getServer().getPlayerList().getPlayer(context.actorId());
     }
 }
+
+
+

@@ -7,9 +7,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Stage 2 bootstrap for the Mystical Agriculture adapter.
  *
- * <p>This is one of the two classes in the module allowed to import Mystical Agriculture classes (the
- * other is the provider itself). It is referenced by {@link CompatMod} only after the core API and
- * target-mod gates succeed, so the JVM never resolves target types for a game without it.</p>
+ * <p>This is the only class allowed to reference Mystical Agriculture types. It is loaded only
+ * after {@link CompatMod} has passed the Tandem API and target-version gates.</p>
  */
 final class CompatBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -19,15 +18,19 @@ final class CompatBootstrap {
 
     static void bootstrap(String providerId, String targetModId, String adapterVersion,
                           String compiledApiVersion) {
-        CompatRegistry.Registration registration = CompatRegistry.register(
-                new MysticalAgricultureControlProvider(providerId, targetModId, adapterVersion, compiledApiVersion));
+        register(new MysticalAgricultureControlProvider(providerId, targetModId,
+                adapterVersion, compiledApiVersion));
+    }
+
+    private static void register(MysticalAgricultureControlProvider provider) {
+        CompatRegistry.Registration registration = CompatRegistry.register(provider);
         if (!registration.accepted()) {
             LOG.warn("[{}] provider '{}' was not accepted: {} ({})",
-                    CompatMod.MOD_ID, providerId, registration.status(),
+                    CompatMod.MOD_ID, provider.id(), registration.status(),
                     registration.message());
             return;
         }
-        LOG.info("[{}] provider '{}' {} ({})", CompatMod.MOD_ID, providerId,
+        LOG.info("[{}] provider '{}' {} ({})", CompatMod.MOD_ID, provider.id(),
                 registration.status(), registration.message());
     }
 }

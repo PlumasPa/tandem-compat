@@ -7,9 +7,6 @@ package com.tandem.compat.mysticalagriculture.neoforge.mc1_21_1;
  * forms. Build metadata ({@code +...}) and pre-release suffixes ({@code -...}) are ignored.
  * Non-range input is treated permissively (returns true) so an unusual metadata format never
  * disables an otherwise valid adapter.</p>
- *
- * <p>Kept local to the module because the public Tandem API intentionally has no Minecraft or
- * Maven dependency.</p>
  */
 final class SimpleVersionRange {
     private SimpleVersionRange() {
@@ -105,4 +102,3 @@ final class SimpleVersionRange {
         return true;
     }
 }
-

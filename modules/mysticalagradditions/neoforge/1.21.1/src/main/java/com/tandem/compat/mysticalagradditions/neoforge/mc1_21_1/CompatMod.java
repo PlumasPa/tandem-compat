@@ -9,10 +9,11 @@ import org.slf4j.LoggerFactory;
 /**
  * Stage 1 entry point for the Mystical Agradditions compatibility adapter.
  *
- * <p>This class and {@link CompatGate} must not import any Mystical Agradditions class. They only decide
- * whether the adapter can run; the target-aware code lives in {@link CompatBootstrap} and is
- * referenced only after every gate succeeds. JVM class loading is lazy, so an absent or
- * unsupported target mod never causes {@code NoClassDefFoundError} here.</p>
+ * <p>This class and {@link CompatGate} must not import any Mystical Agradditions class. They only
+ * decide whether the adapter can run; the Mystical Agradditions-aware code lives in
+ * {@link CompatBootstrap} and is referenced only after every gate succeeds. JVM class loading is
+ * lazy, so an absent or unsupported Mystical Agradditions never causes a
+ * {@code NoClassDefFoundError} here.</p>
  */
 @Mod(CompatMod.MOD_ID)
 public final class CompatMod {
@@ -52,3 +53,4 @@ public final class CompatMod {
         }
     }
 }
+

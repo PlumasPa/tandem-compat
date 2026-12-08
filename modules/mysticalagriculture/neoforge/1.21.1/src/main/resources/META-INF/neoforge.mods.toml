@@ -9,8 +9,9 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Tandem compatibility adapter for ${compat_target_mod_id} on ${compat_loader} ${compat_mc_version}.
-Mystical Agriculture machines and altars: inventories, energy, fuel, progress, active recipe, infusion/awakening activation. Read-only except explicit altar activation.
+Server-side controls for Mystical Agriculture 8.x on ${compat_loader} ${compat_mc_version}:
+machine progress/fuel/FE and inventory snapshots, infusion altar activation, and crop/soil
+status with a guarded harvest action. Public APIs only; no GUI clicking and no NBT writes.
 '''
 
 [[dependencies.${compat_mod_id}]]
