@@ -1,7 +1,7 @@
 package com.tandem.compat.mekmm.neoforge.mc1_21_1;
 
 import com.jerry.mekaf.common.tile.factory.TileEntityAdvancedFactoryBase;
-import com.jerry.meklm.common.tile.INeedConfig;
+import com.jerry.meklm.common.tile.INotNeedConfig;
 import com.tandem.api.ControlAction;
 import com.tandem.api.ControlDescriptor;
 import com.tandem.api.ControlKind;
@@ -93,7 +93,7 @@ final class MekmmControlProvider implements MachineControlProvider {
         }
         BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
         return blockEntity instanceof TileEntityAdvancedFactoryBase<?>
-                || blockEntity instanceof INeedConfig;
+                || blockEntity instanceof INotNeedConfig;
     }
 
     @Override
@@ -109,9 +109,9 @@ final class MekmmControlProvider implements MachineControlProvider {
             if (machine instanceof TileEntityAdvancedFactoryBase<?> factory) {
                 addFactoryControls(controls, factory);
             }
-            if (machine instanceof INeedConfig needConfig) {
+            if (machine instanceof INotNeedConfig notNeedConfig) {
                 Map<String, String> metadata = new LinkedHashMap<>();
-                metadata.put(ControlMetadata.VALUE, Boolean.toString(needConfig.needConfig()));
+                metadata.put(ControlMetadata.VALUE, Boolean.toString(!notNeedConfig.notNeedConfig()));
                 metadata.put(ControlMetadata.OPTIONS, "true,false");
                 controls.add(new ControlDescriptor(PREFIX + "config_needed",
                         "Configuration needed", ControlKind.INDICATOR, Set.of(), true, false,

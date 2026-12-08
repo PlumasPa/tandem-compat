@@ -9,6 +9,8 @@ import com.tandem.api.MachineControlProvider;
 import dev.shadowsoffire.hostilenetworks.data.DataModel;
 import dev.shadowsoffire.hostilenetworks.tile.LootFabTileEntity;
 import dev.shadowsoffire.hostilenetworks.tile.SimChamberTileEntity;
+import dev.shadowsoffire.hostilenetworks.util.FabSelection;
+import dev.shadowsoffire.hostilenetworks.util.RedstoneState;
 import dev.shadowsoffire.placebo.reload.DynamicHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -133,13 +135,12 @@ final class HostileNeuralNetworksControlProvider implements MachineControlProvid
                     return ControlResult.fail("HNN_NOT_SIM_CHAMBER",
                             "Block entity is not a simulation chamber");
                 }
-                SimChamberTileEntity.RedstoneState state = parseEnum(
-                        SimChamberTileEntity.RedstoneState.class,
+                RedstoneState state = parseEnum(
+                        RedstoneState.class,
                         firstString(args, "value", "text", "mode"));
                 if (state == null) {
                     return ControlResult.fail("BAD_VALUE",
-                            "Expected one of " + optionNames(
-                                    SimChamberTileEntity.RedstoneState.values()));
+                            "Expected one of " + optionNames(RedstoneState.values()));
                 }
                 sim.setRedstoneState(state);
                 sim.setChanged();
@@ -174,10 +175,10 @@ final class HostileNeuralNetworksControlProvider implements MachineControlProvid
                 sim.getFailState() == null ? "" : sim.getFailState().name()));
         controls.add(indicator(SIM + "can_start", "Can start simulation",
                 Boolean.toString(sim.canStartSimulation())));
-        SimChamberTileEntity.RedstoneState state = sim.getRedstoneState();
+        RedstoneState state = sim.getRedstoneState();
         Map<String, String> metadata = new LinkedHashMap<>();
         metadata.put("value", state == null ? "" : state.name());
-        metadata.put("options", optionNames(SimChamberTileEntity.RedstoneState.values()));
+        metadata.put("options", optionNames(RedstoneState.values()));
         controls.add(new ControlDescriptor(SIM + "redstone", "Redstone mode",
                 ControlKind.DROPDOWN, SELECT_ACTIONS, true, false, metadata));
         addSlots(controls, SIM, sim.getInventory());
@@ -187,13 +188,13 @@ final class HostileNeuralNetworksControlProvider implements MachineControlProvid
         addEnergy(controls, LOOTFAB, lootFab.getEnergy());
         controls.add(indicator(LOOTFAB + "runtime", "Fabricator runtime",
                 Integer.toString(lootFab.getRuntime())));
-        Object2IntMap<DynamicHolder<DataModel>> selections = lootFab.getSelections();
+        Map<DynamicHolder<DataModel>, FabSelection> selections = lootFab.getSelections();
         controls.add(indicator(LOOTFAB + "selections", "Configured selections",
                 Integer.toString(selections == null ? 0 : selections.size())));
         if (selections != null) {
             int count = 0;
-            for (Object2IntMap.Entry<DynamicHolder<DataModel>> entry
-                    : selections.object2IntEntrySet()) {
+            for (Map.Entry<DynamicHolder<DataModel>, FabSelection> entry
+                    : selections.entrySet()) {
                 if (count++ >= 32) {
                     break;
                 }
@@ -201,7 +202,8 @@ final class HostileNeuralNetworksControlProvider implements MachineControlProvid
                 ResourceLocation id = holder == null ? null : holder.getId();
                 String model = id == null ? "unknown" : id.toString();
                 Map<String, String> metadata = new LinkedHashMap<>();
-                metadata.put("value", Integer.toString(entry.getIntValue()));
+                FabSelection selection = entry.getValue();
+                metadata.put("value", Integer.toString(selection == null ? 0 : selection.current()));
                 metadata.put("model", model);
                 controls.add(new ControlDescriptor(LOOTFAB + "selection." + model,
                         "Selection " + model, ControlKind.INDICATOR, Set.of(), true, false,

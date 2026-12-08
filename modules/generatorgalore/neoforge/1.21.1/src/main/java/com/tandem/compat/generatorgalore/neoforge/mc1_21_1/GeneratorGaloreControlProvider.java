@@ -86,7 +86,8 @@ final class GeneratorGaloreControlProvider implements MachineControlProvider {
             metadata.put("energy_capacity",
                     Integer.toString(generator.energyHandler.getMaxEnergyStored()));
             metadata.put("generation_rate", Double.toString(generator.getGenerationRate()));
-            metadata.put("consumption_rate", Double.toString(generator.getConsumptionRate()));
+            metadata.put("consumption_rate",
+                    Double.toString(generator.generator.getConsumptionRate()));
             metadata.put("lit", Boolean.toString(generator.isLit()));
             metadata.put("lit_time", Integer.toString(generator.litTime));
             metadata.put("lit_duration", Integer.toString(generator.litDuration));
