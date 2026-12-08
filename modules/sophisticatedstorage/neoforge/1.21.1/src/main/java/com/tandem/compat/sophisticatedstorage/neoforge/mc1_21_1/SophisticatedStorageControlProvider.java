@@ -6,6 +6,7 @@ import com.tandem.api.ControlKind;
 import com.tandem.api.ControlResult;
 import com.tandem.api.MachineContext;
 import com.tandem.api.MachineControlProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -45,8 +46,12 @@ import java.util.Set;
  *
  * <p>The intent is named by control id, not by GUI pixels:</p>
  * <ul>
- *   <li>{@code sophisticatedstorage.lock} &mdash; storage contents lock;</li>
+ *   <li>{@code sophisticatedstorage.lock} &mdash; storage/controller contents lock;</li>
  *   <li>{@code sophisticatedstorage.controller.storages} &mdash; read-only controller summary;</li>
+ *   <li>{@code sophisticatedstorage.controller.linked} &mdash; read-only linked-block count;</li>
+ *   <li>{@code sophisticatedstorage.controller.slots} &mdash; read-only controller slot total;</li>
+ *   <li>{@code sophisticatedstorage.controller.storage.<n>} &mdash; read-only per-storage
+ *       position/slot summary;</li>
  *   <li>{@code sophisticatedstorage.upgrade.<slot>.enabled} &mdash; upgrade toggle;</li>
  *   <li>{@code sophisticatedstorage.upgrade.<slot>.filter.<n>} &mdash; contents filter slot;</li>
  *   <li>{@code sophisticatedstorage.hopper.<slot>.pull.<side>} /
@@ -299,23 +304,85 @@ final class SophisticatedStorageControlProvider implements MachineControlProvide
 
     private static void addControllerControls(List<ControlDescriptor> controls,
                                               ControllerBlockEntity controller) {
-        List<?> storages = controller.getStoragePositions();
+        List<BlockPos> storages = controller.getStoragePositions();
         int storageCount = storages == null ? 0 : storages.size();
         Map<String, String> storageMetadata = new LinkedHashMap<>();
         storageMetadata.put("value", Integer.toString(storageCount));
         storageMetadata.put("scope", "global");
+        storageMetadata.put("positions", joinPositions(storages));
         controls.add(new ControlDescriptor(CONTROLLER_PREFIX + "storages",
                 "Connected storages", ControlKind.INDICATOR, Set.of(),
                 true, false, storageMetadata));
 
-        Set<?> linked = controller.getLinkedBlocks();
+        Set<BlockPos> linked = controller.getLinkedBlocks();
         int linkedCount = linked == null ? 0 : linked.size();
         Map<String, String> linkedMetadata = new LinkedHashMap<>();
         linkedMetadata.put("value", Integer.toString(linkedCount));
         linkedMetadata.put("scope", "global");
+        linkedMetadata.put("positions", joinPositions(linked == null ? List.of()
+                : new ArrayList<>(linked)));
         controls.add(new ControlDescriptor(CONTROLLER_PREFIX + "linked",
                 "Linked blocks", ControlKind.INDICATOR, Set.of(),
                 true, false, linkedMetadata));
+
+        Map<String, String> slotsMetadata = new LinkedHashMap<>();
+        int totalSlots;
+        try {
+            totalSlots = controller.getSlots();
+        } catch (RuntimeException error) {
+            totalSlots = -1;
+            slotsMetadata.put("reason", "controller slots unavailable: "
+                    + error.getClass().getSimpleName());
+        }
+        slotsMetadata.put("value", Integer.toString(totalSlots));
+        slotsMetadata.put("scope", "global");
+        controls.add(new ControlDescriptor(CONTROLLER_PREFIX + "slots",
+                "Controller storage slots", ControlKind.INDICATOR, Set.of(),
+                true, false, slotsMetadata));
+
+        if (storages == null) {
+            return;
+        }
+        for (int index = 0; index < storages.size(); index++) {
+            BlockPos position = storages.get(index);
+            if (position == null) {
+                continue;
+            }
+            Map<String, String> metadata = new LinkedHashMap<>();
+            metadata.put("value", position.getX() + "," + position.getY() + "," + position.getZ());
+            metadata.put("index", Integer.toString(index));
+            metadata.put("pos", position.getX() + "," + position.getY() + "," + position.getZ());
+            try {
+                metadata.put("slots", Integer.toString(controller.getSlots(index)));
+            } catch (RuntimeException ignored) {
+                // A storage that is still loading has no index yet; the position is still useful.
+            }
+            controls.add(new ControlDescriptor(CONTROLLER_PREFIX + "storage." + index,
+                    "Storage " + index, ControlKind.INDICATOR, Set.of(),
+                    true, false, metadata));
+        }
+    }
+
+    private static String joinPositions(List<BlockPos> positions) {
+        if (positions == null || positions.isEmpty()) {
+            return "";
+        }
+        StringBuilder joined = new StringBuilder();
+        int limit = Math.min(positions.size(), 32);
+        for (int i = 0; i < limit; i++) {
+            BlockPos pos = positions.get(i);
+            if (pos == null) {
+                continue;
+            }
+            if (joined.length() > 0) {
+                joined.append(';');
+            }
+            joined.append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ());
+        }
+        if (positions.size() > limit) {
+            joined.append(";...");
+        }
+        return joined.toString();
     }
 
     // ------------------------------------------------------------------ invoke

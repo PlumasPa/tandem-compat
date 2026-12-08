@@ -40,11 +40,21 @@ import java.util.Set;
  * <p>The public {@link IBackpackWrapper} API (upgrade handler, contents filters and battery
  * handle) is used in both cases. Controls express intent, not GUI clicks:</p>
  * <ul>
+ *   <li>{@code sophisticatedbackpacks.upgrades.state} &mdash; read-only upgrade capacity and
+ *       initialization state (always present for a backpack, even when empty);</li>
+ *   <li>{@code sophisticatedbackpacks.upgrade.<slot>.item} &mdash; read-only item in every
+ *       upgrade slot, including empty slots;</li>
  *   <li>{@code sophisticatedbackpacks.upgrade.<slot>.enabled} &mdash; upgrade/pickup toggle;</li>
  *   <li>{@code sophisticatedbackpacks.upgrade.<slot>.filter.<n>} &mdash; pickup/deposit/etc.
  *       contents filter slot;</li>
  *   <li>{@code sophisticatedbackpacks.battery.<slot>.energy} &mdash; read-only battery charge.</li>
  * </ul>
+ *
+ * <p>The upgrade inventory is read through the public {@link UpgradeHandler}
+ * ({@code getSlots}, {@code getStackInSlot}, {@code getSlotWrappers}). It is populated only when
+ * the backpack stack has contents data; a block placed with {@code /setblock} has no contents UUID
+ * and the handler legitimately reports zero slots. That case is surfaced as
+ * {@code GUI_UNSUPPORTED} instead of fabricating slots or writing NBT.</p>
  *
  * <p>No NBT is written directly and no {@code Screen} is clicked. Charging is performed by the
  * backpack's own battery upgrade tick; this adapter exposes the toggle and the live charge level
@@ -54,6 +64,7 @@ final class SophisticatedBackpacksControlProvider implements MachineControlProvi
     private static final String PREFIX = "sophisticatedbackpacks.";
     private static final String UPGRADE_PREFIX = PREFIX + "upgrade.";
     private static final String BATTERY_PREFIX = PREFIX + "battery.";
+    private static final String UPGRADES_STATE = PREFIX + "upgrades.state";
 
     private static final Set<ControlAction> TOGGLE_ACTIONS =
             Set.of(ControlAction.CLICK, ControlAction.SET_VALUE, ControlAction.SELECT);
@@ -109,32 +120,69 @@ final class SophisticatedBackpacksControlProvider implements MachineControlProvi
         if (context == null) {
             return List.of();
         }
+        BackpackContainer menu = context.menu(BackpackContainer.class);
+        int menuUpgradeSlots = -1;
+        try {
+            if (menu != null) {
+                menuUpgradeSlots = menu.getNumberOfUpgradeSlots();
+            }
+        } catch (RuntimeException ignored) {
+            // An uninitialized or closing menu must not hide the block-entity view.
+        }
         IBackpackWrapper wrapper = wrapper(context);
+        List<ControlDescriptor> controls = new ArrayList<>();
         if (wrapper == null) {
-            return List.of();
+            controls.add(upgradeStateControl("GUI_UNSUPPORTED", 0, 0, menuUpgradeSlots,
+                    "backpack block entity has no initialized backpack wrapper"));
+            return List.copyOf(controls);
         }
         UpgradeHandler handler = wrapper.getUpgradeHandler();
         if (handler == null) {
-            return List.of();
+            controls.add(upgradeStateControl("GUI_UNSUPPORTED", 0, 0, menuUpgradeSlots,
+                    "backpack wrapper has no upgrade handler"));
+            return List.copyOf(controls);
+        }
+        int capacity;
+        try {
+            capacity = Math.max(0, handler.getSlots());
+        } catch (RuntimeException error) {
+            controls.add(upgradeStateControl("GUI_UNSUPPORTED", 0, 0, menuUpgradeSlots,
+                    "upgrade handler could not report slots: " + error.getClass().getSimpleName()));
+            return List.copyOf(controls);
         }
         Map<Integer, IUpgradeWrapper> wrappers = handler.getSlotWrappers();
-        if (wrappers == null || wrappers.isEmpty()) {
-            return List.of();
+        if (wrappers == null) {
+            wrappers = Map.of();
         }
-
-        List<ControlDescriptor> controls = new ArrayList<>();
-        List<Integer> slots = new ArrayList<>(wrappers.keySet());
-        slots.sort(Integer::compareTo);
-        for (Integer slot : slots) {
+        int installed = 0;
+        for (int slot = 0; slot < capacity; slot++) {
             IUpgradeWrapper upgrade = wrappers.get(slot);
+            ItemStack stack = upgrade == null ? handler.getStackInSlot(slot)
+                    : upgrade.getUpgradeStack();
+            if (stack != null && !stack.isEmpty()) {
+                installed++;
+            }
+        }
+        String status = capacity > 0 ? "OK" : "GUI_UNSUPPORTED";
+        String reason = capacity > 0 ? ""
+                : "upgrade handler reports 0 slots; the backpack has no contents data "
+                        + "(place a real backpack item instead of /setblock)";
+        controls.add(upgradeStateControl(status, capacity, installed, menuUpgradeSlots, reason));
+
+        for (int slot = 0; slot < capacity; slot++) {
+            IUpgradeWrapper upgrade = wrappers.get(slot);
+            ItemStack stack;
+            try {
+                stack = upgrade == null ? handler.getStackInSlot(slot) : upgrade.getUpgradeStack();
+            } catch (RuntimeException ignored) {
+                continue;
+            }
+            String itemId = stack == null || stack.isEmpty()
+                    ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            controls.add(upgradeItemControl(slot, stack, itemId));
             if (upgrade == null) {
                 continue;
             }
-            ItemStack stack = upgrade.getUpgradeStack();
-            if (stack == null || stack.isEmpty()) {
-                continue;
-            }
-            String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (upgrade.canBeDisabled()) {
                 controls.add(upgradeEnabledControl(slot, upgrade, itemId));
             }
@@ -161,7 +209,16 @@ final class SophisticatedBackpacksControlProvider implements MachineControlProvi
         }
         Map<String, Object> args = arguments == null ? Map.of() : arguments;
         try {
+            if (UPGRADES_STATE.equals(controlId)) {
+                return ControlResult.fail("READ_ONLY",
+                        "Upgrade capacity/state is reported by the backpack and cannot be set");
+            }
             if (controlId.startsWith(UPGRADE_PREFIX)) {
+                if (controlId.endsWith(".item")) {
+                    return ControlResult.fail("READ_ONLY",
+                            "Upgrade slot contents are read-only; use the backpack menu to move "
+                                    + "upgrade items");
+                }
                 return invokeUpgrade(context, controlId, args);
             }
             if (controlId.startsWith(BATTERY_PREFIX)) {
@@ -202,6 +259,41 @@ final class SophisticatedBackpacksControlProvider implements MachineControlProvi
             controls.add(new ControlDescriptor(prefix + index, "Upgrade filter " + index,
                     ControlKind.TEXT_FIELD, FILTER_ACTIONS, true, false, metadata));
         }
+    }
+
+    private static ControlDescriptor upgradeStateControl(String status, int capacity, int installed,
+                                                         int menuUpgradeSlots, String reason) {
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put("value", status);
+        metadata.put("status", status);
+        if ("GUI_UNSUPPORTED".equals(status)) {
+            metadata.put("code", "GUI_UNSUPPORTED");
+        }
+        metadata.put("capacity", Integer.toString(capacity));
+        metadata.put("installed", Integer.toString(installed));
+        metadata.put("empty", Integer.toString(Math.max(0, capacity - installed)));
+        metadata.put("menu_upgrade_slots", Integer.toString(menuUpgradeSlots));
+        metadata.put("read_only", "true");
+        if (reason != null && !reason.isBlank()) {
+            metadata.put("reason", reason);
+        }
+        return new ControlDescriptor(UPGRADES_STATE, "Upgrade slots", ControlKind.INDICATOR,
+                Set.of(), true, false, metadata);
+    }
+
+    private static ControlDescriptor upgradeItemControl(int slot, ItemStack stack, String itemId) {
+        boolean empty = stack == null || stack.isEmpty();
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put("value", itemId);
+        metadata.put("empty", Boolean.toString(empty));
+        metadata.put("slot", Integer.toString(slot));
+        metadata.put("read_only", "true");
+        if (!empty) {
+            metadata.put("amount", Integer.toString(stack.getCount()));
+            metadata.put("upgrade", itemId);
+        }
+        return new ControlDescriptor(UPGRADE_PREFIX + slot + ".item",
+                "Upgrade slot " + slot, ControlKind.INDICATOR, Set.of(), true, false, metadata);
     }
 
     private static ControlDescriptor upgradeEnabledControl(int slot, IUpgradeWrapper upgrade,
