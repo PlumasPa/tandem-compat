@@ -27,3 +27,6 @@ dist/**/*.jar
 Thumbs.db
 .DS_Store
 dist/**/SHA256SUMS
+
+# Local javac-only compile scratch output (never commit).
+build-javac/
