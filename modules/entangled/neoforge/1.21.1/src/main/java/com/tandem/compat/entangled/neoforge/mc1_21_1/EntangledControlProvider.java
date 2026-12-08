@@ -9,15 +9,11 @@ import com.tandem.api.ControlResult;
 import com.tandem.api.MachineContext;
 import com.tandem.api.MachineControlProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,24 +22,27 @@ import java.util.Set;
 /**
  * Tandem controls for Entangled (1.3.x, NeoForge 1.21.1).
  *
- * <p>Entangled is a single-block link: the public {@link EntangledBlockEntity} API exposes
- * {@link EntangledBlockEntity#isBound()}, {@link EntangledBlockEntity#isBoundAndValid()}, the
- * bound dimension/position/state, {@link EntangledBlockEntity#bind(BlockPos, ResourceLocation)}
- * and {@link EntangledBlockEntity#unbind()}, plus the redstone read-out. The adapter validates a
- * new binding with {@link EntangledBlock#canBindTo} before mutating the block entity. No NBT is
- * read or written.</p>
+ * <p>Entangled blocks proxy another block through a bound target. The adapter uses the public
+ * block-entity API only: {@link EntangledBlockEntity#bind(BlockPos, ResourceLocation)},
+ * {@link EntangledBlockEntity#unbind()}, {@code isBound()}, {@code isBoundAndValid()},
+ * {@code getBoundBlockPos()} and {@code getBoundDimensionIdentifier()}. It never opens the binder
+ * item GUI and never writes raw NBT.</p>
+ *
+ * <ul>
+ *   <li>{@code entangled.bound} / {@code entangled.valid} &mdash; indicators;</li>
+ *   <li>{@code entangled.target} &mdash; bound position + dimension + block id;</li>
+ *   <li>{@code entangled.bind} &mdash; bind to {@code x,y,z,dimension} (destructive: replaces the
+ *       old target);</li>
+ *   <li>{@code entangled.unbind} &mdash; clear the target (destructive).</li>
+ * </ul>
  */
 final class EntangledControlProvider implements MachineControlProvider {
     private static final String PREFIX = "entangled.";
-    private static final String STATUS = PREFIX + "status";
     private static final String BIND = PREFIX + "bind";
     private static final String UNBIND = PREFIX + "unbind";
-    private static final String ANALOG_OUTPUT = PREFIX + "analog_output";
-    private static final String SIGNAL_PREFIX = PREFIX + "signal.";
 
-    private static final Set<ControlAction> SET_ACTIONS = Set.of(ControlAction.SET_VALUE);
-    private static final Set<ControlAction> CLICK_ACTIONS =
-            Set.of(ControlAction.CLICK, ControlAction.SUBMIT);
+    private static final Set<ControlAction> BIND_ACTIONS =
+            Set.of(ControlAction.CLICK, ControlAction.SET_VALUE, ControlAction.SUBMIT);
 
     private final String providerId;
     private final String targetModId;
@@ -80,37 +79,62 @@ final class EntangledControlProvider implements MachineControlProvider {
 
     @Override
     public boolean supports(MachineContext context) {
-        return context != null && context.blockEntity(EntangledBlockEntity.class) != null;
+        if (context == null) {
+            return false;
+        }
+        return context.blockEntity(EntangledBlockEntity.class) != null;
     }
 
     @Override
     public List<ControlDescriptor> describe(MachineContext context) {
-        EntangledBlockEntity tile = context == null
+        EntangledBlockEntity entity = context == null
                 ? null : context.blockEntity(EntangledBlockEntity.class);
-        if (tile == null) {
+        if (entity == null) {
             return List.of();
         }
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(statusControl(tile));
-        controls.add(bindControl());
-        controls.add(unbindControl());
+        boolean bound = entity.isBound();
+        boolean valid = entity.isBoundAndValid();
 
-        Map<String, String> analog = new LinkedHashMap<>();
-        analog.put("value", Integer.toString(tile.getAnalogOutputSignal()));
-        analog.put("max", "15");
-        controls.add(new ControlDescriptor(ANALOG_OUTPUT, "Analog output",
-                ControlKind.INDICATOR, Set.of(), true, false, analog));
+        Map<String, String> boundMetadata = new LinkedHashMap<>();
+        boundMetadata.put("value", Boolean.toString(bound));
+        boundMetadata.put("options", "true,false");
+        Map<String, String> validMetadata = new LinkedHashMap<>();
+        validMetadata.put("value", Boolean.toString(valid));
+        validMetadata.put("options", "true,false");
 
-        for (Direction side : Direction.values()) {
-            Map<String, String> metadata = new LinkedHashMap<>();
-            metadata.put("side", side.getName());
-            metadata.put("signal", Integer.toString(tile.getRedstoneSignal(side)));
-            metadata.put("direct_signal", Integer.toString(tile.getDirectRedstoneSignal(side)));
-            controls.add(new ControlDescriptor(SIGNAL_PREFIX + side.getName(),
-                    "Signal " + side.getName(), ControlKind.INDICATOR, Set.of(), true, false,
-                    metadata));
-        }
-        return List.copyOf(controls);
+        Map<String, String> targetMetadata = new LinkedHashMap<>();
+        BlockPos target = entity.getBoundBlockPos();
+        ResourceKey<Level> dimension = entity.getBoundDimensionIdentifier();
+        targetMetadata.put("value", target == null ? "" : formatPos(target));
+        targetMetadata.put("pos", target == null ? "" : formatPos(target));
+        targetMetadata.put("dimension", dimension == null
+                ? "" : dimension.location().toString());
+        BlockState state = entity.getBoundBlockState();
+        targetMetadata.put("block", state == null ? ""
+                : net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(state.getBlock()).toString());
+
+        Map<String, String> bindMetadata = new LinkedHashMap<>();
+        bindMetadata.put("arguments", "x,y,z,dimension");
+        bindMetadata.put("dimension", context.dimensionId());
+        bindMetadata.put("value", target == null ? "" : formatPos(target));
+        bindMetadata.put("note", "binding replaces the current target");
+
+        Map<String, String> unbindMetadata = new LinkedHashMap<>();
+        unbindMetadata.put("value", Boolean.toString(bound));
+
+        return List.of(
+                new ControlDescriptor(PREFIX + "bound", "Bound", ControlKind.INDICATOR,
+                        Set.of(), true, false, boundMetadata),
+                new ControlDescriptor(PREFIX + "valid", "Target valid", ControlKind.INDICATOR,
+                        Set.of(), true, false, validMetadata),
+                new ControlDescriptor(PREFIX + "target", "Bound target", ControlKind.INDICATOR,
+                        Set.of(), true, false, targetMetadata),
+                new ControlDescriptor(BIND, "Bind target", ControlKind.TEXT_FIELD,
+                        BIND_ACTIONS, true, true, bindMetadata),
+                new ControlDescriptor(UNBIND, "Unbind target", ControlKind.BUTTON,
+                        Set.of(ControlAction.CLICK), true, true, unbindMetadata)
+        );
     }
 
     @Override
@@ -120,104 +144,101 @@ final class EntangledControlProvider implements MachineControlProvider {
         if (guard != null) {
             return guard;
         }
-        EntangledBlockEntity tile = context.blockEntity(EntangledBlockEntity.class);
-        if (tile == null) {
-            return ControlResult.fail("ENTANGLED_NOT_A_LINK",
-                    "Block entity is not an Entangled link");
+        EntangledBlockEntity entity = context.blockEntity(EntangledBlockEntity.class);
+        if (entity == null) {
+            return ControlResult.fail("ENTANGLED_NO_BLOCK",
+                    "Block entity is not an Entangled block");
         }
         Map<String, Object> args = arguments == null ? Map.of() : arguments;
         try {
-            if (STATUS.equals(controlId) || ANALOG_OUTPUT.equals(controlId)
-                    || controlId.startsWith(SIGNAL_PREFIX)) {
-                return ControlResult.fail("READ_ONLY", "Control '" + controlId + "' is read-only");
-            }
-            if (BIND.equals(controlId)) {
-                return invokeBind(context, tile, args);
-            }
             if (UNBIND.equals(controlId)) {
-                boolean wasBound = tile.isBound();
-                tile.unbind();
+                if (!entity.isBound()) {
+                    return ControlResult.ok("Entangled block is already unbound");
+                }
+                entity.unbind();
+                entity.setChanged();
                 Map<String, Object> data = new LinkedHashMap<>();
                 data.put("control", UNBIND);
-                data.put("was_bound", wasBound);
-                return ControlResult.ok(wasBound ? "link cleared" : "link was already clear", data);
+                data.put("value", false);
+                return ControlResult.ok("Entangled block unbound", data);
+            }
+            if (BIND.equals(controlId)) {
+                return invokeBind(entity, context, args);
+            }
+            if ((PREFIX + "bound").equals(controlId) || (PREFIX + "valid").equals(controlId)
+                    || (PREFIX + "target").equals(controlId)) {
+                return ControlResult.fail("READ_ONLY", "Entangled target status is read-only");
             }
         } catch (RuntimeException error) {
-            return ControlResult.fail("ENTANGLED_ERROR",
-                    error.getClass().getSimpleName()
-                            + (error.getMessage() == null ? "" : ": " + error.getMessage()));
+            return ControlResult.fail("ENTANGLED_ERROR", describeError(error));
         }
-        return ControlResult.fail("UNKNOWN_CONTROL",
-                "Unknown Entangled control '" + controlId + "'");
+        return ControlResult.fail("UNKNOWN_CONTROL", "Unknown Entangled control '" + controlId + "'");
     }
 
-    private ControlResult invokeBind(MachineContext context, EntangledBlockEntity tile,
-                                     Map<String, Object> args) {
-        Integer x = intArg(args, "x");
-        Integer y = intArg(args, "y");
-        Integer z = intArg(args, "z");
-        String dimension = firstString(args, "dimension", "dim", "level");
-        if (x == null || y == null || z == null || dimension == null) {
-            return ControlResult.fail("BAD_VALUE", "x, y, z and dimension are required");
+    private static ControlResult invokeBind(EntangledBlockEntity entity, MachineContext context,
+                                            Map<String, Object> args) {
+        BlockPos target = parsePos(args);
+        if (target == null) {
+            return ControlResult.fail("BAD_VALUE",
+                    "Expected x, y, z (or pos=\"x,y,z\") for the bind target");
         }
-        ResourceLocation dimensionId = ResourceLocation.tryParse(dimension.trim());
-        if (dimensionId == null) {
-            return ControlResult.fail("BAD_VALUE", "Invalid dimension id '" + dimension + "'");
+        String dimensionText = firstString(args, "dimension", "dim", "world");
+        ResourceLocation dimension = dimensionText == null || dimensionText.isBlank()
+                ? ResourceLocation.tryParse(context.dimensionId())
+                : ResourceLocation.tryParse(dimensionText.trim());
+        if (dimension == null) {
+            return ControlResult.fail("BAD_VALUE",
+                    "Invalid dimension id '" + dimensionText + "'");
         }
-        ServerLevel level = context.level(ServerLevel.class);
-        if (level == null) {
-            return ControlResult.fail("NO_LEVEL", "Machine context has no server level");
+        ResourceLocation currentDimension = ResourceLocation.tryParse(context.dimensionId());
+        if (currentDimension != null
+                && !EntangledBlock.canBindTo(currentDimension, new BlockPos(context.x(),
+                context.y(), context.z()), dimension, target)) {
+            return ControlResult.fail("ENTANGLED_BIND_REJECTED",
+                    "Entangled config or distance rules reject this target");
         }
-        BlockPos target = new BlockPos(x, y, z);
-        ResourceLocation fromDimension = level.dimension().location();
-        if (!EntangledBlock.canBindTo(fromDimension, tile.getBlockPos(), dimensionId, target)) {
-            return ControlResult.fail("ENTANGLED_INVALID_TARGET",
-                    "Block cannot be entangled to " + dimensionId + " " + target.toShortString());
-        }
-        tile.bind(target, dimensionId);
+        entity.bind(target, dimension);
+        entity.setChanged();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("control", BIND);
-        data.put("dimension", dimensionId.toString());
-        data.put("x", x);
-        data.put("y", y);
-        data.put("z", z);
-        data.put("valid", tile.isBoundAndValid());
-        return ControlResult.ok("bound to " + dimensionId + " " + target.toShortString(), data);
+        data.put("pos", formatPos(target));
+        data.put("dimension", dimension.toString());
+        data.put("value", formatPos(target));
+        return ControlResult.ok("Entangled block bound to " + dimension + " " + formatPos(target),
+                data);
     }
 
-    private static ControlDescriptor statusControl(EntangledBlockEntity tile) {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("bound", Boolean.toString(tile.isBound()));
-        metadata.put("valid", Boolean.toString(tile.isBoundAndValid()));
-        BlockPos pos = tile.getBoundBlockPos();
-        ResourceKey<Level> dimension = tile.getBoundDimensionIdentifier();
-        BlockState state = tile.getBoundBlockState();
-        metadata.put("dimension", dimension == null ? "" : dimension.location().toString());
-        metadata.put("x", pos == null ? "" : Integer.toString(pos.getX()));
-        metadata.put("y", pos == null ? "" : Integer.toString(pos.getY()));
-        metadata.put("z", pos == null ? "" : Integer.toString(pos.getZ()));
-        metadata.put("block", state == null ? ""
-                : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
-        return new ControlDescriptor(STATUS, "Entangled link", ControlKind.INDICATOR,
-                Set.of(), true, false, metadata);
+    // ------------------------------------------------------------------ helpers
+
+    private static BlockPos parsePos(Map<String, Object> args) {
+        Integer x = intObject(args, "x");
+        Integer y = intObject(args, "y");
+        Integer z = intObject(args, "z");
+        if (x != null && y != null && z != null) {
+            return new BlockPos(x, y, z);
+        }
+        String packed = firstString(args, "pos", "position", "target", "value");
+        if (packed == null || packed.isBlank()) {
+            return null;
+        }
+        String[] parts = packed.trim().split(",");
+        if (parts.length != 3) {
+            return null;
+        }
+        try {
+            return new BlockPos(Integer.parseInt(parts[0].trim()),
+                    Integer.parseInt(parts[1].trim()),
+                    Integer.parseInt(parts[2].trim()));
+        } catch (NumberFormatException error) {
+            return null;
+        }
     }
 
-    private static ControlDescriptor bindControl() {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("accepts", "x, y, z and dimension");
-        metadata.put("destructive", "false");
-        return new ControlDescriptor(BIND, "Bind to target", ControlKind.TEXT_FIELD,
-                SET_ACTIONS, true, false, metadata);
+    private static String formatPos(BlockPos pos) {
+        return pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
-    private static ControlDescriptor unbindControl() {
-        Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("destructive", "true");
-        return new ControlDescriptor(UNBIND, "Clear binding", ControlKind.BUTTON,
-                CLICK_ACTIONS, true, true, metadata);
-    }
-
-    private static Integer intArg(Map<String, Object> args, String key) {
+    private static Integer intObject(Map<String, Object> args, String key) {
         Object raw = args.get(key);
         if (raw instanceof Number number) {
             return number.intValue();
@@ -240,5 +261,10 @@ final class EntangledControlProvider implements MachineControlProvider {
             }
         }
         return null;
+    }
+
+    private static String describeError(RuntimeException error) {
+        return error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : ": " + error.getMessage());
     }
 }

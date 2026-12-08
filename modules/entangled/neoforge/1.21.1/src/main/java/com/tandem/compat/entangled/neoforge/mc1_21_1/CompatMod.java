@@ -7,12 +7,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Stage 1 entry point for the Entangled compatibility adapter.
+ * Stage 1 entry point for the entangled compatibility adapter.
  *
- * <p>This class and {@link CompatGate} must not import any Entangled class. They only decide
- * whether the adapter can run; the Entangled-aware code lives in {@link CompatBootstrap} and is
+ * <p>This class and {@link CompatGate} must not import any target-mod class. They only decide
+ * whether the adapter can run; the target-aware code lives in {@link CompatBootstrap} and is
  * referenced only after every gate succeeds. JVM class loading is lazy, so an absent or
- * unsupported Entangled never causes {@code NoClassDefFoundError} here.</p>
+ * unsupported target mod never causes {@code NoClassDefFoundError} here.</p>
  */
 @Mod(CompatMod.MOD_ID)
 public final class CompatMod {
@@ -25,6 +25,9 @@ public final class CompatMod {
     /** The mod this adapter supports (sync with {@code compat_target_mod_id}). */
     static final String TARGET_MOD_ID = "entangled";
 
+    /** Precise supported target range, enforced at runtime (see the toml note). */
+    static final String TARGET_VERSION_RANGE = "[1.3,1.4)";
+
     /** Tandem API version this adapter was compiled against (sync with gradle.properties). */
     static final String COMPILED_API_VERSION = "1.0.0";
 
@@ -35,10 +38,9 @@ public final class CompatMod {
             return;
         }
 
-        // Version range comes from the optional dependency declared in neoforge.mods.toml,
-        // so metadata and runtime policy cannot drift apart.
-        String targetRange = CompatGate.declaredRange(modContainer, TARGET_MOD_ID);
-        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, targetRange)) {
+        // The toml metadata uses "*" because FML Maven ranges cannot match MC-prefixed
+        // ATM10 versions (for example 1.21.1-1.5.5). The precise line is enforced here.
+        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, TARGET_VERSION_RANGE)) {
             return;
         }
 

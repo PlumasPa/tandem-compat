@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Tandem compatibility adapter for laserio on NeoForge 1.21.1.
+Laser node card settings: transfer mode, channel, priority, side, regulate, exact, amounts and redstone. Server-side card API only.
+Server-side public API only; no GUI clicking, no NBT forging, no target classes bundled.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${compat_mc_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+# Required core: the adapter has no meaning without Tandem.
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+type = "required"
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Optional target: the adapter loads but stays inert when the mod is absent.
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+type = "optional"
+versionRange = "*" # FML Maven ranges reject MC-prefixed pack versions; CompatMod enforces the precise line at runtime
+ordering = "NONE"
+side = "BOTH"
+

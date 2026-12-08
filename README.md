@@ -4,7 +4,8 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine, energy/reactor, tech, magic/agriculture, endgame and AE2-addon adapters +
+**Status: machine, energy/reactor, tech, magic/agriculture, endgame, logistics and AE2-addon
+adapters +
 recipe providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
 `sophisticatedbackpacks`, `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`,
 `apothic_enchanting`, `apothic_spawners`, `mysticalagriculture`, `croptopia`,
@@ -23,7 +24,10 @@ The energy/reactor batch adds `mekanismgenerators`, `bigreactors`, `fluxnetworks
 `generatorgalore`, documented in `docs/ENERGY-ADAPTERS.md`. The tech batch adds
 `immersiveengineering`, `mekmm`, `pneumaticcraft` plus the `gtceu`, `modernindustrialization` and
 `enderio` adapters; the `modern_industrialization` duplicate is replaced by
-`modernindustrialization` and is not shipped.
+`modernindustrialization` and is not shipped. The logistics batch adds `functionalstorage`,
+`pipez`, `laserio` and the `entangled` winner, documented in `docs/LOGISTICS-BATCH.md`;
+`storagedrawers` is absent from ATM10 5.4 and Create's logistics API is internal, so both stay
+`UNSUPPORTED`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
 `docs/VERSION-MATRIX.md`, `docs/ENERGY-ADAPTERS.md`, `docs/MAGIC-AGRICULTURE.md` and
@@ -110,6 +114,10 @@ tandem-compat/
     immersiveengineering/neoforge/1.21.1/  # IE multiblock / redstone / capability ports
     mekmm/neoforge/1.21.1/                 # MoreMachine factories / tanks / progress
     pneumaticcraft/neoforge/1.21.1/        # PNC side config / redstone / air / energy
+    functionalstorage/neoforge/1.21.1/     # drawer/controller lock, options, upgrades, status
+    pipez/neoforge/1.21.1/                 # per-side extract/filter/distribution/redstone
+    laserio/neoforge/1.21.1/               # laser node card transfer/priority/side settings
+    entangled/neoforge/1.21.1/             # block binding state / bind / unbind
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -120,6 +128,7 @@ tandem-compat/
   docs/
     ADDING-A-COMPAT.md
     ENERGY-ADAPTERS.md             # energy/reactor batch controls and GUI_UNSUPPORTED list
+    LOGISTICS-BATCH.md             # logistics/storage batch coverage and UNSUPPORTED list
     MAGIC-AGRICULTURE.md           # magic/agriculture coverage and unsupported list
     VERSION-MATRIX.md              # adapter status, target ranges and notes
     UNSUPPORTED.md                 # intentionally unexposed surfaces and absent targets

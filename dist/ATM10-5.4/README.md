@@ -117,6 +117,18 @@ feat/all-gt adapter), so only one Modern Industrialization jar is shipped.
 Thermal / Thermal Extra are not present in the ATM10 5.4 `mods/` directory, so no thermal adapter is
 part of this batch.
 
+The logistics/storage batch adds:
+
+```
+tandem-compat-functionalstorage-neoforge-1.21.1-0.1.0.jar
+tandem-compat-pipez-neoforge-1.21.1-0.1.0.jar
+tandem-compat-laserio-neoforge-1.21.1-0.1.0.jar
+```
+
+`entangled`, `appflux`, `ae2wtlib`, `megacells` and `extendedae` are listed once above; the
+all-logistics copies of the AE2 addons were superseded by the all-ae2addons winners, while
+`entangled` keeps the all-logistics version recorded in the merge log.
+
 ## Current build (2026-12-08, build-verified modules; not committed)
 
 | Jar | Target build | Status |
@@ -131,6 +143,13 @@ part of this batch.
 | `tandem-compat-enderio-neoforge-1.21.1-0.1.0.jar` | EnderIO 8.0.7-alpha (needs EnderCore) | build-verified only |
 | `tandem-compat-mekmm-neoforge-1.21.1-0.1.0.jar` | Mekanism MoreMachine 1.2.0 + Mekanism 10.7.17.83 | build-verified only |
 | `tandem-compat-pneumaticcraft-neoforge-1.21.1-0.1.0.jar` | PneumaticCraft 8.2.13 | build-verified only |
+| `tandem-compat-functionalstorage-neoforge-1.21.1-0.1.0.jar` | Functional Storage 1.21.1-1.5.5 | build-verified only |
+| `tandem-compat-pipez-neoforge-1.21.1-0.1.0.jar` | Pipez 1.21.1-1.2.19 | build-verified only |
+| `tandem-compat-laserio-neoforge-1.21.1-0.1.0.jar` | LaserIO 1.9.11 | build-verified only |
+| `tandem-compat-appflux-neoforge-1.21.1-0.1.0.jar` | AppliedFlux 2.1.3 | build-verified only |
+| `tandem-compat-ae2wtlib-neoforge-1.21.1-0.1.0.jar` | AE2WTLib 19.3.0 | build-verified only |
+| `tandem-compat-megacells-neoforge-1.21.1-0.1.0.jar` | MEGA Cells 4.10.1 | build-verified only |
+| `tandem-compat-extendedae-neoforge-1.21.1-0.1.0.jar` | ExtendedAE 2.2.25 | build-verified only |
 | `tandem-compat-recipe-jei-neoforge-1.21.1-0.1.0.jar` | JEI 19.25.1.332 (client) | build-verified only |
 | `tandem-compat-recipe-emi-neoforge-1.21.1-0.1.0.jar` | EMI 1.1.22 (client) | build-verified only |
 | `tandem-compat-recipe-mekanism-neoforge-1.21.1-0.1.0.jar` | Mekanism 10.7.17.83 (server) | build-verified only |
@@ -157,6 +176,9 @@ part of this batch.
 | `tandem-compat-draconicevolution-neoforge-1.21.1-0.1.0.jar` | Draconic Evolution 3.1.4.630 | build-verified only |
 | `tandem-compat-fluxnetworks-neoforge-1.21.1-0.1.0.jar` | Flux Networks 8.0.0 | build-verified only |
 | `tandem-compat-generatorgalore-neoforge-1.21.1-0.1.0.jar` | Generator Galore 1.21.1-1.6.3 | build-verified only |
+
+Not shipped: `storagedrawers` (absent from ATM10 5.4, `UNSUPPORTED`) and Create logistics
+(`create` present, no public logistics API, `GUI_UNSUPPORTED`). See `docs/VERSION-MATRIX.md`.
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -232,8 +254,16 @@ Tandem API classes bundled into the adapter jar. Every mutation runs through the
 | RFTools Storage | scanner radius/wide view/export/sort/energy + per-inventory routing; modular lock/group/name filter/sort/view/size; shared redstone mode | per-inventory access flags (no public getter in 6.0.x) |
 | Entangled | bind/unbind with target validation, bound-target status, per-side signal and analog output | item/fluid/energy transfer (the link is a capability proxy, not a machine) |
 | XNet | channel name/enabled, channel/connected lists, connector name/enable per side, energy/power read-out | channel create/remove and connector JSON settings (private commands in 7.0.x) |
+| Functional Storage | lock, drawer options, upgrade slots, contents and controller link status | storage priority (no public API in 1.5.5); moving items |
+| Pipez | per-side extract/disconnect, filter mode, distribution, redstone, upgrade/connection status | filter entry contents (no public setter in 1.2.19) |
+| LaserIO | card transfer mode, channel, priority, sneaky side, round robin, redstone, speed/amount, regulate/exact/strong | filter entry contents (menu-only) |
+| storagedrawers | none | `UNSUPPORTED`: not in ATM10 5.4 |
+| Create logistics | none | `UNSUPPORTED`: no public logistics API in 6.0.8 |
 
-All six adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
+AppliedFlux, AE2WTLib, MEGA Cells and ExtendedAE come from the feat/all-ae2addons winners and are
+documented in the AE2 addon batch limits below; `entangled` keeps the feat/all-logistics version.
+
+All adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.
 
 ## P5 tech adapter limits

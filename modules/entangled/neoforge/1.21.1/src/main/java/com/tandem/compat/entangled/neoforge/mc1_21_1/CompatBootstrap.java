@@ -5,11 +5,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Stage 2 bootstrap for the Entangled adapter.
+ * Stage 2 bootstrap for the entangled adapter.
  *
- * <p>This is the only class in the module allowed to import Entangled classes. It is referenced
- * by {@link CompatMod} only after the core API and target-mod gates succeed, so the JVM never
- * resolves Entangled types for a game without it.</p>
+ * <p>This is the only class in the module allowed to import target-mod classes (together with
+ * the provider it constructs). It is referenced by {@link CompatMod} only after the core API and
+ * target-mod gates succeed, so the JVM never resolves target types for a game without them.</p>
  */
 final class CompatBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -20,7 +20,8 @@ final class CompatBootstrap {
     static void bootstrap(String providerId, String targetModId, String adapterVersion,
                           String compiledApiVersion) {
         CompatRegistry.Registration registration = CompatRegistry.register(
-                new EntangledControlProvider(providerId, targetModId, adapterVersion, compiledApiVersion));
+                new EntangledControlProvider(providerId, targetModId, adapterVersion,
+                        compiledApiVersion));
         if (!registration.accepted()) {
             LOG.warn("[{}] provider '{}' was not accepted: {} ({})",
                     CompatMod.MOD_ID, providerId, registration.status(),
