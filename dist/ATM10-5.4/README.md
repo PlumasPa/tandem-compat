@@ -99,6 +99,40 @@ Built jars are copied here for local inspection; `.gitignore` keeps them out of 
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
 `docs/VERSION-MATRIX.md` before shipping.
 
+## Endgame / equipment / machine batch (2026-12-08)
+
+Adds ten NeoForge 1.21.1 adapters:
+
+```
+tandem-compat-draconicevolution-neoforge-1.21.1-0.1.0.jar
+tandem-compat-apotheosis-neoforge-1.21.1-0.1.0.jar
+tandem-compat-apothic_enchanting-neoforge-1.21.1-0.1.0.jar
+tandem-compat-silentgear-neoforge-1.21.1-0.1.0.jar
+tandem-compat-industrialforegoing-neoforge-1.21.1-0.1.0.jar
+tandem-compat-productivebees-neoforge-1.21.1-0.1.0.jar
+tandem-compat-hostilenetworks-neoforge-1.21.1-0.1.0.jar
+tandem-compat-powah-neoforge-1.21.1-0.1.0.jar
+tandem-compat-oritech-neoforge-1.21.1-0.1.0.jar
+tandem-compat-mysticalagriculture-neoforge-1.21.1-0.1.0.jar
+```
+
+| Adapter | Target build | Status |
+| --- | --- | --- |
+| Draconic Evolution | 3.1.4.630 + BrandonsCore 3.2.1.309 | build-verified only |
+| Apotheosis | 8.4.1 + Placebo 9.9.1 | build-verified only |
+| Apothic Enchanting | 1.5.0 + Placebo 9.9.1 | build-verified only |
+| Silent Gear | 4.0.30 + Silent Lib 10.5.1 | build-verified only |
+| Industrial Foregoing | 3.6.36 + Titanium 4.0.40 | build-verified only |
+| Productive Bees | 13.11.1 + ProductiveLib 1.21.0-0.1.28 | build-verified only |
+| Hostile Neural Networks | 6.3.0 + Placebo 9.9.1 | build-verified only |
+| Powah | 6.2.7 | build-verified only |
+| Oritech | 0.19.6 | build-verified only |
+| Mystical Agriculture | 8.0.20 + Cucumber 8.0.15 | build-verified only |
+
+`avaritia`, `projecte` and Tinkers' Construct are **not installed** in ATM10 5.4 and therefore have
+no adapter. Surfaces that only exist behind a client screen, client packet or item NBT are recorded
+in `docs/UNSUPPORTED.md` as `GUI_UNSUPPORTED`.
+
 ## P4 adapter limits
 
 | Adapter | Implemented | Requires menu | Deliberately not exposed |

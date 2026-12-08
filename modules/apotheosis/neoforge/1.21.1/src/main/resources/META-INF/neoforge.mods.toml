@@ -9,8 +9,8 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Tandem compatibility adapter for ${compat_target_mod_id} on ${compat_loader} ${compat_mc_version}.
-Apotheosis affix tables: augmenting, reforging, salvaging and gem cutting menus plus their server-side inventories, costs and menu-button actions.
+Tandem compatibility adapter for apotheosis on NeoForge 1.21.1.
+Augmenting, reforging and salvaging equipment tables plus gem cutting.
 '''
 
 [[dependencies.${compat_mod_id}]]

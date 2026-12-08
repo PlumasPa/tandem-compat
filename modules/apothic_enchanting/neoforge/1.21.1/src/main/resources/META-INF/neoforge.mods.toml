@@ -9,8 +9,8 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Tandem compatibility adapter for ${compat_target_mod_id} on ${compat_loader} ${compat_mc_version}.
-Apothic Enchanting: enchanting-table stats (eterna/quanta/arcana/clues), enchantment offers, library enchantment points and filtering-shelf books.
+Tandem compatibility adapter for apothic_enchanting on NeoForge 1.21.1.
+Enchanting table stats/enchanting, enchantment library and filtering shelf.
 '''
 
 [[dependencies.${compat_mod_id}]]

@@ -10,7 +10,6 @@ import dev.shadowsoffire.apothic_enchanting.library.EnchLibraryTile;
 import dev.shadowsoffire.apothic_enchanting.objects.FilteringShelfBlock;
 import dev.shadowsoffire.apothic_enchanting.table.ApothEnchantmentMenu;
 import dev.shadowsoffire.apothic_enchanting.table.EnchantmentTableStats;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,23 +31,26 @@ import java.util.Set;
 /**
  * Tandem controls for Apothic Enchanting (1.5.x, NeoForge 1.21.1).
  *
- * <p>Vanilla's enchanting table has no block entity, so the table's statistics are gathered
- * through the public {@link EnchantmentTableStats#gatherStats(net.minecraft.world.level.LevelReader,
- * BlockPos, int)} API and an offer is applied with {@link ApothEnchantmentMenu#clickMenuButton}.
- * Libraries expose their stored points through {@link EnchLibraryTile#getPointsMap()} and the
- * filtering shelf exposes its books through {@link FilteringShelfBlock.FilteringShelfTile#getBooks()}.
- * No client {@code Screen} is read or clicked.</p>
+ * <p>The enchanting table is menu-backed: vanilla's enchanting-table block has no block entity,
+ * so statistics are gathered with the public {@link EnchantmentTableStats} API and enchanting is
+ * performed with {@link ApothEnchantmentMenu#clickMenuButton}. Enchantment libraries expose their
+ * stored points through the public tile API, and the filtering shelf exposes its books through
+ * {@code getBooks()}.</p>
  *
  * <p>Controls:</p>
  * <ul>
  *   <li>{@code apothic_enchanting.table.eterna|quanta|arcana|clues|stable|treasure} &mdash;
- *       read-only table statistics;</li>
- *   <li>{@code apothic_enchanting.table.enchant.<0..2>} &mdash; apply an enchanting offer (menu
- *       required; destructive because it consumes lapis/levels/enchantability);</li>
- *   <li>{@code apothic_enchanting.library.enchants} and {@code .points.<enchantment>} &mdash;
- *       stored enchantment points;</li>
- *   <li>{@code apothic_enchanting.shelf.book.<n>} &mdash; filtering-shelf contents.</li>
+ *       read-only enchanting stats at the table position;</li>
+ *   <li>{@code apothic_enchanting.table.enchant.<0..2>} &mdash; apply an enchantment offer
+ *       (menu required);</li>
+ *   <li>{@code apothic_enchanting.library.enchants} and
+ *       {@code apothic_enchanting.library.points.<enchantment>} &mdash; stored enchantment
+ *       points;</li>
+ *   <li>{@code apothic_enchanting.shelf.book.<n>} &mdash; filtering shelf contents.</li>
  * </ul>
+ *
+ * <p>No NBT is written and no client packet is forged. Applying an enchantment is destructive
+ * because it consumes the offered level cost and the item's enchantability budget.</p>
  */
 final class ApothicEnchantingControlProvider implements MachineControlProvider {
     private static final String PREFIX = "apothic_enchanting.";
@@ -64,8 +67,8 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
     private final String adapterVersion;
     private final String compiledApiVersion;
 
-    ApothicEnchantingControlProvider(String providerId, String targetModId,
-                                     String adapterVersion, String compiledApiVersion) {
+    ApothicEnchantingControlProvider(String providerId, String targetModId, String adapterVersion,
+                                     String compiledApiVersion) {
         this.providerId = providerId;
         this.targetModId = targetModId;
         this.adapterVersion = adapterVersion;
@@ -117,11 +120,11 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
         try {
             BlockEntity blockEntity = context.blockEntity(BlockEntity.class);
             if (blockEntity instanceof EnchLibraryTile library) {
-                addLibrary(controls, library);
+                addLibraryControls(controls, library);
             } else if (blockEntity instanceof FilteringShelfBlock.FilteringShelfTile shelf) {
-                addShelf(controls, shelf);
+                addShelfControls(controls, shelf);
             } else if (isEnchantingTable(context)) {
-                addTable(controls, context);
+                addTableControls(controls, context);
             }
         } catch (RuntimeException ignored) {
             // A single broken component must not hide the rest of the controls.
@@ -148,7 +151,7 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
 
     // ------------------------------------------------------------------ table
 
-    private static void addTable(List<ControlDescriptor> controls, MachineContext context) {
+    private static void addTableControls(List<ControlDescriptor> controls, MachineContext context) {
         EnchantmentTableStats stats = stats(context);
         if (stats != null) {
             controls.add(indicator(TABLE + "eterna", "Eterna",
@@ -168,7 +171,6 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
             metadata.put("value", "");
             metadata.put("slot", Integer.toString(slot));
             metadata.put("menu", menuOpen ? "open" : "closed");
-            metadata.put("action", "apply enchantment offer");
             controls.add(new ControlDescriptor(TABLE + "enchant." + slot,
                     "Apply enchantment " + (slot + 1), ControlKind.BUTTON, BUTTON_ACTIONS,
                     menuOpen, true, metadata));
@@ -226,7 +228,8 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
 
     // ------------------------------------------------------------------ library
 
-    private static void addLibrary(List<ControlDescriptor> controls, EnchLibraryTile library) {
+    private static void addLibraryControls(List<ControlDescriptor> controls,
+                                           EnchLibraryTile library) {
         Object2IntMap<Holder<Enchantment>> points = library.getPointsMap();
         controls.add(indicator(LIBRARY + "enchants", "Stored enchantments",
                 Integer.toString(points == null ? 0 : points.size())));
@@ -261,8 +264,8 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
 
     // ------------------------------------------------------------------ shelf
 
-    private static void addShelf(List<ControlDescriptor> controls,
-                                 FilteringShelfBlock.FilteringShelfTile shelf) {
+    private static void addShelfControls(List<ControlDescriptor> controls,
+                                         FilteringShelfBlock.FilteringShelfTile shelf) {
         List<ItemStack> books = shelf.getBooks();
         if (books == null) {
             return;
@@ -284,7 +287,7 @@ final class ApothicEnchantingControlProvider implements MachineControlProvider {
 
     private static ControlDescriptor indicator(String id, String label, String value) {
         Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", value == null ? "" : value);
+        metadata.put("value", value);
         return new ControlDescriptor(id, label, ControlKind.INDICATOR, Set.of(), true, false,
                 metadata);
     }

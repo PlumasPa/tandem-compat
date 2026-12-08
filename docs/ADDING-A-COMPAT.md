@@ -132,4 +132,6 @@ modules/<mod>/<loader>/<mc>/build/libs/tandem-compat-<mod>-<loader>-<mc>-<adapte
 ```
 
 Update `docs/VERSION-MATRIX.md` (status, versions, notes) and add distribution metadata under
-`dist/<pack>/` if the adapter ships with a pack.
+`dist/<pack>/` if the adapter ships with a pack. Record any setting that is only reachable through a
+client `Screen`, client packet, item NBT or an internal/package-private field in
+`docs/UNSUPPORTED.md` as `GUI_UNSUPPORTED`; do not guess a control. 

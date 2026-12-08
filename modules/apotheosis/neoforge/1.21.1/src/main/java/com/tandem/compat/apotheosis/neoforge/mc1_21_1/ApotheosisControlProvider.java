@@ -14,7 +14,6 @@ import dev.shadowsoffire.apotheosis.affix.salvaging.SalvagingMenu;
 import dev.shadowsoffire.apotheosis.affix.salvaging.SalvagingTableTile;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.GemCuttingMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -24,29 +23,34 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Tandem controls for Apotheosis affix tables (8.4.x, NeoForge 1.21.1).
+ * Tandem controls for Apotheosis equipment tables (8.4.x, NeoForge 1.21.1).
  *
- * <p>All table inventories are exposed through public {@link IItemHandler} getters. Actions are
- * dispatched through {@link net.minecraft.world.inventory.AbstractContainerMenu#clickMenuButton},
- * which is exactly what the Apotheosis server handler uses. No client {@code Screen} is clicked and
- * no NBT is read or written directly.</p>
+ * <p>Apotheosis exposes block-entity inventories through {@code IItemHandler} and performs the
+ * actual table action through {@link net.minecraft.world.inventory.AbstractContainerMenu#clickMenuButton}.
+ * Both are public server-side APIs. The adapter never clicks a {@code Screen}, reads/writes NBT or
+ * forges a client packet.</p>
  *
  * <p>Controls:</p>
  * <ul>
  *   <li>{@code apotheosis.augmenting.slot.<n>} &mdash; read-only augmenting table inventory;</li>
- *   <li>{@code apotheosis.augmenting.main}, {@code .upgrade.<i>}, {@code .reroll.<i>} &mdash;
- *       current item and the two menu-button actions for affix {@code i};</li>
- *   <li>{@code apotheosis.reforging.slot.<n>}, {@code .rarity}, {@code .materials},
- *       {@code .sigils} &mdash; read-only reforging state (taking the result slot performs the
- *       reforge; that is a normal slot action);</li>
- *   <li>{@code apotheosis.salvaging.slot.<n>} and {@code .salvage_all} &mdash; salvaging inventory
- *       and the menu action;</li>
- *   <li>{@code apotheosis.gemcutting.ready} and {@code .cut} &mdash; gem cutting state and action.</li>
+ *   <li>{@code apotheosis.augmenting.upgrade.<i>} / {@code .reroll.<i>} &mdash; upgrade or reroll
+ *       affix {@code i} (menu required);</li>
+ *   <li>{@code apotheosis.reforging.slot.<n>} and {@code .rarity} / {@code .materials} /
+ *       {@code .sigils} &mdash; read-only reforging state;</li>
+ *   <li>{@code apotheosis.salvaging.slot.<n>} &mdash; read-only salvaging inventory;</li>
+ *   <li>{@code apotheosis.salvaging.salvage_all} &mdash; salvage every input (menu required);</li>
+ *   <li>{@code apotheosis.gemcutting.ready} / {@code .cut} &mdash; gem cutting readiness and
+ *       execution (menu required).</li>
  * </ul>
+ *
+ * <p>Reforging itself is triggered by taking the result slot, which is a vanilla slot interaction,
+ * not a menu button; the adapter exposes the live state and leaves the result-slot click to the
+ * normal menu path.</p>
  */
 final class ApotheosisControlProvider implements MachineControlProvider {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat/apotheosis");
@@ -56,7 +60,7 @@ final class ApotheosisControlProvider implements MachineControlProvider {
     private static final String SALVAGING = PREFIX + "salvaging.";
     private static final String GEMCUTTING = PREFIX + "gemcutting.";
 
-    private static final int MAX_SLOTS = 64;
+    private static final int MAX_SLOTS = 32;
     private static final Set<ControlAction> BUTTON_ACTIONS =
             Set.of(ControlAction.CLICK, ControlAction.SUBMIT, ControlAction.CUSTOM);
 
@@ -103,7 +107,7 @@ final class ApotheosisControlProvider implements MachineControlProvider {
                 || context.blockEntity(SalvagingTableTile.class) != null) {
             return true;
         }
-        // Gem cutting is menu-only: the table has no block entity state of its own.
+        // Gem cutting is menu-only: the table has no meaningful block entity state.
         return context.menu(GemCuttingMenu.class) != null;
     }
 
@@ -116,22 +120,22 @@ final class ApotheosisControlProvider implements MachineControlProvider {
         try {
             AugmentingTableTile augmenting = context.blockEntity(AugmentingTableTile.class);
             if (augmenting != null) {
-                addInventory(controls, AUGMENTING, augmenting.getInventory());
-                addAugmentingMenu(controls, context.menu(AugmentingMenu.class));
+                addInventoryControls(controls, AUGMENTING, augmenting.getInventory());
+                addAugmentingMenuControls(controls, context.menu(AugmentingMenu.class));
             }
             ReforgingTableTile reforging = context.blockEntity(ReforgingTableTile.class);
             if (reforging != null) {
-                addInventory(controls, REFORGING, reforging.getInventory());
-                addReforgingMenu(controls, context.menu(ReforgingMenu.class));
+                addInventoryControls(controls, REFORGING, reforging.getInventory());
+                addReforgingMenuControls(controls, context.menu(ReforgingMenu.class));
             }
             SalvagingTableTile salvaging = context.blockEntity(SalvagingTableTile.class);
             if (salvaging != null) {
-                addInventory(controls, SALVAGING, salvaging.getItemHandler());
-                addSalvagingMenu(controls, context.menu(SalvagingMenu.class));
+                addInventoryControls(controls, SALVAGING, salvaging.getItemHandler());
+                addSalvagingMenuControls(controls, context.menu(SalvagingMenu.class));
             }
             GemCuttingMenu gemCutting = context.menu(GemCuttingMenu.class);
             if (gemCutting != null) {
-                addGemCuttingMenu(controls, gemCutting);
+                addGemCuttingMenuControls(controls, gemCutting);
             }
         } catch (RuntimeException error) {
             LOG.debug("Apotheosis describe skipped a broken table", error);
@@ -146,8 +150,8 @@ final class ApotheosisControlProvider implements MachineControlProvider {
         if (guard != null) {
             return guard;
         }
-        ServerLevel level = context.level(ServerLevel.class);
-        ServerPlayer player = ServerGuard.actor(context, level);
+        Map<String, Object> args = arguments == null ? Map.of() : arguments;
+        ServerPlayer player = ServerGuard.actor(context, context.level(net.minecraft.server.level.ServerLevel.class));
         if (player == null) {
             return ControlResult.fail("NO_ACTOR", "AI player is not online");
         }
@@ -166,9 +170,7 @@ final class ApotheosisControlProvider implements MachineControlProvider {
                 return invokeGemCutting(context, player, controlId);
             }
         } catch (RuntimeException error) {
-            return ControlResult.fail("APOTHEOSIS_ERROR",
-                    error.getClass().getSimpleName()
-                            + (error.getMessage() == null ? "" : ": " + error.getMessage()));
+            return ControlResult.fail("APOTHEOSIS_ERROR", describeError(error));
         }
         return ControlResult.fail("UNKNOWN_CONTROL",
                 "Unknown Apotheosis control '" + controlId + "'");
@@ -176,8 +178,8 @@ final class ApotheosisControlProvider implements MachineControlProvider {
 
     // ------------------------------------------------------------------ describe
 
-    private static void addInventory(List<ControlDescriptor> controls, String prefix,
-                                     IItemHandler inventory) {
+    private static void addInventoryControls(List<ControlDescriptor> controls, String prefix,
+                                             IItemHandler inventory) {
         if (inventory == null) {
             return;
         }
@@ -190,20 +192,20 @@ final class ApotheosisControlProvider implements MachineControlProvider {
             metadata.put("amount", Integer.toString(stack.getCount()));
             metadata.put("index", Integer.toString(index));
             metadata.put("size", Integer.toString(inventory.getSlots()));
-            controls.add(new ControlDescriptor(prefix + "slot." + index, "Slot " + index,
-                    ControlKind.INDICATOR, Set.of(), true, false, metadata));
+            controls.add(new ControlDescriptor(prefix + "slot." + index,
+                    "Slot " + index, ControlKind.INDICATOR, Set.of(), true, false, metadata));
         }
     }
 
-    private static void addAugmentingMenu(List<ControlDescriptor> controls,
-                                          AugmentingMenu menu) {
+    private static void addAugmentingMenuControls(List<ControlDescriptor> controls,
+                                                  AugmentingMenu menu) {
         if (menu == null) {
             return;
         }
         ItemStack main = menu.getMainItem();
         int affixes;
         try {
-            affixes = main.isEmpty() ? 0 : AugmentingMenu.computeItemAffixes(main).size();
+            affixes = AugmentingMenu.computeItemAffixes(main).size();
         } catch (RuntimeException ignored) {
             affixes = 0;
         }
@@ -211,29 +213,24 @@ final class ApotheosisControlProvider implements MachineControlProvider {
         mainMetadata.put("value", main.isEmpty() ? ""
                 : BuiltInRegistries.ITEM.getKey(main.getItem()).toString());
         mainMetadata.put("affixes", Integer.toString(affixes));
-        mainMetadata.put("upgrade_cost", Boolean.toString(menu.hasUpgradeCost()));
-        mainMetadata.put("reroll_cost", Boolean.toString(menu.hasRerollCost()));
         controls.add(new ControlDescriptor(AUGMENTING + "main", "Augmenting item",
                 ControlKind.INDICATOR, Set.of(), true, false, mainMetadata));
         for (int index = 0; index < affixes; index++) {
             Map<String, String> upgrade = new LinkedHashMap<>();
             upgrade.put("value", "");
             upgrade.put("index", Integer.toString(index));
-            upgrade.put("action", "upgrade affix");
+            upgrade.put("cost", "sigils + levels");
             controls.add(new ControlDescriptor(AUGMENTING + "upgrade." + index,
-                    "Upgrade affix " + index, ControlKind.BUTTON, BUTTON_ACTIONS,
-                    menu.hasUpgradeCost(), true, upgrade));
-            Map<String, String> reroll = new LinkedHashMap<>();
-            reroll.put("value", "");
-            reroll.put("index", Integer.toString(index));
-            reroll.put("action", "reroll affix");
+                    "Upgrade affix " + index, ControlKind.BUTTON, BUTTON_ACTIONS, true, true,
+                    upgrade));
             controls.add(new ControlDescriptor(AUGMENTING + "reroll." + index,
-                    "Reroll affix " + index, ControlKind.BUTTON, BUTTON_ACTIONS,
-                    menu.hasRerollCost(), true, reroll));
+                    "Reroll affix " + index, ControlKind.BUTTON, BUTTON_ACTIONS, true, true,
+                    new LinkedHashMap<>(upgrade)));
         }
     }
 
-    private static void addReforgingMenu(List<ControlDescriptor> controls, ReforgingMenu menu) {
+    private static void addReforgingMenuControls(List<ControlDescriptor> controls,
+                                                  ReforgingMenu menu) {
         if (menu == null) {
             return;
         }
@@ -245,7 +242,8 @@ final class ApotheosisControlProvider implements MachineControlProvider {
                 Integer.toString(menu.getSigilCount())));
     }
 
-    private static void addSalvagingMenu(List<ControlDescriptor> controls, SalvagingMenu menu) {
+    private static void addSalvagingMenuControls(List<ControlDescriptor> controls,
+                                                  SalvagingMenu menu) {
         if (menu == null) {
             return;
         }
@@ -256,14 +254,14 @@ final class ApotheosisControlProvider implements MachineControlProvider {
                 ControlKind.BUTTON, BUTTON_ACTIONS, true, true, metadata));
     }
 
-    private static void addGemCuttingMenu(List<ControlDescriptor> controls,
-                                          GemCuttingMenu menu) {
-        boolean ready = isValid(menu);
+    private static void addGemCuttingMenuControls(List<ControlDescriptor> controls,
+                                                   GemCuttingMenu menu) {
+        boolean ready = isValid(menu, GemCuttingMenu.BASE_SLOT, GemCuttingMenu.TOP_SLOT,
+                GemCuttingMenu.LEFT_SLOT, GemCuttingMenu.RIGHT_SLOT);
         controls.add(indicator(GEMCUTTING + "ready", "Gem cutting ready",
                 Boolean.toString(ready)));
         Map<String, String> metadata = new LinkedHashMap<>();
         metadata.put("value", "");
-        metadata.put("action", "cut gem");
         controls.add(new ControlDescriptor(GEMCUTTING + "cut", "Cut gem",
                 ControlKind.BUTTON, BUTTON_ACTIONS, ready, true, metadata));
     }
@@ -336,7 +334,7 @@ final class ApotheosisControlProvider implements MachineControlProvider {
     }
 
     private static ControlResult invokeGemCutting(MachineContext context, ServerPlayer player,
-                                                  String controlId) {
+                                                   String controlId) {
         if ((GEMCUTTING + "ready").equals(controlId)) {
             return ControlResult.fail("READ_ONLY", "Gem cutting readiness is read-only");
         }
@@ -361,8 +359,13 @@ final class ApotheosisControlProvider implements MachineControlProvider {
 
     // ------------------------------------------------------------------ helpers
 
-    private static boolean isValid(GemCuttingMenu menu) {
+    private static boolean isValid(GemCuttingMenu menu, int... slots) {
         try {
+            for (int slot : slots) {
+                if (slot < 0 || slot >= menu.slots.size()) {
+                    return false;
+                }
+            }
             return menu.isValidBase(menu.getSlot(GemCuttingMenu.BASE_SLOT).getItem())
                     && menu.isValidTop(menu.getSlot(GemCuttingMenu.TOP_SLOT).getItem())
                     && menu.isValidLeft(menu.getSlot(GemCuttingMenu.LEFT_SLOT).getItem())
@@ -374,7 +377,7 @@ final class ApotheosisControlProvider implements MachineControlProvider {
 
     private static ControlDescriptor indicator(String id, String label, String value) {
         Map<String, String> metadata = new LinkedHashMap<>();
-        metadata.put("value", value == null ? "" : value);
+        metadata.put("value", value);
         return new ControlDescriptor(id, label, ControlKind.INDICATOR, Set.of(), true, false,
                 metadata);
     }
@@ -385,5 +388,10 @@ final class ApotheosisControlProvider implements MachineControlProvider {
         } catch (NumberFormatException error) {
             return -1;
         }
+    }
+
+    private static String describeError(RuntimeException error) {
+        return error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : ": " + error.getMessage());
     }
 }

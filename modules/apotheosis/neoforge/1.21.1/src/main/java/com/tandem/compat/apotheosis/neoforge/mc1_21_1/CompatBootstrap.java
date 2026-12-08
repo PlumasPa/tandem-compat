@@ -5,11 +5,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Stage 2 bootstrap for the Apotheosis adapter.
+ * Stage 2 bootstrap for the apotheosis adapter.
  *
- * <p>This is one of the two classes in the module allowed to import Apotheosis classes (the
- * other is the provider itself). It is referenced by {@link CompatMod} only after the core API and
- * target-mod gates succeed, so the JVM never resolves target types for a game without it.</p>
+ * <p>This is the only class in the module that constructs the target-aware provider; it is
+ * referenced by {@link CompatMod} only after the core API and target-mod gates succeed, so the JVM
+ * never resolves target types for a game without the mod.</p>
  */
 final class CompatBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -23,8 +23,7 @@ final class CompatBootstrap {
                 new ApotheosisControlProvider(providerId, targetModId, adapterVersion, compiledApiVersion));
         if (!registration.accepted()) {
             LOG.warn("[{}] provider '{}' was not accepted: {} ({})",
-                    CompatMod.MOD_ID, providerId, registration.status(),
-                    registration.message());
+                    CompatMod.MOD_ID, providerId, registration.status(), registration.message());
             return;
         }
         LOG.info("[{}] provider '{}' {} ({})", CompatMod.MOD_ID, providerId,

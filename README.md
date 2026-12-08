@@ -4,18 +4,20 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine, magic/agriculture adapters + recipe providers implemented.** The NeoForge
-1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`,
+**Status: machine, magic/agriculture and endgame adapters + recipe providers implemented.** The
+NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`,
 `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`, `apothic_enchanting`,
 `apothic_spawners`, `mysticalagriculture`, `croptopia`, `mysticalagradditions`, `projecte`,
-`ars_nouveau` and `occultism` are build-verified against the ATM10 5.4 versions recorded in
-`docs/VERSION-MATRIX.md`. The Create family is covered by `create` plus the actual ATM10 Create
-addons `createaddition`, `create_aquatic_ambitions`, `create_hypertube`, `create_dragons_plus` and
-`create_enchantment_industry`. This batch also introduces explicit **NO_GUI** adapters:
-`croptopia` and the misc status-only views expose only a read-only status/registry view because
-those mods have no block entity or container menu. `modules/recipe-jei`, `modules/recipe-emi` and
-`modules/recipe-mekanism` implement the Tandem `RecipeProvider` SPI with public APIs only. They
-have not been run in-game yet; see `docs/VERSION-MATRIX.md` and `docs/MAGIC-AGRICULTURE.md`.
+`ars_nouveau`, `occultism`, `draconicevolution`, `industrialforegoing`, `productivebees`,
+`hostilenetworks`, `powah` and `oritech` are build-verified against the ATM10 5.4 versions
+recorded in `docs/VERSION-MATRIX.md`. The Create family is covered by `create` plus the actual
+ATM10 Create addons `createaddition`, `create_aquatic_ambitions`, `create_hypertube`,
+`create_dragons_plus` and `create_enchantment_industry`. This batch also introduces explicit
+**NO_GUI** adapters: `croptopia` and the misc status-only views expose only a read-only
+status/registry view because those mods have no block entity or container menu.
+`modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
+`RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
+`docs/VERSION-MATRIX.md`, `docs/MAGIC-AGRICULTURE.md` and `docs/UNSUPPORTED.md`.
 
 ### Create-family coverage note
 
@@ -55,16 +57,22 @@ tandem-compat/
     create_dragons_plus/neoforge/1.21.1/   # fluid hatch filters / blaze heat
     create_enchantment_industry/neoforge/1.21.1/ # printer/hatch filters / blaze XP
     farmersdelight/neoforge/1.21.1/        # cooking pot / cutting board
-    silentgear/neoforge/1.21.1/            # machines + gear/material/tool state
+    silentgear/neoforge/1.21.1/            # alloy maker / charger / grader / press / salvager
     apotheosis/neoforge/1.21.1/            # augmenting / reforging / salvaging / gem cutting
-    apothic_enchanting/neoforge/1.21.1/    # enchanting table / library / shelf
+    apothic_enchanting/neoforge/1.21.1/    # enchanting stats / library / shelf
     apothic_spawners/neoforge/1.21.1/      # spawner stats (menu-less)
-    mysticalagriculture/neoforge/1.21.1/   # machines / infusion altar / crops
+    mysticalagriculture/neoforge/1.21.1/   # reprocessor / furnaces / altars / harvester
     croptopia/neoforge/1.21.1/             # NO_GUI status only
     mysticalagradditions/neoforge/1.21.1/  # infused farmland / crops
     projecte/neoforge/1.21.1/              # transmutation / condenser / EMC blocks
     ars_nouveau/neoforge/1.21.1/           # source / rituals / imbuement / apparatus / crops
     occultism/neoforge/1.21.1/             # ritual bowl / storage / mineshaft / crops
+    draconicevolution/neoforge/1.21.1/     # generators / grinder / fusion / reactor / gates
+    industrialforegoing/neoforge/1.21.1/   # energy / redstone / progress / augments / filters
+    productivebees/neoforge/1.21.1/        # centrifuge / incubator / bottler / beehive
+    hostilenetworks/neoforge/1.21.1/       # simulation chamber / loot fabricator
+    powah/neoforge/1.21.1/                 # energy cells / generators / reactor / sides
+    oritech/neoforge/1.21.1/               # machines / energy / progress / input mode
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -76,6 +84,7 @@ tandem-compat/
     ADDING-A-COMPAT.md
     MAGIC-AGRICULTURE.md           # magic/agriculture coverage and unsupported list
     VERSION-MATRIX.md              # adapter status, target ranges and notes
+    UNSUPPORTED.md                 # intentionally unexposed surfaces and absent targets
     RELEASE.md
   libs/
     tandem-api-<version>.jar       # first-party compile-only API contract
