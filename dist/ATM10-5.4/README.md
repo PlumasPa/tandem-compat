@@ -30,7 +30,21 @@ tandem-compat-sophisticatedbackpacks-neoforge-1.21.1-0.1.0.jar
 tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar
 ```
 
-## Current build (2026-12-08, all 8 modules; not committed)
+The misc/agriculture batch adds:
+
+```
+tandem-compat-farmersdelight-neoforge-1.21.1-0.1.0.jar
+tandem-compat-croptopia-neoforge-1.21.1-0.1.0.jar
+tandem-compat-mysticalagradditions-neoforge-1.21.1-0.1.0.jar
+tandem-compat-mysticalagriculture-neoforge-1.21.1-0.1.0.jar
+tandem-compat-silentgear-neoforge-1.21.1-0.1.0.jar
+tandem-compat-apotheosis-neoforge-1.21.1-0.1.0.jar
+tandem-compat-apothic_enchanting-neoforge-1.21.1-0.1.0.jar
+tandem-compat-apothic_spawners-neoforge-1.21.1-0.1.0.jar
+tandem-compat-projecte-neoforge-1.21.1-0.1.0.jar
+```
+
+## Current build (2026-12-08, all 16 modules; not committed)
 
 | Jar | Target build | Status |
 | --- | --- | --- |
@@ -42,6 +56,15 @@ tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar
 | `tandem-compat-recipe-jei-neoforge-1.21.1-0.1.0.jar` | JEI 19.25.1.332 (client) | build-verified only |
 | `tandem-compat-recipe-emi-neoforge-1.21.1-0.1.0.jar` | EMI 1.1.22 (client) | build-verified only |
 | `tandem-compat-recipe-mekanism-neoforge-1.21.1-0.1.0.jar` | Mekanism 10.7.17.83 (server) | build-verified only |
+| `tandem-compat-farmersdelight-neoforge-1.21.1-0.1.0.jar` | Farmer's Delight 1.21.1-1.2.9 | build-verified only |
+| `tandem-compat-croptopia-neoforge-1.21.1-0.1.0.jar` | Croptopia 4.x (NO_GUI, no class dependency) | build-verified only |
+| `tandem-compat-mysticalagradditions-neoforge-1.21.1-0.1.0.jar` | Mystical Agradditions 1.21.1-8.0.10 (NO_GUI) | build-verified only |
+| `tandem-compat-mysticalagriculture-neoforge-1.21.1-0.1.0.jar` | Mystical Agriculture 1.21.1-8.0.20 + Cucumber 8.0.15 | build-verified only |
+| `tandem-compat-silentgear-neoforge-1.21.1-0.1.0.jar` | Silent Gear 1.21.1-4.0.30 + Silent Lib 10.5.1 | build-verified only |
+| `tandem-compat-apotheosis-neoforge-1.21.1-0.1.0.jar` | Apotheosis 1.21.1-8.4.1 + Placebo 9.9.1 + Apothic Attributes 2.9.0 | build-verified only |
+| `tandem-compat-apothic_enchanting-neoforge-1.21.1-0.1.0.jar` | Apothic Enchanting 1.21.1-1.5.0 | build-verified only |
+| `tandem-compat-apothic_spawners-neoforge-1.21.1-0.1.0.jar` | Apothic Spawners 1.21.1-1.3.2 | build-verified only |
+| `tandem-compat-projecte-neoforge-1.21.1-0.1.0.jar` | ProjectE 1.21.1-PE1.1.0 | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -54,6 +77,14 @@ is regenerated whenever the jars are refreshed. Rebuild from source and re-check
 | Sophisticated Storage | lock, controller counts, upgrade toggles, contents filters, hopper per-side pull/push + input/output filters | no | storage/controller priority (no public API in 1.5.16) |
 | Sophisticated Backpacks | upgrade/pickup toggles, contents filters, battery charge indicator (placed block + item menu) | only for item backpack filters | invented FE charging; charge is done by the battery upgrade tick |
 | Refined Storage v2 | grid status/resources/crafting + sorting/view settings, storage priorities/access/filter modes/void excess, storage/external/importer/exporter/interface filters | yes for grid display settings and all filters | autocrafter priority (package-private) |
+| Farmer's Delight | cooking pot slots/progress/current recipe, cutting board put/take/cut through public BE methods | no | serving/cooking shortcuts (automatic or normal slot action) |
+| Silent Gear | machine slots, gear type/durability/materials/grade/traits, machine-specific indicators | no | progress fields that are package-private in 4.0.30 |
+| Apotheosis | augment/reforge/salvage/gem-cutting inventories, costs, menu-button actions | yes for table actions | reforging result (normal slot action) |
+| Apothic Enchanting | table stats and offers, library points, shelf books | yes for applying an offer | library/shelf mutation |
+| Apothic Spawners | every registered `SpawnerStat` read/write, modified flag | no (menu-less BE) | direct NBT or spawner entity injection |
+| Mystical Agriculture | machine fuel/progress/energy, inventories/upgrades, altar activation | no | slot transfer shortcuts |
+| Croptopia / Mystical Agradditions | NO_GUI status + registry counts only | no | fake slots/buttons; recipes stay in core `RecipeManager` |
+| ProjectE | transmutation EMC/knowledge/filter/page, condenser/collector/relay/furnace/chest state | yes for transmutation filter/page; no for block EMC views | item/EMC-consuming shortcuts |
 
 All three adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.

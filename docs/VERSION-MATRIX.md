@@ -1,4 +1,4 @@
-# Version matrix
+﻿# Version matrix
 
 One row per adapter module. Filled from the research subagent; leave rows out until the
 corresponding module exists. See `docs/ADDING-A-COMPAT.md` for naming rules.
@@ -19,6 +19,38 @@ corresponding module exists. See `docs/ADDING-A-COMPAT.md` for naming rules.
 | create_hypertube | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [0.3,0.4) | testing | Built 2026-12-08 against Create Hypertube 0.3.0 + Create 6.0.8 (ATM10 5.4). Controls: `connected`/`connection_available`/`connections` indicators and destructive `clear_connections` via public `clearConnection`. Link creation, tube speed and smart-tube attachment placement are GUI_UNSUPPORTED. Build-verified with direct `javac`; no in-game run yet. |
 | create_dragons_plus | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.8,1.9) | testing | Built 2026-12-08 against Create: Dragons Plus 1.8.5 + Create 6.0.8 (ATM10 5.4). Controls: generic `create_dragons_plus.filter.*` / `.value.*` (fluid hatch filter) and `blaze.heat` indicator. Heat selection/tank contents are GUI_UNSUPPORTED. Build-verified with direct `javac`; no in-game run yet. |
 | create_enchantment_industry | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [2.2,2.3) | testing | Built 2026-12-08 against Create: Enchantment Industry 2.2.5b + Dragons Plus 1.8.5 + Create 6.0.8 (ATM10 5.4). Controls: generic `create_enchantment_industry.filter.*` / `.value.*` (printer template / experience hatch), `printer.processing`, `blaze.heat` and `blaze.experience` indicators. Item insertion, heat selection, lantern rate and grindstone recipes are GUI_UNSUPPORTED. Build-verified with direct `javac`; no in-game run yet. |
+| farmersdelight | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.2,1.3) | testing | Built 2026-12-08 against Farmer's Delight 1.21.1-1.2.9 (ATM10). Cooking pot menu: `cookingpot.slot.<n>` (roles input/meal/container/output), `.heated`, `.progress` (menu only), `.recipe` (`getRecipeUsed`), `.meal`, `.container`. Cutting board (menu-less BE): `.stored`/`.empty`/`.carving`, and `put` (`item=<id>`, moves one real item from the AI inventory), `take`, `cut` (held tool through public `processStoredItemUsingTool`). Cooking/serving itself is automatic or a normal slot action. Build-verified only; no in-game run yet. |
+| croptopia | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [4.0,5.0) | testing | **NO_GUI.** Croptopia has no block entity or container menu; crops, food, placement and recipes are normal world/`RecipeManager` behaviour, so the adapter exposes only a read-only `croptopia.status` (`NO_GUI`) plus item/block registry counts and fabricates no slots or buttons. No target jar is referenced or required. Build-verified only; no in-game run yet. |
+| mysticalagradditions | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [8.0,9.0) | testing | **NO_GUI.** Mystical Agradditions adds crops/essences/items and datapack recipes but no block entity or menu. The adapter exposes `mysticalagradditions.status` (`NO_GUI`) and registry counts only; no fabricated controls. Build-verified only; no in-game run yet. |
+| mysticalagriculture | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [8.0,9.0) | testing | Built 2026-12-08 against Mystical Agriculture 1.21.1-8.0.20 + Cucumber 8.0.15. Reprocessor/essence furnace/harvester/soul extractor: progress, operation time, fuel, energy, inventory and upgrade slots (read-only). Infusion/awakening altars: active/pedestal count, inventory, essences, and a guarded `activate` button via public `IActivatable`. Enchanter/tinkering table inventories. No NBT writes. Build-verified only; no in-game run yet. |
+| silentgear | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [4.0,4.1) | testing | Built 2026-12-08 against Silent Gear 1.21.1-4.0.30 + Silent Lib 10.5.1. Machine slots for `SgContainerBlockEntity` (alloy maker/charger/grader/metal press/salvager), settable through public `canPlaceItem`/`setItem`; read-only gear state from public components (`gear_type`, `durability`, `materials`, `grade`, `part_type`, `traits`) and stone-anvil item. Machine-specific indicators: alloy maker layout/hint, charger chargeable, grader gradeable/catalyst tier, salvager input. No NBT writes. Build-verified only; no in-game run yet. |
+| apotheosis | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [8.4,8.5) | testing | Built 2026-12-08 against Apotheosis 1.21.1-8.4.1 + Placebo 9.9.1 + Apothic Attributes 2.9.0. Augmenting table inventory plus `upgrade.<i>`/`reroll.<i>` menu buttons (`index<<1 \| flag`); reforging inventory + rarity/materials/sigils (read-only; reforge is the result-slot action); salvaging inventory + `salvage_all`; gem cutting readiness + `cut`. All actions go through public `clickMenuButton`. Build-verified only; no in-game run yet. |
+| apothic_enchanting | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.5,1.6) | testing | Built 2026-12-08 against Apothic Enchanting 1.21.1-1.5.0 + Placebo 9.9.1 + Apothic Attributes 2.9.0. Enchanting table stats (`eterna`/`quanta`/`arcana`/`clues`/`stable`/`treasure`) from public `EnchantmentTableStats`; `table.enchant.<0..2>` applies an offer via `ApothEnchantmentMenu.clickMenuButton`; enchantment libraries expose `library.enchants`/`points.<enchantment>`; filtering shelves expose `shelf.book.<n>`. Build-verified only; no in-game run yet. |
+| apothic_spawners | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.3,1.4) | testing | Built 2026-12-08 against Apothic Spawners 1.21.1-1.3.2 + Placebo 9.9.1. Menu-less spawner block entity; every registered public `SpawnerStat` becomes `apothic_spawners.stat.<path>` (boolean toggles, numeric set) and `apothic_spawners.modified` reports deviation from vanilla. Values are written through `SpawnerStat.setValue`, never NBT. Build-verified only; no in-game run yet. |
+| projecte | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.1,1.2) | testing | Built 2026-12-08 against ProjectE 1.21.1-PE1.1.0. Transmutation tablet (hand-held menu): `transmutation.emc`, `.knowledge`, `.full_knowledge`, `.filter` (public `updateFilter`) and `.page.next`/`.previous`; condenser: EMC/required/progress/lock + input/output slots; collector/relay: EMC/goal/charge/fuel/bonus + inputs; DM/RM furnace: EMC/lit/burn/cook + input/fuel/output; alchemical chest inventory. All values are read from public container/block-entity APIs; item/EMC-consuming actions stay normal slot actions. Menu-only guard avoids a bogus distance check for hand-held tablets. Build-verified only; no in-game run yet. |
+
+### 1.21.1 NeoForge misc batch 鈥?scope and NO_GUI notes
+
+This batch implements the group-E agriculture/equipment/enchanting items that have an audited
+1.21.1 NeoForge artifact: `FARMERSDELIGHT`, `CROPTOPIA`, `MYST_AGRADD`, `MYST_AGRI`,
+`SILENTGEAR`, `APOTHEOSIS`, `APOTHIC_ENCHANTING`, `APOTHIC_SPAWNERS` (the spawner companion split
+out of Apotheosis 8.x) and `PROJECTE`.
+
+- `CROPTOPIA` and `MYST_AGRADD` are explicitly **NO_GUI**. They have no block entity or container
+  menu; the provider exposes a read-only `status=NO_GUI` indicator and registry counts. Their
+  crafting/smelting/custom recipes remain authoritative in core's vanilla `RecipeManager`, and
+  placement/harvesting remain ordinary world actions. No buttons or slots are fabricated.
+- `SILENTGEAR` is not NO_GUI in practice: 4.0.x has real alloy-maker/charger/grader/press/salvager
+  block entities and menus. The adapter exposes their slots plus public gear component state.
+- `NEOTINKERS` is **not** included: official Tinkers is UNSUPPORTED on 1.21.1, and the public
+  third-party artifact found during this batch declares `modId=modernfoundry` with a different
+  class namespace (`modernmods.modernfoundry`), so it cannot be mounted as the documented
+  `neotinkers` target without a separate audited adapter.
+- `AVARITIA`, `THERMAL_*`, `BOTANIA`, `BLOOD`, `NUCLEARCRAFT` and official `TINKERS` stay
+  UNSUPPORTED for 1.21.1 NeoForge per 搂3.6; no module is emitted for them in this batch.
+- Hand-held ProjectE menus (transmutation tablet) use a menu-only guard: there is no block
+  position to range-check, so the guard validates thread, live non-spectator actor, dimension and
+  menu identity instead of inventing a distance.
 
 ATM10 5.4 does not ship `create_new_age`, `create_connected`, `create_diesel_generators` or
 `create_mechanical_extruder`, so no modules exist for them. `rechiseledcreate` is decorative and
