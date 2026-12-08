@@ -30,7 +30,17 @@ tandem-compat-sophisticatedbackpacks-neoforge-1.21.1-0.1.0.jar
 tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar
 ```
 
-## Current build (2026-12-08, all 8 modules; not committed)
+The magic/agriculture batch adds:
+
+```
+tandem-compat-mysticalagriculture-neoforge-1.21.1-0.1.0.jar
+tandem-compat-mysticalagradditions-neoforge-1.21.1-0.1.0.jar
+tandem-compat-ars_nouveau-neoforge-1.21.1-0.1.0.jar
+tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar
+tandem-compat-farmersdelight-neoforge-1.21.1-0.1.0.jar
+```
+
+## Current build (2026-12-08, all 13 modules; not committed)
 
 | Jar | Target build | Status |
 | --- | --- | --- |
@@ -42,6 +52,11 @@ tandem-compat-refinedstorage-neoforge-1.21.1-0.1.0.jar
 | `tandem-compat-recipe-jei-neoforge-1.21.1-0.1.0.jar` | JEI 19.25.1.332 (client) | build-verified only |
 | `tandem-compat-recipe-emi-neoforge-1.21.1-0.1.0.jar` | EMI 1.1.22 (client) | build-verified only |
 | `tandem-compat-recipe-mekanism-neoforge-1.21.1-0.1.0.jar` | Mekanism 10.7.17.83 (server) | build-verified only |
+| `tandem-compat-mysticalagriculture-neoforge-1.21.1-0.1.0.jar` | Mystical Agriculture 8.0.20 | build-verified only |
+| `tandem-compat-mysticalagradditions-neoforge-1.21.1-0.1.0.jar` | Mystical Agradditions 8.0.10 | build-verified only |
+| `tandem-compat-ars_nouveau-neoforge-1.21.1-0.1.0.jar` | Ars Nouveau 5.10.6 | build-verified only |
+| `tandem-compat-occultism-neoforge-1.21.1-0.1.0.jar` | Occultism 1.197.0 | build-verified only |
+| `tandem-compat-farmersdelight-neoforge-1.21.1-0.1.0.jar` | Farmer's Delight 1.2.9 | build-verified only |
 
 Built jars are copied here for local inspection; `.gitignore` keeps them out of git. `SHA256SUMS`
 is regenerated whenever the jars are refreshed. Rebuild from source and re-check
@@ -57,6 +72,19 @@ is regenerated whenever the jars are refreshed. Rebuild from source and re-check
 
 All three adapters are server-side only: no NBT writes, no client `Screen` clicks, no target mod or
 Tandem API classes bundled into the adapter jar.
+
+## Magic / agriculture limits
+
+| Adapter | Implemented | Deliberately not exposed |
+| --- | --- | --- |
+| Mystical Agriculture | machine progress/fuel/FE + slot snapshots, infusion altar activate/pedestals, crop/soil status + harvest | per-side IO modes (no public API in 8.0.x), item movement, auto-replant |
+| Mystical Agradditions | infused farmland status, crop status + harvest | no machines in 8.0.10 |
+| Ars Nouveau | source status, imbuement/apparatus status + craft, ritual pause/resume/start, crop status + harvest | ritual creation, source set/transfer, item movement |
+| Occultism | ritual item/status/activate/start/stop, storage sort settings, mineshaft status, crop harvest (replants) | spirit fire (no BE API), storage item movement/familiar screens |
+| Farmer's Delight | read-only cooking pot/skillet/stove/cutting board/basket status + slots | cooking start (automatic), item movement/serving/tool use |
+
+These adapters are server-side only: public APIs, `ServerGuard`, `ControlRunner` audit logging,
+no NBT writes, no GUI clicks, and no target mod or Tandem API classes bundled.
 
 ## Install
 
