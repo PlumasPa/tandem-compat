@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${compat_mod_id}",
+  "version": "${version}",
+  "name": "${compat_mod_name}",
+  "description": "Tandem compatibility adapter for ${compat_target_mod_id} on ${compat_loader} ${compat_mc_version}. Template skeleton: two-stage loading, runtime version gates and a placeholder provider.",
+  "authors": [
+    "${compat_authors}"
+  ],
+  "license": "TBD",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.tandem.compat.example.fabric.mc1_21_1.CompatMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "tandem": "${tandem_version_range}"
+  },
+  "recommends": {
+    "${compat_target_mod_id}": "${compat_target_mod_range}"
+  }
+}

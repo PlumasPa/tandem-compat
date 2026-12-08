@@ -1,0 +1,67 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the template and every buildable module
+        shell: bash
+        run: |
+          chmod +x gradlew
+          # Modules with target imports (compat_target_required=true) need a
+          # compile-only target jar in libs/. Inert skeletons and the template do
+          # not, so they are always built. Never fake a missing target build.
+          TASKS=":modules:_template:build"
+          for props in modules/*/fabric/*/gradle.properties; do
+            [ -f "$props" ] || continue
+            module="${props%/gradle.properties}"
+            rel="${module#modules/}"
+            IFS='/' read -r mod loader mc <<< "$rel"
+            required=$(grep -E '^compat_target_required=' "$props" | tail -n1 | cut -d= -f2-)
+            if ls "$module"/libs/*.jar >/dev/null 2>&1 || [ "$required" = "false" ]; then
+              TASKS="$TASKS :modules:$mod:$loader:$mc:build"
+            else
+              echo "skip :modules:$mod:$loader:$mc (no target jar and compat_target_required=$required)"
+            fi
+          done
+          echo "Gradle tasks: $TASKS"
+          ./gradlew $TASKS --no-daemon --stacktrace
+
+      - name: Upload compat jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: tandem-compat-fabric-${{ matrix.os }}
+          path: |
+            modules/**/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14

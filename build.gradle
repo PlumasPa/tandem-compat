@@ -1,0 +1,14 @@
+// Root project is an aggregator only. Each compat module owns its plugins,
+// dependencies and version metadata so it stays independently copyable.
+allprojects {
+    group = compat_group_id
+
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        maven { url = uri('https://libraries.minecraft.net') }
+    }
+}
