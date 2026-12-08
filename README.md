@@ -4,8 +4,8 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
-**Status: machine, energy/reactor, magic/agriculture, endgame and AE2-addon adapters + recipe
-providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
+**Status: machine, energy/reactor, tech, magic/agriculture, endgame and AE2-addon adapters +
+recipe providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
 `sophisticatedbackpacks`, `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`,
 `apothic_enchanting`, `apothic_spawners`, `mysticalagriculture`, `croptopia`,
 `mysticalagradditions`, `projecte`, `ars_nouveau`, `occultism`, `draconicevolution`,
@@ -20,7 +20,10 @@ set `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae
 `croptopia` and the misc status-only views expose only a read-only status/registry view because
 those mods have no block entity or container menu.
 The energy/reactor batch adds `mekanismgenerators`, `bigreactors`, `fluxnetworks` and
-`generatorgalore`, documented in `docs/ENERGY-ADAPTERS.md`.
+`generatorgalore`, documented in `docs/ENERGY-ADAPTERS.md`. The tech batch adds
+`immersiveengineering`, `mekmm`, `pneumaticcraft` plus the `gtceu`, `modernindustrialization` and
+`enderio` adapters; the `modern_industrialization` duplicate is replaced by
+`modernindustrialization` and is not shipped.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
 `docs/VERSION-MATRIX.md`, `docs/ENERGY-ADAPTERS.md`, `docs/MAGIC-AGRICULTURE.md` and
@@ -101,6 +104,12 @@ tandem-compat/
     bigreactors/neoforge/1.21.1/           # Extreme Reactors reactor / turbine / energizer
     fluxnetworks/neoforge/1.21.1/          # Flux device limits / network settings
     generatorgalore/neoforge/1.21.1/       # read-only generator status
+    gtceu/neoforge/1.21.1/                 # GTCEu machines / recipe logic / covers
+    modernindustrialization/neoforge/1.21.1/ # MI output side / extract / energy / progress
+    enderio/neoforge/1.21.1/               # EnderIO side IO / redstone / capacitor / state
+    immersiveengineering/neoforge/1.21.1/  # IE multiblock / redstone / capability ports
+    mekmm/neoforge/1.21.1/                 # MoreMachine factories / tanks / progress
+    pneumaticcraft/neoforge/1.21.1/        # PNC side config / redstone / air / energy
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)

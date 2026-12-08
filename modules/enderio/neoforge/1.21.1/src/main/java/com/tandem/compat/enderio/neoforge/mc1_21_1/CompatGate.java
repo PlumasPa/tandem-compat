@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Runtime gates evaluated before any target-mod class is touched.
  *
- * <p>Must not import target-mod classes. See the two-stage loading rule in the template
- * README.</p>
+ * <p>Must not import target-mod classes. See the two-stage loading rule in
+ * {@code docs/ADDING-A-COMPAT.md}.</p>
  */
 final class CompatGate {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -39,7 +39,7 @@ final class CompatGate {
         return true;
     }
 
-    /** Target mod presence plus version-range check (for example {@code [10.7,11)}). */
+    /** Target mod presence plus version-range check (for example {@code [19.2,20)}). */
     static boolean targetReady(String compatModId, String targetModId, String supportedRange) {
         ModList modList = ModList.get();
         if (modList == null || !modList.isLoaded(targetModId)) {
@@ -77,3 +77,5 @@ final class CompatGate {
                 .orElse("*");
     }
 }
+
+

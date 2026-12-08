@@ -8,7 +8,7 @@ package com.tandem.compat.enderio.neoforge.mc1_21_1;
  * Non-range input is treated permissively (returns true) so an unusual metadata format never
  * disables an otherwise valid adapter.</p>
  *
- * <p>Kept local to the template because the public Tandem API intentionally has no Minecraft or
+ * <p>Kept local to the module because the public Tandem API intentionally has no Minecraft or
  * Maven dependency.</p>
  */
 final class SimpleVersionRange {
@@ -105,3 +105,5 @@ final class SimpleVersionRange {
         return true;
     }
 }
+
+

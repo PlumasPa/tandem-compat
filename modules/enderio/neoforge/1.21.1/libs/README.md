@@ -1,22 +1,18 @@
-# `libs/` — compile-only target jars
+# `libs/` for this module
 
-Place these files here before building (never committed; `.gitignore` covers `modules/*/*/*/libs/*.jar`).
+EnderIO 8.0.7 ships base/machines as nested `META-INF/jarjar` jars. Extract them here:
 
-| File | Source | SHA-256 |
-|---|---|---|
-| `enderio-8.2.14-beta.jar` | Modrinth `enderio` 8.2.14-beta | `1f6131db148b9bff5faa2c8678bcea0f5e8a097557d65119df7ced8db090856d` |
-| `endercore-8.2.14-beta.jar` | extracted from `META-INF/jarjar/com.enderio.endercore-8.2.14-beta.jar` inside the Ender IO jar | `e2cd5e7472baca65e81d8d869e12cfd09eef78b18744af8ae0fcf1f56d46f76e` |
-| `GraphLib3-3.0.5.jar` | extracted from `META-INF/jarjar/GraphLib3-3.0.5.jar` inside the Ender IO jar | `35547a93aa2c864ac30c2b59991543e373fc708ee0555de9fc8f3b0a3d9f3f08` |
-
-`MachineBlockEntity` extends EnderCore's `EnderBlockEntity`, so EnderCore must be on the compile
-classpath. Extract it with:
-
-```powershell
-cd modules/enderio/neoforge/1.21.1/libs
-jar xf enderio-8.2.14-beta.jar META-INF/jarjar/com.enderio.endercore-8.2.14-beta.jar META-INF/jarjar/GraphLib3-3.0.5.jar
-Move-Item META-INF/jarjar/com.enderio.endercore-8.2.14-beta.jar endercore-8.2.14-beta.jar
-Move-Item META-INF/jarjar/GraphLib3-3.0.5.jar GraphLib3-3.0.5.jar
-Remove-Item -Recurse META-INF
+```
+libs/com.enderio.enderio-base-8.0.7-alpha.jar
+libs/com.enderio.enderio-machines-8.0.7-alpha.jar
 ```
 
-None of these jars are shaded into the adapter jar.
+EnderIO also requires the separate `endercore` mod. ATM10 5.4 does not contain an
+`endercore-8.0.7-alpha` jar; this module compiles against EnderCore 8.2.14 for the
+`EnderBlockEntity` superclass and needs the real EnderCore jar at runtime:
+
+```
+libs/com.enderio.endercore-8.2.14-beta.jar   # compile-only fallback
+```
+
+`libs/` is git-ignored; these jars are `compileOnly` and are never shaded into the adapter.
