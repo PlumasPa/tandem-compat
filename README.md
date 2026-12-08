@@ -5,8 +5,12 @@ repository holds the per-mod, per-loader, per-Minecraft-version code that teache
 operate machines from other mods.
 
 **Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
-`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
-build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
+`mekanism`, `ae2`, `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae`,
+`merequester`, `arseng`, `immeng`, `ae2importexportcard`, `ae2ct`, `aeinfinitybooster`, `appmek`,
+`enderdrives`, `ae2netanalyser`, `ae2jeiintegration`, `soulplied_energistics`,
+`sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are verified against
+the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`. AE2 addon coverage and the explicit
+`GUI_UNSUPPORTED` set are documented in `docs/AE2-ADDONS.md`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
 `docs/VERSION-MATRIX.md`.
@@ -29,6 +33,23 @@ tandem-compat/
     _template/                     # copyable NeoForge 1.21.1 sample (always built by CI)
     mekanism/neoforge/1.21.1/      # Mekanism side modes / eject / strict input
     ae2/neoforge/1.21.1/           # AE2 bus filters / part settings
+    appflux/neoforge/1.21.1/       # AppliedFlux accessor fast mode / FE buffer
+    extendedae/neoforge/1.21.1/    # ExtendedAE interfaces / threshold / machines
+    ae2wtlib/neoforge/1.21.1/      # wireless terminal link / terminal settings
+    megacells/neoforge/1.21.1/     # MEGA cell dock / interface / pattern provider
+    expandedae/neoforge/1.21.1/    # Expanded AE pattern provider / drive
+    advanced_ae/neoforge/1.21.1/   # Advanced AE buses / pattern provider / reaction chamber
+    merequester/neoforge/1.21.1/   # ME Requester request slots / status
+    arseng/neoforge/1.21.1/        # Ars Energistique converter / source jar status
+    immeng/neoforge/1.21.1/        # Immersive Energistics connector (GUI_UNSUPPORTED)
+    ae2importexportcard/neoforge/1.21.1/ # GUI_UNSUPPORTED (mixin-only)
+    ae2ct/neoforge/1.21.1/         # GUI_UNSUPPORTED (client crafting tree)
+    aeinfinitybooster/neoforge/1.21.1/   # GUI_UNSUPPORTED (mixin-only)
+    appmek/neoforge/1.21.1/        # GUI_UNSUPPORTED (chemical cells)
+    enderdrives/neoforge/1.21.1/   # GUI_UNSUPPORTED (mixin-only)
+    ae2netanalyser/neoforge/1.21.1/ # GUI_UNSUPPORTED (client tool)
+    ae2jeiintegration/neoforge/1.21.1/ # GUI_UNSUPPORTED (client JEI bridge)
+    soulplied_energistics/neoforge/1.21.1/ # GUI_UNSUPPORTED (storage strategies)
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
@@ -126,5 +147,6 @@ Do not publish source or binaries until the owner replaces it.
 ## Related
 
 - Tandem core: `../tandem` (not modified by this repository)
+- AE2 addon coverage: [docs/AE2-ADDONS.md](docs/AE2-ADDONS.md)
 - Version matrix: [docs/VERSION-MATRIX.md](docs/VERSION-MATRIX.md)
 - Release process: [docs/RELEASE.md](docs/RELEASE.md)

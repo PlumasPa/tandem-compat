@@ -1,0 +1,43 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Tandem server-side control adapter for AE2 Import Export Card on ${compat_loader} ${compat_mc_version}.
+Uses public APIs where available; read-only status and GUI_UNSUPPORTED are reported for
+addons that expose no server control API. No GUI clicking, packet forging or NBT writes.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${compat_mc_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+type = "required"
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+type = "optional"
+versionRange = "${compat_target_mod_range}"
+ordering = "NONE"
+side = "BOTH"
