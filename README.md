@@ -5,11 +5,14 @@ repository holds the per-mod, per-loader, per-Minecraft-version code that teache
 operate machines from other mods.
 
 **Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
-`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
+`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`, `refinedstorage`,
+`draconicevolution`, `apotheosis`, `apothic_enchanting`, `silentgear`, `industrialforegoing`,
+`productivebees`, `hostilenetworks`, `powah`, `oritech` and `mysticalagriculture` are
 build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
 `RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
-`docs/VERSION-MATRIX.md`.
+`docs/VERSION-MATRIX.md`. Surfaces that are not reachable through a public server-side API are
+listed in `docs/UNSUPPORTED.md`.
 
 ## Repository boundary
 
@@ -32,6 +35,16 @@ tandem-compat/
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
+    draconicevolution/neoforge/1.21.1/    # generators / grinder / fusion / reactor / gates
+    apotheosis/neoforge/1.21.1/           # augmenting / reforging / salvaging / gem cutting
+    apothic_enchanting/neoforge/1.21.1/   # enchanting stats / library / shelf
+    silentgear/neoforge/1.21.1/           # alloy maker / charger / grader / press / salvager
+    industrialforegoing/neoforge/1.21.1/  # energy / redstone / progress / augments / filters
+    productivebees/neoforge/1.21.1/       # centrifuge / incubator / bottler / beehive
+    hostilenetworks/neoforge/1.21.1/      # simulation chamber / loot fabricator
+    powah/neoforge/1.21.1/                # energy cells / generators / reactor / sides
+    oritech/neoforge/1.21.1/              # machines / energy / progress / input mode
+    mysticalagriculture/neoforge/1.21.1/  # reprocessor / furnaces / altars / harvester
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -42,6 +55,7 @@ tandem-compat/
   docs/
     ADDING-A-COMPAT.md
     VERSION-MATRIX.md              # adapter status, target ranges and notes
+    UNSUPPORTED.md                 # intentionally unexposed surfaces and absent targets
     RELEASE.md
   libs/
     tandem-api-<version>.jar       # first-party compile-only API contract
