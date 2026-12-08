@@ -8,8 +8,20 @@ operate machines from other mods.
 `mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
 build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
 `modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
-`RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
+`RecipeProvider` SPI with public APIs only. The Create family is covered by `create` plus the
+actual ATM10 Create addons `createaddition`, `create_aquatic_ambitions`, `create_hypertube`,
+`create_dragons_plus` and `create_enchantment_industry`. They have not been run in-game yet; see
 `docs/VERSION-MATRIX.md`.
+
+### Create-family coverage note
+
+ATM10 5.4's `mods/` directory does **not** contain `create_new_age`, `create_connected`,
+`create_diesel_generators` or `create_mechanical_extruder`; no modules are fabricated for absent
+jars. It does contain `rechiseledcreate` (decorative block variants) and the
+`sophisticatedstoragecreateintegration` / `sophisticatedbackpackscreateintegration` bridges. Those
+three add no Create machine controls: the Rechiseled jar is cosmetic, and the Sophisticated
+integrations are already covered by the `sophisticatedstorage` / `sophisticatedbackpacks`
+machine adapters. They are intentionally not separate adapters.
 
 ## Repository boundary
 
@@ -32,6 +44,12 @@ tandem-compat/
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
+    create/neoforge/1.21.1/                # Create 6.0 filters / speeds / sequencer / logistics
+    createaddition/neoforge/1.21.1/        # electric motor RPM / filters / digital adapter
+    create_aquatic_ambitions/neoforge/1.21.1/ # conduit entity selector / filters
+    create_hypertube/neoforge/1.21.1/      # tube connection telemetry / clear links
+    create_dragons_plus/neoforge/1.21.1/   # fluid hatch filters / blaze heat
+    create_enchantment_industry/neoforge/1.21.1/ # printer/hatch filters / blaze XP
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
