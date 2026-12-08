@@ -41,6 +41,6 @@ side = "BOTH"
 [[dependencies.${compat_mod_id}]]
 modId = "${compat_target_mod_id}"
 type = "optional"
-versionRange = "[1.21.1-0,1.21.2)"
+versionRange = "*"
 ordering = "NONE"
 side = "BOTH"

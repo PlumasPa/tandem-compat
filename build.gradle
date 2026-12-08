@@ -12,3 +12,32 @@ allprojects {
         maven { url = uri('https://libraries.minecraft.net') }
     }
 }
+
+// Target version metadata contract.
+//
+// Some upstream mods publish a Minecraft-prefixed version ("1.21-3.6.27",
+// "1.21.1-13.13.0"). That prefix is metadata, not the mod's own version: FML
+// compares the whole string, so a narrow range like "[3.6,3.7)" looks wrong to
+// FML and the adapter gate has to strip the prefix at runtime
+// (SimpleVersionRange). The module gradle.properties must therefore carry the
+// target's *clean* semver line. Fail the build instead of shipping a range or a
+// pinned version that leaked the Minecraft prefix.
+allprojects { p ->
+    p.afterEvaluate {
+        if (!p.file('gradle.properties').isFile()) {
+            return
+        }
+        def range = p.findProperty('compat_target_mod_range')
+        if (range != null && java.util.regex.Pattern
+                .compile(/[\[(][^,)\]]*\d+\.\d+-\d/).matcher(range).find()) {
+            throw new GradleException("compat_target_mod_range '${range}' in ${p.path} " +
+                    "contains a Minecraft-version-prefixed endpoint. Use the target mod's " +
+                    "own semver line instead (see docs/ADDING-A-COMPAT.md).")
+        }
+        def pinned = p.findProperty('compat_target_mod_version')
+        if (pinned != null && pinned ==~ /\d+\.\d+(\.\d+)?[-+]\d.*/) {
+            throw new GradleException("compat_target_mod_version '${pinned}' in ${p.path} " +
+                    "carries a Minecraft prefix. Record the target mod's own version instead.")
+        }
+    }
+}

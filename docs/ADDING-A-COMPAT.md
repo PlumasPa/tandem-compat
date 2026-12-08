@@ -45,10 +45,18 @@ Rules:
 - `compat_adapter_version` is this adapter's own SemVer; it is independent of Tandem core and of
   the target mod.
 - `compat_target_mod_range` is a Maven range (`[10.7,11)`, `[1.0.0,)`, `*`).
+- `compat_target_mod_version` (optional but recommended) is the target's *own* version this module
+  was built and verified against, without the Minecraft prefix (`3.6.27`, not `1.21-3.6.27`).
 - If the target publishes an MC-prefixed version (`1.21.1-1.5.5`, `1.21-2.1.3-neoforge`), FML's
-  Maven range check sees the `1.21.x` prefix and rejects a narrow mod range. For those mods,
-  declare the optional dependency as `*` in `neoforge.mods.toml` and enforce the precise line with
-  a runtime `TARGET_VERSION_RANGE` constant (see the logistics modules and `SimpleVersionRange`).
+  Maven range check reads `1.21` as the mod version and treats the optional dependency as
+  unsupported, which aborts mod loading. For those mods:
+  1. keep `compat_target_mod_range` as the clean semver line (`[2.2,3)`),
+  2. declare the optional dependency as `*` in `neoforge.mods.toml`,
+  3. enforce the precise line with a runtime `TARGET_VERSION_RANGE` constant (see the logistics
+     modules and `SimpleVersionRange`, which strips MC/loader prefixes before comparing).
+
+  The root `build.gradle` rejects MC-prefixed ranges, and `build-javac/pack1211.py` validates the
+  properties/toml/constant triple before packaging (`--validate-only`).
 
 ## 3. Rename package and class constants
 

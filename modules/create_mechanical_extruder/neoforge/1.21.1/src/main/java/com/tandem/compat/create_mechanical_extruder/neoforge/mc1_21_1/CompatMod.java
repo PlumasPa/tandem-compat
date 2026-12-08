@@ -25,6 +25,9 @@ public final class CompatMod {
     /** The mod this adapter supports (sync with {@code compat_target_mod_id}). */
     static final String TARGET_MOD_ID = "create_mechanical_extruder";
 
+    /** Precise supported target range, enforced at runtime (see the toml note). */
+    static final String TARGET_VERSION_RANGE = "[2.2,2.3)";
+
     /** Tandem API version this adapter was compiled against (sync with gradle.properties). */
     static final String COMPILED_API_VERSION = "1.0.0";
 
@@ -35,8 +38,10 @@ public final class CompatMod {
             return;
         }
 
-        String targetRange = CompatGate.declaredRange(modContainer, TARGET_MOD_ID);
-        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, targetRange)) {
+        // FML cannot evaluate an optional-dependency range against an MC-prefixed
+        // target version ("1.21-3.6.27" parses as 1.21), so neoforge.mods.toml
+        // declares "*" and the precise line is enforced here.
+        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, TARGET_VERSION_RANGE)) {
             return;
         }
 
