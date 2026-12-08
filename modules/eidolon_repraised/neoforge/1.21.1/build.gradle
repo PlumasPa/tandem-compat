@@ -1,0 +1,76 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.gradle.userdev' version '7.0.171'
+}
+
+// adapterVersion is this adapter's own SemVer, independent of the target mod and
+// of Tandem core. Bump it whenever the adapter changes.
+version = compat_adapter_version
+group = compat_group_id
+
+base {
+    // Required jar name: tandem-compat-<mod>-<loader>-<mcVersion>-<adapterVersion>.jar
+    archivesName = "tandem-compat-${compat_mod}-${compat_loader}-${compat_mc_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    // Compile-only target mod jars copied here by the developer. Never committed.
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neo_version}"
+
+    // First-party Tandem API contract, built from the sibling tandem repository.
+    // compileOnly: the installed tandem core supplies these classes at runtime.
+    compileOnly files(rootProject.file("libs/tandem-api-${tandem_api_version}.jar"))
+
+    // Target mod jar(s), optional and compile-only. Drop the matching jar into
+    // this module's libs/ directory before building. Never shaded into the jar.
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(
+                compat_mod: compat_mod,
+                compat_loader: compat_loader,
+                compat_mc_version: compat_mc_version,
+                compat_mod_id: compat_mod_id,
+                compat_mod_name: compat_mod_name,
+                compat_authors: compat_authors,
+                compat_target_mod_id: compat_target_mod_id,
+                compat_target_mod_range: compat_target_mod_range,
+                version: project.version,
+                neo_version: neo_version,
+                tandem_version_range: tandem_version_range,
+                tandem_api_range: tandem_api_range
+        )
+    }
+}
+
+jar {
+    // Keep only this adapter's own classes/resources. The Tandem API and the
+    // target mod are provided by the game, never bundled.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Implementation-Title': "Tandem Compat ${compat_mod} (${compat_loader} ${compat_mc_version})",
+                'Implementation-Version': project.version,
+                'Tandem-Compat-Mod': compat_mod,
+                'Tandem-Compat-Loader': compat_loader,
+                'Tandem-Compat-Minecraft': compat_mc_version,
+                'Tandem-Compat-Api': tandem_api_version,
+                'Tandem-Api-Range': tandem_api_range
+        )
+    }
+}

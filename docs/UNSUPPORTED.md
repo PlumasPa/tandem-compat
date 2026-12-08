@@ -18,26 +18,22 @@ mods have **no jar** in that pack and therefore have no adapter module:
 If any of these are added to the pack later, create a new module with the standard template and
 re-run the API inventory; do not guess control ids from other Minecraft versions.
 
-## Thermal series + Thermal Extra: upstream 1.21.1 NeoForge is absent
+## Upstream-absence verdicts (artifact-only, checked 2026-12-08)
 
-Verified **2026-12-08** from upstream distribution APIs (not from ATM10 contents):
+These are **not** pack-based judgements. Each was checked against the upstream project's own
+published artifacts only; a "not in ATM10" reason is never used here.
 
-| Mod | Newest upstream 1.21.1 NeoForge artifact | Evidence |
+| Requested mod | Status | Evidence (checked 2026-12-08) |
 | --- | --- | --- |
-| `thermal-expansion` | none (1.20.1 is the newest release) | <https://api.modrinth.com/v2/project/thermal-expansion/version> and <https://www.curseforge.com/minecraft/mc-mods/thermal-expansion/files> |
-| `thermal-foundation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-foundation/version>; GitHub branches stop at `1.20.1` |
-| `thermal-dynamics` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-dynamics/version> |
-| `thermal-innovation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-innovation/version> |
-| `thermal-cultivation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-cultivation/version> |
-| `thermal-locomotion` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-locomotion/version> |
-| `thermal-extra` | none (all builds are `ThermalExtra-*-1.20.1.jar`) | <https://api.modrinth.com/v2/project/thermal-extra/version> |
+| Botania | `UNSUPPORTED` on NeoForge 1.21.1 | Modrinth project `botania` declares loaders `fabric/forge/quilt` and game versions through 1.20.1; the query `https://api.modrinth.com/v2/project/botania/version?loaders=["neoforge"]&game_versions=["1.21.1"]` returns `[]`. Latest release is `1.20.1-456` (2026-09-17) per `https://api.github.com/repos/VazkiiMods/Botania/releases`. A `1.21.1-porting` branch exists but publishes no jar. |
+| Blood Magic | `UNSUPPORTED` on NeoForge 1.21.1 | Modrinth project `blood-magic` declares only loader `forge` and game versions through 1.20.1; the query `https://api.modrinth.com/v2/project/blood-magic/version?loaders=["neoforge"]&game_versions=["1.21.1"]` returns `[]`. `https://api.github.com/repos/WayofTime/BloodMagic/releases` returns no releases; a `1.21.1` branch exists but publishes no jar. |
+| Hex Casting | `UNSUPPORTED` on NeoForge 1.21.1 | `https://api.modrinth.com/v2/project/hex-casting/version?loaders=["neoforge"]&game_versions=["1.21.1"]` returns `[]` (Fabric-only distribution for this line). |
+| Roots | `UNSUPPORTED` on NeoForge 1.21.1 | Modrinth has no current `roots` project for 1.21.1; the only 1.21.1-adjacent slug is `roots-1.20.1`. No upstream NeoForge 1.21.1 jar. |
 
-The CoFH GitHub branches are the decisive source-of-truth check:
-<https://github.com/CoFH/ThermalExpansion/branches> and
-<https://github.com/CoFH/ThermalCore/branches> list only up to `1.20.1` (checked 2026-12-08).
-`thermal-extra` version `3.2.5-1.20.1` carries a bad Modrinth `game_versions` tag that includes
-1.21.1, but its loader is Forge and its file name/version is 1.20.1; it is not a NeoForge 1.21.1
-artifact. No module is fabricated for any of these.
+Eidolon: Repraised, Malum, Goety and Nature's Aura **do** publish NeoForge 1.21.1 artifacts in the
+same check, so they are implemented as modules rather than listed here. Iron's Spells 'n Spellbooks
+and the remaining listed mods publish NeoForge 1.21.1 jars but have no altar/machine server-control
+surface worth a separate adapter in this batch.
 
 ## Implemented targets with `GUI_UNSUPPORTED` surfaces
 
@@ -59,8 +55,12 @@ artifact. No module is fabricated for any of these.
 | mysticalagriculture | Soulium spawner / awakening pedestal editing | Altar activation is supported; per-pedestal editing is left to the normal block interaction. |
 | oritech | Direct input-mode setter | 0.19.6 only exposes `cycleInputMode()`, so the adapter cycles and verifies. |
 | powah | Internal FE transfer | The adapter reports the internal buffer; it does not move FE between blocks. |
-| ae2things | Entire control surface | 1.4.2-beta registers only DISK storage items; there is no block entity or menu class to attach controls to. |
-| ae2additions | Storage cells / DISK items | Item-level content with no block/menu context; the wireless transceiver and crafting storage are covered. |
+| eidolon_repraised | Brazier/censer burning and ritual id | `burning`/`ritual` are package-private in 0.5.0.9; only `canStartBurning()` and the public `startBurning`/`extinguish` paths are exposed. |
+| eidolon_repraised | Soul enchanter controls | `SoulEnchanterTileEntity` has no server-side state or public action methods; only a status indicator is claimed. |
+| malum | Direct spirit-infusion start/stop | 1.8.2 has no public start/stop-by-recipe method; infusion starts from the public `onUse` item interaction and public inventories. |
+| malum | Catalyzer augment insertion | `augmentInventory` is public but the GUI accepts only catalyzer-specific augments; the adapter keeps it read-only rather than guessing the predicate. |
+| goety | Dark altar recipe validation on direct start | `startRitual` is public but does not revalidate the multiblock/candles; the checked path is `altar.activate`, and direct id start is marked destructive. |
+| naturesaura | Tree-ritual start by id | Wood stand exposes `setRitual` but recipe lookup/validation is private; only public item handling and status are exposed. |
 
 ## Other ATM10 machine/menu mods seen in the mods directory
 
@@ -77,7 +77,7 @@ are candidates for later batches, not blanket `GUI_UNSUPPORTED` claims:
 Each needs its own public-API pass before any control is exposed. Existing modules already cover
 Mekanism, AE2, Refined Storage v2, Sophisticated Storage/Backpacks, Powah, Oritech, Mystical
 Agriculture, Industrial Foregoing, Productive Bees, Hostile Neural Networks, Draconic Evolution,
-Apotheosis, Apothic Enchanting and Silent Gear.
+Apotheosis, Apothic Enchanting, Silent Gear, Eidolon: Repraised, Malum, Goety and Nature's Aura.
 
 ## Rule used for this batch
 

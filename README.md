@@ -10,7 +10,8 @@ recipe providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, 
 `sophisticatedbackpacks`, `refinedstorage`, `farmersdelight`, `silentgear`, `apotheosis`,
 `apothic_enchanting`, `apothic_spawners`, `mysticalagriculture`, `croptopia`,
 `mysticalagradditions`, `projecte`, `ars_nouveau`, `occultism`, `draconicevolution`,
-`industrialforegoing`, `productivebees`, `hostilenetworks`, `powah` and `oritech` are
+`industrialforegoing`, `productivebees`, `hostilenetworks`, `powah`, `oritech`,
+`eidolon_repraised`, `malum`, `goety` and `naturesaura` are
 build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`. The AE2 addon
 set `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae`, `merequester`,
 `arseng`, `immeng`, `ae2importexportcard`, `ae2ct`, `aeinfinitybooster`, `appmek`,
@@ -45,6 +46,15 @@ jars. It does contain `rechiseledcreate` (decorative block variants) and the
 three add no Create machine controls: the Rechiseled jar is cosmetic, and the Sophisticated
 integrations are already covered by the `sophisticatedstorage` / `sophisticatedbackpacks`
 machine adapters. They are intentionally not separate adapters.
+
+### Magic batch upstream note
+
+The magic batch (`eidolon_repraised`, `malum`, `goety`, `naturesaura`) is based on the upstream
+Modrinth artifacts for NeoForge 1.21.1, not on a modpack's contents. Botania and Blood Magic were
+re-checked directly against their upstream publishes on 2026-12-08: neither has a NeoForge 1.21.1
+jar (Botania's latest release is `1.20.1-456`; Blood Magic declares only `forge` and publishes no
+release), so they remain `UNSUPPORTED` at the artifact level. Exact API URLs are recorded in
+`docs/UNSUPPORTED.md`. A porting branch is not treated as a released artifact.
 
 ## Repository boundary
 
@@ -103,6 +113,10 @@ tandem-compat/
     projecte/neoforge/1.21.1/              # transmutation / condenser / EMC blocks
     ars_nouveau/neoforge/1.21.1/           # source / rituals / imbuement / apparatus / crops
     occultism/neoforge/1.21.1/             # ritual bowl / storage / mineshaft / crops
+    eidolon_repraised/neoforge/1.21.1/     # crucible / brazier / censer / effigy / focus
+    malum/neoforge/1.21.1/                 # spirit altar / crucible / catalyzer / jar / diode
+    goety/neoforge/1.21.1/                 # dark altar / necro brazier / pedestal / soul blocks
+    naturesaura/neoforge/1.21.1/           # nature altar / offering table / wood stand / generators
     draconicevolution/neoforge/1.21.1/     # generators / grinder / fusion / reactor / gates / energy core / pylon / transfuser
     industrialforegoing/neoforge/1.21.1/   # energy / redstone / progress / augments / filters
     productivebees/neoforge/1.21.1/        # centrifuge / incubator / bottler / beehive
