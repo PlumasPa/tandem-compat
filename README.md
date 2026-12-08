@@ -39,13 +39,30 @@ The energy/reactor batch adds `mekanismgenerators`, `bigreactors`, `fluxnetworks
 
 ### Create-family coverage note
 
-ATM10 5.4's `mods/` directory does **not** contain `create_new_age`, `create_connected`,
-`create_diesel_generators` or `create_mechanical_extruder`; no modules are fabricated for absent
-jars. It does contain `rechiseledcreate` (decorative block variants) and the
-`sophisticatedstoragecreateintegration` / `sophisticatedbackpackscreateintegration` bridges. Those
-three add no Create machine controls: the Rechiseled jar is cosmetic, and the Sophisticated
-integrations are already covered by the `sophisticatedstorage` / `sophisticatedbackpacks`
-machine adapters. They are intentionally not separate adapters.
+Create addons are selected from **upstream artifacts**, not from any pack's `mods/` folder. Every
+addon below publishes a NeoForge 1.21.1 release, so every one has a real module:
+
+| Addon | Upstream release | Module |
+| --- | --- | --- |
+| Create: New Age | `1.2.0+mc1.21.1` | `modules/create_new_age` |
+| Create: Connected | `1.3.4-mc1.21.1` | `modules/create_connected` |
+| Create: Diesel Generators | `1.21.1-1.3.16` | `modules/create_diesel_generators` |
+| Create: Mechanical Extruder | `1.21.1-2.2.2-6.0.10` | `modules/create_mechanical_extruder` |
+| Create: Central Kitchen | `2.6.2b` | `modules/create_central_kitchen` |
+| Create Jetpack | `5.2.1` | `modules/create_jetpack` |
+| Create Ore Excavation | `1.21.1-1.6.8` | `modules/create_ore_excavation` |
+| Create: Misc and Things (`create_things_and_misc`) | `4.1.1` | `modules/create_misc_and_things` |
+| Create Slice & Dice | `4.3.4` | `modules/slice_and_dice` |
+
+`create-steam-n-rails` is the single `UNSUPPORTED` entry: its Modrinth project lists only
+1.18.2/1.19.2/1.20.1 and publishes no 1.21.1 NeoForge artifact (checked 2026-12-08,
+<https://modrinth.com/mod/create-steam-n-rails>). `rechiseledcreate` and the
+Sophisticated storage/backpack bridges remain out of scope: the former is cosmetic and the latter
+two are already covered by the `sophisticatedstorage` / `sophisticatedbackpacks` adapters.
+
+Central Kitchen and Jetpack are built because they do publish 1.21.1 NeoForge jars, but neither
+declares a block entity of its own (Central Kitchen is mixin-only; Jetpack is worn equipment), so
+their providers stay inert and carry an explicit `GUI_UNSUPPORTED` note in the module README.
 
 ### Magic batch upstream note
 
