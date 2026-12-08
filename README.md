@@ -1,0 +1,57 @@
+# tandem-compat-1201
+
+Tandem compatibility adapters for **Minecraft 1.20.1 / Forge**. Separate from the
+1.21.1 NeoForge `tandem-compat` repository because the 1.20.1 mod APIs differ
+substantially (SRG member names, ForgeGradle 6, Java 17).
+
+## Layout
+
+```
+modules/<mod>/<loader>/<mcVersion>/
+```
+
+Only `forge` is supported today. NeoForge 1.20.1 can be added later as
+`modules/<mod>/neoforge/1.20.1/` without touching the Forge modules.
+
+## Adapter contract
+
+Every module follows the same two-stage loading pattern:
+
+1. `CompatMod` + `CompatGate` — stage 1. No target-mod imports. Checks Tandem
+   core, its public API version, target presence and target version range.
+2. `CompatBootstrap` → `<Mod>ControlProvider` — stage 2, loaded only after all
+   gates pass. The only place that imports target classes.
+
+Plus `ServerGuard` (server thread / live actor / same dimension / reach / menu
+match) and `SimpleVersionRange` (Maven ranges with Minecraft-prefix stripping).
+
+## Building
+
+```powershell
+.\gradlew.bat -g E:\001MyWorkSpace\MC\gradle-home --no-daemon --max-workers=1 `
+  :modules:thermal:forge:1.20.1:jar
+```
+
+Forge 1.20.1 runs on SRG member names, so `jar` is followed by `reobfJar`
+automatically. Output: `modules/<mod>/forge/1.20.1/build/libs/tandem-compat-<mod>-forge-1.20.1-<version>.jar`.
+
+Adapters are compiled with a JDK 21 toolchain but emit **Java 17 bytecode**
+(`--release 17`), matching the 1.20.1 runtime. Use the 1.20.1 Tandem core build
+that targets Java 17 for the runtime API.
+
+Target jars are compile-only and live in each module's `libs/` (gitignored).
+Jar-in-jar libraries bundled by a target mod (Thermal Core, Flywheel,
+Registrate, MixinExtras) are extracted next to it before building.
+
+## Modules (first batch)
+
+| Module | Target | Version line |
+| --- | --- | --- |
+| `thermal` | Thermal Expansion (plus Thermal Foundation/Core) | 11.0.x |
+| `botania` | Botania | 456 |
+| `blood_magic` | Blood Magic | 3.3.8-50 |
+| `create` | Create | 0.5.1j |
+| `mekanism` | Mekanism | 10.4.16.x |
+
+See each module's `README.md` for its control surface and the explicit
+`GUI_UNSUPPORTED` list.
