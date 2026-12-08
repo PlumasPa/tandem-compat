@@ -18,6 +18,27 @@ mods have **no jar** in that pack and therefore have no adapter module:
 If any of these are added to the pack later, create a new module with the standard template and
 re-run the API inventory; do not guess control ids from other Minecraft versions.
 
+## Thermal series + Thermal Extra: upstream 1.21.1 NeoForge is absent
+
+Verified **2026-12-08** from upstream distribution APIs (not from ATM10 contents):
+
+| Mod | Newest upstream 1.21.1 NeoForge artifact | Evidence |
+| --- | --- | --- |
+| `thermal-expansion` | none (1.20.1 is the newest release) | <https://api.modrinth.com/v2/project/thermal-expansion/version> and <https://www.curseforge.com/minecraft/mc-mods/thermal-expansion/files> |
+| `thermal-foundation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-foundation/version>; GitHub branches stop at `1.20.1` |
+| `thermal-dynamics` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-dynamics/version> |
+| `thermal-innovation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-innovation/version> |
+| `thermal-cultivation` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-cultivation/version> |
+| `thermal-locomotion` | none (1.20.1) | <https://api.modrinth.com/v2/project/thermal-locomotion/version> |
+| `thermal-extra` | none (all builds are `ThermalExtra-*-1.20.1.jar`) | <https://api.modrinth.com/v2/project/thermal-extra/version> |
+
+The CoFH GitHub branches are the decisive source-of-truth check:
+<https://github.com/CoFH/ThermalExpansion/branches> and
+<https://github.com/CoFH/ThermalCore/branches> list only up to `1.20.1` (checked 2026-12-08).
+`thermal-extra` version `3.2.5-1.20.1` carries a bad Modrinth `game_versions` tag that includes
+1.21.1, but its loader is Forge and its file name/version is 1.20.1; it is not a NeoForge 1.21.1
+artifact. No module is fabricated for any of these.
+
 ## Implemented targets with `GUI_UNSUPPORTED` surfaces
 
 | Mod | Surface | Why it is not exposed |
@@ -38,6 +59,8 @@ re-run the API inventory; do not guess control ids from other Minecraft versions
 | mysticalagriculture | Soulium spawner / awakening pedestal editing | Altar activation is supported; per-pedestal editing is left to the normal block interaction. |
 | oritech | Direct input-mode setter | 0.19.6 only exposes `cycleInputMode()`, so the adapter cycles and verifies. |
 | powah | Internal FE transfer | The adapter reports the internal buffer; it does not move FE between blocks. |
+| ae2things | Entire control surface | 1.4.2-beta registers only DISK storage items; there is no block entity or menu class to attach controls to. |
+| ae2additions | Storage cells / DISK items | Item-level content with no block/menu context; the wireless transceiver and crafting storage are covered. |
 
 ## Other ATM10 machine/menu mods seen in the mods directory
 

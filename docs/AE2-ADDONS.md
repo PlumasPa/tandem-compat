@@ -1,9 +1,10 @@
 # AE2 addon adapters (NeoForge 1.21.1, ATM10 5.4)
 
-This document records the AE2 addon inventory that the `feat/all-ae2addons` batch implements.
-The filter is "the addon jar is actually present in `mc/versions/Atm10/mods`". Addons that are
-often named but absent from ATM10 5.4 are listed at the end instead of being given an empty
-module.
+This document records the AE2 addon inventory that the `feat/all-ae2addons` batch implements and
+the later `feat/miss-thermal` batch extends. The filter is a **real 1.21.1 NeoForge artifact from
+an upstream distribution** (Modrinth, CurseForge, GitHub Releases or maven), not whether the jar
+happens to be installed in ATM10 5.4. Absence from the pack is never used as a reason to skip a
+mod.
 
 ## Design rules
 
@@ -44,6 +45,8 @@ module.
 | AE2 Network Analyzer (`ae2netanalyser`) | `ae2netanalyser` | 2.1.3 | inert, `GUI_UNSUPPORTED` | client-side diagnostic item |
 | AE2 JEI Integration (`ae2jeiintegration`) | `ae2jeiintegration` | 1.2.0 | inert, `GUI_UNSUPPORTED` | client-side JEI bridge |
 | Soulplied Energistics (`soulplied_energistics`) | `soulplied_energistics` | 1.0.2 | inert, `GUI_UNSUPPORTED` | storage strategies only |
+| AE Additions (`ae2additions`) | `ae2additions` | 6.0.2 | wireless transceiver role/channel/create/delete/status; crafting-storage read-only status | cells and DISK items are item-level content; no fluid/gas parts in 6.x |
+| AE2 Things (`ae2things`) | `ae2things` | 1.4.2-beta | inert, `GUI_UNSUPPORTED` | 1.4.2-beta registers only DISK storage items, no block entity or menu |
 
 ## Shared AE2 control ids
 
@@ -62,18 +65,25 @@ own prefix (`<mod>.`), optionally side-qualified for parts (`<mod>.<side>.`):
 
 Addon-specific ids are documented in each module `README.md` and in `docs/VERSION-MATRIX.md`.
 
-## Addons named in the task but absent from ATM10 5.4
+## AE2 Things and AE Additions: upstream status
 
-These were **not** given modules because their jars are not installed in the target pack. A module
-without a runtime target would be dead weight and cannot be compiled against its real API.
+The earlier inventory wrongly equated "absent from ATM10 5.4" with "no adapter". Both mods do have
+audited 1.21.1 NeoForge artifacts outside the pack and now have modules:
 
-- `ae2things` — no jar in the ATM10 5.4 mods folder.
-- `ae2additions` — no jar; `actuallyadditions` is not an AE2 addon.
-- `ae2insertexportcard` — the pack ships `ae2importexportcard` instead; that is the module above.
-- `appflux` is the mod id of AppliedFlux; the folder is `appflux` for consistency with the mod id.
+- **AE2 Things** is the **Forge/NeoForge port** by Technici4n, not the Fabric original:
+  <https://github.com/Technici4n/AE2Things-Forge/releases/tag/1.4.2-beta> (asset
+  `ae2things-1.4.2-beta.jar`, 2024-08-17) and CurseForge
+  <https://www.curseforge.com/minecraft/mc-mods/ae2-things-forge> (file 5637783). It registers only
+  DISK items in 1.4.2-beta, so the module is inert with `GUI_UNSUPPORTED`.
+- **AE Additions** is the ExtraCells2 fork with mod id `ae2additions`:
+  <https://modrinth.com/mod/ae-additions/version/6.0.2> (file `AEAdditions-1.21.1-6.0.2.jar`,
+  2026-02-22) and GitHub <https://github.com/the9grounds/AE-Additions> (`mcVersion=1.21.1`,
+  `modId=ae2additions`). Its ME Wireless Transceiver has a public server channel API, which the
+  `ae2additions` module exposes.
 
-If one of these is added to the pack later, copy `modules/_template`, add the target jar to its
-`libs/` and follow the coverage matrix pattern.
+`ae2insertexportcard` remains out of scope: the CurseForge card project that ships it is
+`ae2importexportcard`, which already has a module. `appflux` is the mod id of AppliedFlux; the
+folder is `appflux` for consistency with the mod id.
 
 ## Build verification note
 

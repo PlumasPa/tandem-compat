@@ -15,7 +15,10 @@ build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.m
 set `appflux`, `extendedae`, `ae2wtlib`, `megacells`, `expandedae`, `advanced_ae`, `merequester`,
 `arseng`, `immeng`, `ae2importexportcard`, `ae2ct`, `aeinfinitybooster`, `appmek`,
 `enderdrives`, `ae2netanalyser`, `ae2jeiintegration` and `soulplied_energistics` is documented in
-`docs/AE2-ADDONS.md`. The Create family is covered by `create` plus the actual ATM10 Create addons
+`docs/AE2-ADDONS.md`. The `ae2additions` adapter controls the AE Additions ME Wireless Transceiver
+and reports crafting-storage status; `ae2things` is a metadata-only `GUI_UNSUPPORTED` adapter
+because AE2 Things 1.4.2-beta adds only storage items. Thermal and Thermal Extra have no 1.21.1
+NeoForge artifact upstream, so they stay `UNSUPPORTED` (see `docs/UNSUPPORTED.md`). The Create family is covered by `create` plus the actual ATM10 Create addons
 `createaddition`, `create_aquatic_ambitions`, `create_hypertube`, `create_dragons_plus` and
 `create_enchantment_industry`. This batch also introduces explicit **NO_GUI** adapters:
 `croptopia` and the misc status-only views expose only a read-only status/registry view because
@@ -78,6 +81,8 @@ tandem-compat/
     ae2netanalyser/neoforge/1.21.1/ # GUI_UNSUPPORTED (client tool)
     ae2jeiintegration/neoforge/1.21.1/ # GUI_UNSUPPORTED (client JEI bridge)
     soulplied_energistics/neoforge/1.21.1/ # GUI_UNSUPPORTED (storage strategies)
+    ae2additions/neoforge/1.21.1/         # wireless transceiver channels / crafting status
+    ae2things/neoforge/1.21.1/            # GUI_UNSUPPORTED (storage items only)
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters

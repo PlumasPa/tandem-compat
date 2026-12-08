@@ -39,6 +39,8 @@ runtime.
 | ae2netanalyser | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.21,1.22) | testing | Compiled 2026-12-08 against AE2NetworkAnalyzer 2.1.3 (ATM10 5.4). Provider is inert (`GUI_UNSUPPORTED`): the mod is a client-side diagnostic item. Javac-verified against the target jars; no full Gradle run in this worktree. |
 | ae2jeiintegration | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.2,2) | testing | Compiled 2026-12-08 against AE2 JEI Integration 1.2.0 and JEI 19.25.1.332 (ATM10 5.4). Provider is inert (`GUI_UNSUPPORTED`): client-side JEI bridge. Javac-verified against the target jars; no full Gradle run in this worktree. |
 | soulplied_energistics | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.0,2) | testing | Compiled 2026-12-08 against Soulplied Energistics 1.0.2 (ATM10 5.4). Provider is inert (`GUI_UNSUPPORTED`): the mod registers storage strategies only. Javac-verified against the target jars; no full Gradle run in this worktree. |
+| ae2additions | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [6,7) | testing | Compiled 2026-12-08 against AE Additions 6.0.2 (`AEAdditions-1.21.1-6.0.2.jar`, Modrinth 2026-02-22) and AE2 19.2.17. Controls: `ae2additions.transceiver.status` (read-only role/channel/used/max), `.role` (`broadcast/subscribe/none`), `.channel` (join an accessible channel), `.channels` (read-only list), `.create` (name/private/role), `.delete` (owned channel), and read-only `ae2additions.crafting.status`. Public `MEWirelessTransceiverBlockEntity`/`ChannelHolder`/`ChannelInfo` API only. Cells/DISK items are item-level and documented `GUI_UNSUPPORTED`. Javac-verified; no full Gradle run in this worktree (daemon OOM). |
+| ae2things | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.4,2) | testing | Compiled 2026-12-08 against AE2 Things [Forge] 1.4.2-beta (`ae2things-1.4.2-beta.jar`, GitHub Releases 2024-08-17 / CurseForge 5637783) and AE2 19.2.17. Provider is inert (`GUI_UNSUPPORTED`): 1.4.2-beta adds only DISK storage items and registers no block entity or menu. Javac-verified; no full Gradle run in this worktree (daemon OOM). |
 | recipe-jei | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [19,20) | testing | Built 2026-12-07 against JEI 19.25.1.332. `RecipeProvider` via `IModPlugin.onRuntimeAvailable`; public JEI API only, no `mezz.jei.common.Internal`. Client-only. |
 | recipe-emi | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.1,2) | testing | Built 2026-12-07 against EMI 1.1.22. `RecipeProvider` via public EMI API. Client-only. |
 | recipe-mekanism | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [10.7,11) | testing | Built 2026-12-07 against Mekanism 10.7.17.83. `RecipeProvider` via `ItemStackIngredient`/`getOutputDefinition`; server-side. |
@@ -84,9 +86,17 @@ runtime.
 | pipez | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.2,1.3) | testing | Built 2026-12-08 against Pipez 1.21.1-1.2.19 (ATM10 5.4). Controls: `pipez.types`; `side.<side>.extract` / `.disconnect` toggles, `.connections`; `type.<item / fluid / energy>.<side>.filter_mode` (item/fluid), `.distribution`, `.redstone`, `.filters`, `.upgrade`, `.enabled` (read-only). Public `PipeTileEntity.setExtracting/setDisconnected` and `UpgradeTileEntity.setFilterMode/setDistribution/setRedstoneMode`. Filter entry contents are count-only (no public setter in 1.2.19). Build-verified only; no in-game run yet. |
 | laserio | neoforge | 1.21.1 | 0.1.0 | [0.1.0,1.0.0) | 1.0.0 | [1.9,1.10) | testing | Built 2026-12-08 against LaserIO 1.9.11 (ATM10 5.4). Controls: `laserio.connections`; `side.<side>.cards`; `card.<side>.<slot>.type / transfer_mode / channel / priority / sneaky / round_robin / redstone_mode / extract_speed / extract_amount / regulate / exact / strong / filter` via public `LaserNodeBE.nodeSideCaches`, `LaserNodeItemHandler` and static `BaseCard`/`CardItem`/`CardFluid`/`CardEnergy`/`CardRedstone` accessors. Filter entry editing is menu-only; only filter item identity is reported. Build-verified only; no in-game run yet. |
 
-> **Thermal / Thermal Extra:** no `thermal` or `thermal_extra` jar is present in the ATM10 5.4
-> `mods/` directory, so no adapter module was added for them in this batch. Add a module only after
-> the pack or a distribution target actually ships the mod.
+> **Thermal series / Thermal Extra (UNSUPPORTED, verified 2026-12-08):** there is **no 1.21.1
+> NeoForge artifact upstream**, so no adapter module exists. Evidence:
+> Modrinth `thermal-expansion` (`https://api.modrinth.com/v2/project/thermal-expansion/version`)
+> reports 1.20.1 as the newest file and 1.20.1 as the newest game version for every core module
+> (`thermal-foundation`, `thermal-dynamics`, `thermal-innovation`, `thermal-cultivation`,
+> `thermal-locomotion`); CurseForge project files show the same 1.20.1 maximum; the CoFH GitHub
+> repositories only expose branches up to `1.20.1`
+> (`https://github.com/CoFH/ThermalExpansion/branches`, `ThermalCore`, `ThermalFoundation`);
+> `ThermalExtra-3.2.5-1.20.1.jar` is tagged 1.21.1 on Modrinth by mistake but is a Forge 1.20.1
+> file, and every later ThermalExtra build is also 1.20.1. ATM10 5.4 presence is irrelevant to
+> this verdict. Revisit only when an upstream 1.21.1 NeoForge jar appears.
 
 ### 1.21.1 NeoForge misc batch 鈥?scope and NO_GUI notes
 
