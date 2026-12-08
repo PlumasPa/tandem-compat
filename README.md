@@ -5,11 +5,13 @@ repository holds the per-mod, per-loader, per-Minecraft-version code that teache
 operate machines from other mods.
 
 **Status: machine adapters + recipe providers implemented.** The NeoForge 1.21.1 adapters
-`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks` and `refinedstorage` are
-build-verified against the ATM10 5.4 versions recorded in `docs/VERSION-MATRIX.md`.
-`modules/recipe-jei`, `modules/recipe-emi` and `modules/recipe-mekanism` implement the Tandem
-`RecipeProvider` SPI with public APIs only. They have not been run in-game yet; see
-`docs/VERSION-MATRIX.md`.
+`mekanism`, `ae2`, `sophisticatedstorage`, `sophisticatedbackpacks`, `refinedstorage`,
+`functionalstorage`, `pipez`, `laserio`, `entangled`, `appflux`, `ae2wtlib`, `megacells` and
+`extendedae` are build-verified against the ATM10 5.4 versions recorded in
+`docs/VERSION-MATRIX.md`. `modules/recipe-jei`, `modules/recipe-emi` and
+`modules/recipe-mekanism` implement the Tandem `RecipeProvider` SPI with public APIs only.
+They have not been run in-game yet; see `docs/VERSION-MATRIX.md`. `storagedrawers` is not present
+in ATM10 5.4 and Create's logistics API is internal, so both are recorded as `UNSUPPORTED` there.
 
 ## Repository boundary
 
@@ -32,6 +34,14 @@ tandem-compat/
     sophisticatedstorage/neoforge/1.21.1/  # locks / upgrades / hopper IO
     sophisticatedbackpacks/neoforge/1.21.1/ # backpack upgrades / filters / battery
     refinedstorage/neoforge/1.21.1/        # RS2 grid / storage config / filters
+    functionalstorage/neoforge/1.21.1/     # drawer/controller lock, options, upgrades, status
+    pipez/neoforge/1.21.1/                 # per-side extract/filter/distribution/redstone
+    laserio/neoforge/1.21.1/               # laser node card transfer/priority/side settings
+    entangled/neoforge/1.21.1/             # block binding state / bind / unbind
+    appflux/neoforge/1.21.1/               # flux accessor fast mode / FE buffer status
+    ae2wtlib/neoforge/1.21.1/              # wireless terminal binding / terminal / power
+    megacells/neoforge/1.21.1/             # MEGA Cell Dock priority / cell states
+    extendedae/neoforge/1.21.1/            # wireless connector / interface / drive / provider
     recipe-jei/neoforge/1.21.1/    # JEI RecipeProvider (client-only)
     recipe-emi/neoforge/1.21.1/    # EMI RecipeProvider (client-only)
     recipe-mekanism/neoforge/1.21.1/ # Mekanism RecipeProvider (server-side)
@@ -41,6 +51,7 @@ tandem-compat/
     ATM9-1.20.1/
   docs/
     ADDING-A-COMPAT.md
+    LOGISTICS-BATCH.md             # logistics/storage batch coverage and UNSUPPORTED list
     VERSION-MATRIX.md              # adapter status, target ranges and notes
     RELEASE.md
   libs/

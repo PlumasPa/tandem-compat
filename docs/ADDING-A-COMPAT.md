@@ -45,6 +45,10 @@ Rules:
 - `compat_adapter_version` is this adapter's own SemVer; it is independent of Tandem core and of
   the target mod.
 - `compat_target_mod_range` is a Maven range (`[10.7,11)`, `[1.0.0,)`, `*`).
+- If the target publishes an MC-prefixed version (`1.21.1-1.5.5`, `1.21-2.1.3-neoforge`), FML's
+  Maven range check sees the `1.21.x` prefix and rejects a narrow mod range. For those mods,
+  declare the optional dependency as `*` in `neoforge.mods.toml` and enforce the precise line with
+  a runtime `TARGET_VERSION_RANGE` constant (see the logistics modules and `SimpleVersionRange`).
 
 ## 3. Rename package and class constants
 
