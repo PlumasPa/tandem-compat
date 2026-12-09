@@ -1,0 +1,51 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+pluginManagement {
+    repositories {
+        // ForgeGradle marker/jar plus NeoForge's reachable mirror. maven.neoforged.net is
+        // blocked on this machine, so it is rewritten below as soon as it appears.
+        maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        maven { url = uri('https://maven.minecraftforge.net') }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+// Toolchain plugins may register repositories pointing at the blocked
+// maven.neoforged.net host. Rewrite it to the reachable mirror so a clean checkout
+// builds without an init script.
+def mirror = 'https://neoforged.forgecdn.net'
+gradle.beforeProject { project ->
+    def rewrite = { repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            String url = repo.url?.toString()
+            if (url != null && url.contains('maven.neoforged.net')) {
+                repo.url = url.replace('https://maven.neoforged.net', mirror)
+            }
+        }
+    }
+    project.repositories.configureEach(rewrite)
+    project.repositories.whenObjectAdded(rewrite)
+}
+
+rootProject.name = 'tandem-compat-neoforge-1201'
+
+// Real adapters live at modules/<mod>/neoforge/<target-mc-version>/. Creating the
+// directory with a build.gradle is enough to add it to the build.
+def modulesDir = file('modules')
+if (modulesDir.isDirectory()) {
+    modulesDir.eachDir { modDir ->
+        if (modDir.name.startsWith('_')) {
+            return
+        }
+        modDir.eachDir { loaderDir ->
+            loaderDir.eachDir { mcDir ->
+                if (new File(mcDir, 'build.gradle').isFile()) {
+                    def projectPath = ":modules:${modDir.name}:${loaderDir.name}:${mcDir.name}"
+                    include projectPath
+                    project(projectPath).projectDir = mcDir
+                }
+            }
+        }
+    }
+}

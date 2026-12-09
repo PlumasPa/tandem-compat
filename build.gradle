@@ -1,0 +1,32 @@
+// Root project is an aggregator only: every compat module owns its own plugins,
+// dependencies and version metadata so a single module stays copyable.
+allprojects {
+    group = compat_group_id
+
+    repositories {
+        maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        maven { url = uri('https://maven.minecraftforge.net') }
+        maven { url = uri('https://mirrors.cloud.tencent.com/nexus/repository/maven-public/') }
+        mavenCentral()
+        maven { url = uri('https://libraries.minecraft.net') }
+    }
+}
+
+// Fail the build when a module records a Minecraft-prefixed target version. FML
+// compares the whole string, so the adapter gate must keep the target's own
+// semver line (15.3, 10.4.16, 1.12, 1.5) instead of a pack label such as
+// "1.20.1-1.5.28".
+allprojects { p ->
+    p.afterEvaluate {
+        if (!p.file('gradle.properties').isFile()) {
+            return
+        }
+        def range = p.findProperty('compat_target_mod_range')
+        if (range != null && java.util.regex.Pattern
+                .compile(/[\[(][^,)\]]*\d+\.\d+-\d/).matcher(range).find()) {
+            throw new GradleException("compat_target_mod_range '${range}' in ${p.path} " +
+                    "contains a Minecraft-version-prefixed endpoint. Use the target mod's own " +
+                    "semver line instead.")
+        }
+    }
+}

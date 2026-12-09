@@ -1,0 +1,15 @@
+# Gradle / ForgeGradle
+.gradle/
+build/
+run/
+runs/
+logs/
+
+# Compile-only target jars: downloaded locally, never committed.
+modules/**/libs/*.jar
+!modules/**/libs/README.md
+
+# IDE
+.idea/
+*.iml
+.vscode/
