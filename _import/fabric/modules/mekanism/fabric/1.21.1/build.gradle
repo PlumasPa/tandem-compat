@@ -1,0 +1,110 @@
+plugins {
+    id 'java'
+    id 'fabric-loom' version "${loom_version}"
+}
+
+// adapterVersion is this adapter's own SemVer, independent of the target mod and
+// of Tandem core. Bump it whenever the adapter changes.
+version = compat_adapter_version
+group = compat_group_id
+
+base {
+    // Required jar name: tandem-compat-<mod>-<loader>-<mcVersion>-<adapterVersion>.jar
+    archivesName = "tandem-compat-${compat_mod}-${compat_loader}-${compat_mc_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Keep Mojang mappings: Tandem core and the Fabric port use Mojang names, and
+    // Loom remaps target mod jars from intermediary when they are added to libs/.
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    // First-party Tandem API contract, built from the sibling tandem repository.
+    // compileOnly: the installed tandem core supplies these classes at runtime.
+    compileOnly files(rootProject.file("libs/tandem-api-${tandem_api_version}.jar"))
+
+    // Target mod jar(s), optional and compile-only. Drop the matching Fabric jar
+    // into this module's libs/ directory before building. Loom remaps it to the
+    // project mappings and it is never shaded into the adapter jar.
+    modCompileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'compat_mod_id', compat_mod_id
+    inputs.property 'compat_target_mod_id', compat_target_mod_id
+    inputs.property 'compat_target_mod_range', compat_target_mod_range
+    inputs.property 'tandem_version_range', tandem_version_range
+
+    filesMatching('fabric.mod.json') {
+        expand(
+                compat_mod: compat_mod,
+                compat_loader: compat_loader,
+                compat_mc_version: compat_mc_version,
+                compat_mod_id: compat_mod_id,
+                compat_mod_name: compat_mod_name,
+                compat_authors: compat_authors,
+                compat_target_mod_id: compat_target_mod_id,
+                compat_target_mod_range: compat_target_mod_range,
+                version: project.version,
+                minecraft_version: minecraft_version,
+                loader_version: loader_version,
+                tandem_version_range: tandem_version_range
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.withType(Jar).configureEach {
+    // Keep only this adapter's own classes/resources. The Tandem API and the
+    // target mod are provided by the game, never bundled.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Implementation-Title': "Tandem Compat ${compat_mod} (${compat_loader} ${compat_mc_version})",
+                'Implementation-Version': project.version,
+                'Tandem-Compat-Mod': compat_mod,
+                'Tandem-Compat-Loader': compat_loader,
+                'Tandem-Compat-Minecraft': compat_mc_version,
+                'Tandem-Compat-Api': tandem_api_version,
+                'Tandem-Api-Range': tandem_version_range
+        )
+    }
+}
+
+// Fabric adapters must use the Fabric Transfer API, not NeoForge capabilities.
+// Fail the build early if loader-specific imports leak into this module.
+tasks.register('checkNoNeoForgeImports') {
+    def sources = fileTree('src/main/java') { include '**/*.java' }
+    inputs.files(sources)
+    doLast {
+        def violations = []
+        sources.each { file ->
+            file.eachLine('UTF-8') { line, number ->
+                if (line ==~ /^\s*import\s+(static\s+)?net\.(neoforged|minecraftforge)\..*/) {
+                    violations << "${file}:${number}: ${line.trim()}"
+                }
+            }
+        }
+        if (!violations.isEmpty()) {
+            throw new GradleException(
+                    "NeoForge/Forge imports are forbidden in Fabric modules. Use the Fabric Transfer API:\n"
+                            + violations.join('\n'))
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'checkNoNeoForgeImports'
+}
