@@ -68,12 +68,10 @@ if (group == null) {
     throw new GradleException("Unknown compatGroup '${groupKey}'. Valid keys: ${groups.keySet().join(', ')}")
 }
 
-// The template is a NeoGradle 1.21.1 skeleton, so it is only part of the
-// neoforge-1211 group build (CI uses it to prove that skeleton compiles).
-if (groupKey == 'neoforge-1211') {
-    include ':modules:_template'
-    project(':modules:_template').projectDir = file('modules/_template')
-}
+// modules/_template is a reference skeleton that ships Fabric, Forge and
+// NeoForge sample sources side by side (example/fabric, example/forge,
+// example/neoforge), so it cannot compile under any single loader group. It
+// stays in the tree as documentation, not as a buildable project.
 
 def modulesDir = file('modules')
 if (modulesDir.isDirectory()) {
