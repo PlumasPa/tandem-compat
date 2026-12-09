@@ -72,6 +72,24 @@ Registrate, MixinExtras) are extracted next to it before building.
 | `storagedrawers` | Storage Drawers | 12.x |
 | `mekanismgenerators` | Mekanism Generators | 10.4.x |
 
+## Modules (third batch)
+
+| Module | Target | Version line |
+| --- | --- | --- |
+| `apotheosis` | Apotheosis | 7.4.x |
+| `ars_nouveau` | Ars Nouveau | 4.12.x |
+| `occultism` | Occultism | 1.158.x |
+| `industrialforegoing` | Industrial Foregoing | 3.5.x |
+| `justdirethings` | Just Dire Things | 1.1.x |
+| `rftoolsstorage` | RFTools Storage (plus RFTools Base) | 5.0.x |
+| `xnet` | XNet | 6.1.x |
+| `entangled` | Entangled | 1.3.x |
+
+RFTools Storage and XNet publish jars whose FML version keeps a Minecraft prefix
+(`1.20-5.0.6`, `1.20-6.1.10`). Their `mods.toml` declares `*` and the real range
+lives in `CompatGate.SUPPORTED_RANGE` (`[5.0,6.0)`, `[6.0,7.0)`), matching the
+existing prefix rule.
+
 **UNSUPPORTED:** `modernindustrialization` has no Forge 1.20.1 release (all
 1.20.1 builds are Fabric-only). See
 `modules/modernindustrialization/forge/1.20.1/README.md` for the API evidence.
