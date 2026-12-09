@@ -1,3 +1,5 @@
+License: MIT
+
 # tandem-compat
 
 Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI player mod; this

@@ -2,6 +2,44 @@ import os, re, sys, json, glob, shutil, zipfile, hashlib
 
 REPO = r'E:\001MyWorkSpace\MC\tandem-compat'
 MC_ROOT = r'E:\001MyWorkSpace\MC'
+
+# Some targets are compiled against a specific library build even though a newer
+# version still satisfies the declared range. gtceu 7.0.2 embeds ldlib 1.0.35.a
+# and calls com/lowdragmc/lowdraglib/gui/editor/ui/UIEditor; ldlib 1.0.41 moved
+# that class to com/lowdragmc/lowdraglib/editor/ui/UIEditor, so the newer jar
+# crashes GTCEu at construction time.
+VERSION_PINS = {
+    'ldlib': '1.0.35.a',
+    # Keep the A-batch-verified Sophisticated trio together; the newer vendor
+    # builds in the same range have not been validated with the adapters.
+    'sophisticatedbackpacks': '3.25.63',
+    'sophisticatedstorage': '1.5.91',
+    'sophisticatedcore': '1.5.46',
+}
+
+# Target mods that match an adapter range but cannot be loaded together with the
+# main pack. Their adapters stay in the pack and simply remain inert.
+TARGET_EXCLUDES = {
+    'mekmm': 'toml pins mekanism to [10.7.17]; main pack ships 10.7.19 (separate test pack)',
+    'modernfoundry': 'Hilt 1.13 crashes on NeoForge 21.1.265 during command registration',
+    'croptopia': 'requires epherolib, which is not bundled',
+    'occultism': 'requires modonomicon and smartbrainlib, which are not bundled',
+    'gtceu': 'GTCEu 7.0.1/7.0.2 dedicated-server crash (upstream issue #4155, ClientLevel dist cleaner); LDLib UIEditor fix verified separately',
+    'oritech': '0.19.7 hits Feature order cycle on a new world; 1.2.14 fixes it but is outside the adapter range [0.19,0.20) -> separate test pack',
+}
+
+# Optional dependencies that still have to be installed for the dependent mod to
+# work on a dedicated server (create_central_kitchen scans a hearthandharvest
+# gametest class unconditionally). modId -> accepted range.
+EXTRA_TARGETS = {
+    'hearthandharvest': '[1.3.3,)',
+    # create_central_kitchen's gametest holders reference these optional
+    # integrations unconditionally; the server crashes during GameTest scan if
+    # the classes are absent (crash-2026-12-09_01.41.08 / _01.44.15).
+    'culturaldelights': '[0.17.8,)',
+    'rusticdelight': '[1.7.0,)',
+    'festive_delight': '[2.0.0,)',
+}
 VENDOR = os.path.join(MC_ROOT, 'vendor', 'mods')
 PACK = os.path.join(MC_ROOT, 'testpack-1211')
 MODS_OUT = os.path.join(PACK, 'mods')
@@ -100,10 +138,36 @@ def read_toml(jar):
     try:
         names = z.namelist()
         cand = [n for n in names if n.lower().endswith('neoforge.mods.toml') or n.lower().endswith('mods.toml')]
-        if not cand:
-            return None
-        text = z.read(cand[0]).decode('utf-8', 'replace')
-        mfver = manifest_version(z)
+        if cand:
+            text = z.read(cand[0]).decode('utf-8', 'replace')
+            mfver = manifest_version(z)
+        else:
+            # Wrapper jar (e.g. mezz_config standalone): the real mod lives in
+            # META-INF/jarjar/metadata.json. Read the single embedded mod jar.
+            import io, json as _json
+            try:
+                meta = _json.loads(z.read('META-INF/jarjar/metadata.json').decode('utf-8'))
+                inner = [j['path'] for j in meta.get('jars', []) if j.get('path', '').endswith('.jar')]
+            except Exception:
+                inner = []
+            if not inner:
+                return None
+            text = None
+            mfver = None
+            for ipath in inner:
+                try:
+                    with zipfile.ZipFile(io.BytesIO(z.read(ipath))) as iz:
+                        inames = iz.namelist()
+                        icand = [n for n in inames if n.lower().endswith('neoforge.mods.toml') or n.lower().endswith('mods.toml')]
+                        if not icand:
+                            continue
+                        text = iz.read(icand[0]).decode('utf-8', 'replace')
+                        mfver = manifest_version(iz)
+                        break
+                except Exception:
+                    continue
+            if text is None:
+                return None
     except Exception:
         return None
     finally:
@@ -174,6 +238,9 @@ def version_variants(v):
 
 def in_range(version, rng):
     if not rng:
+        return True
+    rng = rng.strip()
+    if rng == '*' or rng.lower() == 'any':
         return True
     return any(_in_range_one(v, rng) for v in version_variants(version))
 
@@ -456,6 +523,12 @@ def main():
         good = [c for c in lst if in_range(c['version'], rng)]
         if not good:
             return None, 'out-of-range'
+        pin = VERSION_PINS.get(mid)
+        if pin:
+            pinned = [c for c in good if c['version'] == pin]
+            if pinned:
+                return pinned[0], 'ok-pinned'
+            return None, 'pin-not-found'
         best = good[0]
         for c in good[1:]:
             d = cmpver(c['version'], best['version'])
@@ -473,6 +546,11 @@ def main():
     for mid, specs in sorted(target_specs.items()):
         # use first range (all adapters for same mod should share)
         rng = specs[0][1]
+        if mid in TARGET_EXCLUDES:
+            report['targets'].append({'modId': mid, 'range': rng, 'adapters': [s[0] for s in specs],
+                                      'status': 'excluded', 'reason': TARGET_EXCLUDES[mid]})
+            print('TARGET', mid, 'excluded:', TARGET_EXCLUDES[mid])
+            continue
         cand, status = pick(mid, rng)
         rec = {'modId': mid, 'range': rng, 'adapters': [s[0] for s in specs], 'status': status}
         if cand:
@@ -486,6 +564,17 @@ def main():
         print('TARGET', mid, status, rec.get('version', ''), 'range=', rng)
 
     # 3. resolve dependencies (required deps of chosen target jars)
+    for mid, rng in EXTRA_TARGETS.items():
+        cand, status = pick(mid, rng)
+        if cand:
+            chosen[mid] = cand
+            report['targets'].append({'modId': mid, 'range': rng, 'adapters': [], 'status': 'extra',
+                                      'version': cand['version'], 'jar': os.path.basename(cand['path']),
+                                      'path': cand['path'], 'source': cand['source']})
+            print('EXTRA', mid, cand['version'])
+        else:
+            print('EXTRA-MISSING', mid, status)
+
     dep_queue = list(chosen.values())
     while dep_queue:
         c = dep_queue.pop()

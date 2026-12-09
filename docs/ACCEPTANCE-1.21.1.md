@@ -259,3 +259,75 @@ productivebees, rftoolsstorage, sophisticatedbackpacks, sophisticatedstorage, xn
 - 同类前缀问题共 16 个模块一次性修复；`--validate-only` 可防回归。
 - 其余被剔除的 7 项均判定为**包/上游版本问题**，不是适配器逻辑问题；`mekmm` 的结论是锁包
   （保持 Mekanism 10.7.19、暂不纳入 mekmm），不建议放宽到跨小版本。
+
+
+---
+
+# 9. 包侧修复复验（2026-12-09 01:25–02:15）
+
+环境：Minecraft 1.21.1 / NeoForge 21.1.265（dev `:neoforge:runServer`），`-Xmx3G`，
+每批换批前删除 `run/server/world`，RCON `127.0.0.1:25585`。所有批次 ≤ 25 jar（含 tandem 本体）。
+日志：`E:\001MyWorkSpace\MC\build-logs\batch-*.log`。
+
+## 9.1 分批结果
+
+| 批次 | jar 数 | 内容 | 结果 |
+| --- | --- | --- | --- |
+| A | 10 | apotheosis 链（Apotheosis 8.9.0 / Placebo 9.9.4 / ApothicAttributes 2.11.0 / ApothicSpawners 1.4.0 / ApothicEnchanting 1.6.4 / curios 9.6.1）+ 3 适配器 | `providers=3`：apotheosis / apothic_enchanting / apothic_spawners 全部 REGISTERED |
+| B（首次） | 11 | create + CDP 1.11.9 + FD 1.3.4 + cck 2.6.2b + 4 适配器 | 4 个适配器 REGISTERED；`Done` 后 GameTest 扫描崩溃：缺 `hearthandharvest` 类 |
+| B（第二次） | 12 | 追加 hearthandharvest 1.4.3 | 仍崩溃：缺 `culturaldelights` 类 |
+| B3 | 15 | 追加 culturaldelights 0.19.8 / rusticdelight 1.7.1 / festive_delight 2.0.0 | `Done`，`providers=4`：create / create_central_kitchen / create_dragons_plus / farmersdelight |
+| C（首次） | 5 | gtceu 7.0.2 + ldlib 1.0.35.a + configuration 3.1.1 + 适配器 | `UIEditor` 缺失已消失、gtceu 适配器 REGISTERED；但 GTCEu 构造期崩溃 `ClientLevel ... invalid dist DEDICATED_SERVER` |
+| C2 | 5 | gtceu 7.0.1 | 同一错误（非版本问题） |
+| C3 | 5 | gtceu 7.0.1 + NeoForge **21.1.215** | 同一错误（非 NeoForge 265 回归） |
+| D | 15 | create_new_age 1.2.0 + esl 1.0.3 + soulplied 1.0.3 + industrialforegoingsouls 1.10.7 + industrialforegoing 3.6.27 + ae2 19.2.20 等 | `providers=2`：create_new_age / soulplied_energistics |
+| E（首次） | 7 | oritech 0.19.7 + architectury/athena/owo/geckolib + 适配器 | 适配器 REGISTERED；新世界 `Feature order cycle found ... deep_dark`（仅这几个 mod 也复现） |
+| E2 | 7 | oritech 1.2.14 + 适配器 | FML 预加载直接拒绝：`only supports oritech 0.19 or above, and below 0.20` |
+| E3 | 6 | oritech 1.2.14，去掉 oritech 适配器 | `Done`，无 Feature order cycle（证明 0.19.x worldgen bug 在 1.2.x 已修复） |
+| F | 24 | A + B3 合并 | `providers=7`，7 个全部 REGISTERED，`supports/describe/invoke fail=0`，无崩溃 |
+
+## 9.2 现在能注册的 provider（去重 9 个）
+
+```
+apotheosis, apothic_enchanting, apothic_spawners, create,
+create_central_kitchen, create_dragons_plus, farmersdelight,
+create_new_age, soulplied_energistics
+```
+
+- F 批同时注册 7 个（apotheosis 三件 + create 四件），D 批注册 2 个（create_new_age / soulplied）。
+- `/tandem compat status` 每个 provider `supports=0/fail=0 describe=0/fail=0 invoke=0/fail=0`。
+- 关键日志：
+  - `[tandem_compat_apothic_spawners] target 'apothic_spawners' 1.4.0 is within supported range [1.3,2).`
+  - `[tandem_compat_apothic_enchanting] target 'apothic_enchanting' 1.6.4 is within supported range [1.5,2).`
+  - `[tandem_compat_create_dragons_plus] target 'create_dragons_plus' 1.11.9 is within supported range [1.8,1.12).`
+  - `[tandem_compat_farmersdelight] target 'farmersdelight' 1.3.4 is within supported range [1.2,2).`
+  - `[tandem_compat_create_central_kitchen] target 'create_central_kitchen' 2.6.2b is within supported range [2.0,3.0).`
+  - `[tandem_compat_create_new_age] provider 'tandem-compat:create-new-age' REGISTERED`
+  - `[tandem_compat_soulplied_energistics] provider 'tandem-compat:soulplied_energistics' REGISTERED`
+
+## 9.3 仍无法在主包加载的目标（包/上游问题）
+
+| 目标 | 结论 | 证据 |
+| --- | --- | --- |
+| gtceu 7.0.1/7.0.2 | **上游 bug**。LDLib 换成 1.0.35.a 后 `UIEditor` 已解决（适配器 REGISTERED），但 GTCEu `CommonInit.init` → `FusionReactorMachine.registerFusionTier` 触发 `ClientLevel` dist 校验崩溃；GitHub #4155 同现象，215/265 均复现 | `batch-C.log` / `batch-C2.log` / `batch-C3.log` |
+| oritech 0.19.7 | **worldgen bug**。单独 0.19.7 + 4 个前置仍 `Feature order cycle found ... deep_dark`；1.2.14 修复但超出适配器区间 | `batch-E.log` / `batch-E3.log` |
+| mekmm 1.2.3 | jar 硬锁 mekanism `[10.7.17]`，主包 10.7.19.85 | `crash-2026-12-08_21.04.09` + jar toml |
+| modernfoundry（tinkers） | Hilt 1.13 在 21.1.265 命令注册崩溃 | 8.3 记录 |
+| croptopia / occultism | 必需前置 `epherolib` / `modonomicon`+`smartbrainlib` 未随包 | pack1211 `TARGET_EXCLUDES` |
+
+以上均**未放入主包**（`pack.json.excludedTargets`），对应适配器保留但 inert；
+`mekmm` 与 `oritech` 按任务要求走单独测试包。
+
+## 9.4 意外发现并修复的包问题
+
+`create_central_kitchen 2.6.2b` 的 GameTest 类会无条件加载 `hearthandharvest` / `culturaldelights` 等
+可选联动类，缺失时服务器在 `Done` 之后崩溃。已把 `hearthandharvest 1.4.3`、`culturaldelights 0.19.8`、
+`rusticdelight 1.7.1`、`festive_delight 2.0.0` 作为额外依赖加入主包（`EXTRA_TARGETS`），B3 批验证通过。
+
+## 9.5 文件
+
+- 包清单：`testpack-1211/pack.json`（205 = 87 compat + 118 目标/依赖；`excludedTargets` 6 项）
+- 文档：`tandem-compat/docs/PACK-1211.md` 第 8 节；`tandem-compat/docs/PACK-1211-MISSING.md`（上一轮补齐记录）
+- 打包脚本：`tandem-compat/build-javac/pack1211.py`（`VERSION_PINS` / `TARGET_EXCLUDES` / `EXTRA_TARGETS` / wrapper jar 解析）、`assemble.py`
+- 适配器区间：`modules/{apothic_enchanting,apothic_spawners,farmersdelight,create_dragons_plus}/neoforge/1.21.1/gradle.properties` + `CompatMod.java`
+- 新增 vendor：`vendor/mods/{apothic_spawners,apothic_enchanting,create_dragons_plus,farmersdelight,industrialforegoingsouls,hearthandharvest,culturaldelights,rusticdelight,festive_delight}/...`

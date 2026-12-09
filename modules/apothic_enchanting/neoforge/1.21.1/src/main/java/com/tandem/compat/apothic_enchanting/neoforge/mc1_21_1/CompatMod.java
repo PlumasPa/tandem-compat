@@ -26,7 +26,7 @@ public final class CompatMod {
     static final String TARGET_MOD_ID = "apothic_enchanting";
 
     /** Precise supported target range, enforced at runtime (see the toml note). */
-    static final String TARGET_VERSION_RANGE = "[1.5,1.6)";
+    static final String TARGET_VERSION_RANGE = "[1.5,2)";
 
     /** Tandem API version this adapter was compiled against (sync with gradle.properties). */
     static final String COMPILED_API_VERSION = "1.0.0";

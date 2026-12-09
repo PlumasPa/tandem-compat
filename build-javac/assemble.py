@@ -1,5 +1,8 @@
 ﻿import os, re, json, glob, zipfile, hashlib, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pack1211 as P
+
 MC_ROOT = r'E:\001MyWorkSpace\MC'
 REPO = os.path.join(MC_ROOT, 'tandem-compat')
 PACK = os.path.join(MC_ROOT, 'testpack-1211')
@@ -57,6 +60,13 @@ for jar in sorted(glob.glob(os.path.join(MODS, '*.jar'))):
         errors.append({'jar': base, 'error': str(e)})
         continue
     if not ms:
+        # Wrapper / fat jars (mezz_config standalone, kotlinforforge -all) keep
+        # their mods.toml inside META-INF/jarjar; reuse the pack reader.
+        wrapped = P.read_toml(jar)
+        if wrapped and wrapped['mods']:
+            ms = wrapped['mods']
+            text = wrapped['text']
+    if not ms:
         errors.append({'jar': base, 'error': 'no neoforge.mods.toml'})
         continue
     if 'tandem-compat-' in base:
@@ -93,8 +103,13 @@ pack = {
     'targetResolution': REPORT['targets'],
     'missingTargets': [t for t in REPORT['targets'] if t['status'] == 'not-found'],
     'rangeMismatch': [t for t in REPORT['targets'] if t['status'] == 'out-of-range'],
-    'missingDependencies': [d for d in REPORT['deps_missing'] if d['modId'] not in ('tandem', 'grandpower')],
-    'providedByJarInJar': {'grandpower': 'Modern-Industrialization-2.5.14.jar!GrandPower-3.0.0.jar'},
+    'missingDependencies': [d for d in REPORT['deps_missing'] if d['modId'] not in ('tandem', 'grandpower', 'atmosphere', 'flightlib')],
+    'providedByJarInJar': {
+        'grandpower': 'Modern-Industrialization-2.5.14.jar!GrandPower-3.0.0.jar',
+        'atmosphere': 'sliceanddice-4.3.4-neoforge.jar!atmosphere-1.21.1-neoforge-1.0.18.jar',
+        'flightlib': 'create_jetpack-forge-5.2.1.jar!flightlib-1.21.1-neoforge-4.0.36.jar',
+    },
+    'excludedTargets': [t for t in REPORT['targets'] if t['status'] == 'excluded'],
     'neoforgeGateConflicts': [],
     'pendingCore': 'tandem (intentionally not bundled; waiting for core split)',
 }
