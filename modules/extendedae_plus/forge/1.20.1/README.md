@@ -17,3 +17,9 @@ public Forge capabilities, never GUI packets or NBT writes.
 
 - Any control that only exists as a menu widget (recipe selection, upgrade slots, side
   configuration) is not exposed: the target provides no public server-side setter for it.
+## Runtime verification status
+
+Compiles against `extendedae_plus-1.6.4.jar` + AE2 15.4.12. It was **not** boot-tested:
+`extendedae_plus` declares a required dependency on mod id `expatternprovider`, whose
+Modrinth slug is unavailable (HTTP 404), so a complete runtime set could not be assembled.
+Gate and provider still load safely and stay inert when `extendedae_plus` is absent.

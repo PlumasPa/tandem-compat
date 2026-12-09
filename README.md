@@ -137,3 +137,18 @@ class. The acceptance pack therefore omits Create while EnderIO is installed.
 
 See each module's `README.md` for its control surface and the explicit
 `GUI_UNSUPPORTED` list.
+
+## Fourth-batch acceptance (2026-12-09)
+
+Booted `testpacks-1201/forge` (Forge 47.4.29) and ran `tandem compat list` plus
+`gui_snapshot`/`gui_act` against one block per module. All ten verified providers
+registered and answered `describe`:
+
+- Writable control confirmed: `tconstruct` (seared table slot), `hostilenetworks`
+  (sim chamber slot), `productivebees` (centrifuge slot), `silentgear` (metal press
+  slot), `ad_astra` (`ad_astra.lit` toggle), `pneumaticcraft` (air compressor slot),
+  `bigreactors` (solid access port slot).
+- Read-only telemetry confirmed: `megacells` (energy cell status), `farmersdelight`
+  (stove status), `immersivepetroleum` (gas generator energy/fluid view).
+- `extendedae_plus` compiled but is not boot-tested: its required `expatternprovider`
+  dependency is not on Modrinth.
