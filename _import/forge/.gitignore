@@ -1,0 +1,35 @@
+# Gradle / build output
+.gradle/
+.gradle-home/
+build/
+**/build/
+build-logs/
+run/
+runs/
+run-data/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Local compile-only target mod jars (never commit third-party binaries).
+# The first-party tandem-api contract jar is intentionally tracked.
+libs/*.jar
+!libs/tandem-api-*.jar
+modules/*/*/*/libs/*.jar
+!modules/*/*/*/libs/README.md
+
+# Built adapters are produced under build/libs, never committed under dist/.
+dist/**/*.jar
+
+# JVM crash / replay logs from local build attempts
+hs_err_pid*.log
+replay_pid*.log
+
+# OS
+Thumbs.db
+.DS_Store
+dist/**/SHA256SUMS
