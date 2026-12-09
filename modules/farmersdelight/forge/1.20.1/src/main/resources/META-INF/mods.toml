@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Server-side telemetry, heat state and item-slot control for Farmer's Delight cooking blocks on Forge 1.20.1.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_runtime_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${compat_mc_version},1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+mandatory = true
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Optional target: adapter loads but stays inert when the target is absent.
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+mandatory = false
+versionRange = "${compat_target_mod_range}"
+ordering = "NONE"
+side = "BOTH"
