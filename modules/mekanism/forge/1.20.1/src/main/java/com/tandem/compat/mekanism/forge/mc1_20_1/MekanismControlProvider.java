@@ -384,7 +384,18 @@ final class MekanismControlProvider implements MachineControlProvider {
         TransmissionType type;
         RelativeSide side;
         try {
-            type = TransmissionType.valueOf(rest.substring(0, dot).toUpperCase(Locale.ROOT));
+            String typeText = rest.substring(0, dot);
+            type = null;
+            for (TransmissionType candidate : TransmissionType.values()) {
+                if (candidate.name().equalsIgnoreCase(typeText)
+                        || candidate.getName().equalsIgnoreCase(typeText)) {
+                    type = candidate;
+                    break;
+                }
+            }
+            if (type == null) {
+                throw new IllegalArgumentException("unknown transmission " + typeText);
+            }
             side = RelativeSide.valueOf(rest.substring(dot + 1).toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException error) {
             return ControlResult.fail("BAD_VALUE", "Unknown transmission or side");

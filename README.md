@@ -25,6 +25,10 @@ Every module follows the same two-stage loading pattern:
 Plus `ServerGuard` (server thread / live actor / same dimension / reach / menu
 match) and `SimpleVersionRange` (Maven ranges with Minecraft-prefix stripping).
 
+Target mod versions that carry a Minecraft prefix declare `versionRange = "*"`
+in `mods.toml`; the real range lives in `CompatGate.SUPPORTED_RANGE`. This keeps
+FML's whole-string comparison from rejecting an otherwise supported build.
+
 ## Building
 
 ```powershell
@@ -52,6 +56,29 @@ Registrate, MixinExtras) are extracted next to it before building.
 | `blood_magic` | Blood Magic | 3.3.8-50 |
 | `create` | Create | 0.5.1j |
 | `mekanism` | Mekanism | 10.4.16.x |
+
+## Modules (second batch)
+
+| Module | Target | Version line |
+| --- | --- | --- |
+| `ae2` | Applied Energistics 2 | 15.4.x |
+| `refinedstorage` | Refined Storage | 1.12.x |
+| `immersiveengineering` | Immersive Engineering | 10.2.x |
+| `powah` | Powah | 5.0.x |
+| `enderio` | Ender IO | 6.x |
+| `sophisticatedstorage` | Sophisticated Storage | 1.5.x |
+| `sophisticatedbackpacks` | Sophisticated Backpacks | 3.26.x |
+| `mysticalagriculture` | Mystical Agriculture | 7.0.x |
+| `storagedrawers` | Storage Drawers | 12.x |
+| `mekanismgenerators` | Mekanism Generators | 10.4.x |
+
+**UNSUPPORTED:** `modernindustrialization` has no Forge 1.20.1 release (all
+1.20.1 builds are Fabric-only). See
+`modules/modernindustrialization/forge/1.20.1/README.md` for the API evidence.
+
+**Pack conflict:** EnderIO 6.x and Create 0.5.1.j cannot share a 1.20.1 instance:
+EnderIO's optional Create range expects 0.6 and its mixin references a Create-0.6
+class. The acceptance pack therefore omits Create while EnderIO is installed.
 
 See each module's `README.md` for its control surface and the explicit
 `GUI_UNSUPPORTED` list.
