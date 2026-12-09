@@ -1,35 +1,95 @@
 pluginManagement {
     repositories {
-        // Mirrored NeoForged repository first: maven.neoforged.net is blocked on the
-        // developer machine that produced this skeleton.
+        // Loader plugin repositories. Gradle only resolves the plugins a selected
+        // build actually applies, so keeping all three here is safe: a run that
+        // selects one group never pulls the other groups' plugin jars.
         maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        maven { url = uri('https://maven.minecraftforge.net') }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
         gradlePluginPortal()
         mavenCentral()
+    }
+
+    // The loader plugin versions must be known before a module build script is
+    // evaluated, so they cannot come from per-module gradle.properties. Read the
+    // active group's property file here and pin the plugin version from it.
+    // NeoGradle and ForgeGradle are versioned inline in their module scripts; only
+    // Fabric Loom takes a property-driven version.
+    def active = (providers.gradleProperty('compatGroup').getOrElse('neoforge-1211')).toString()
+    def fabricFiles = [
+            'fabric-1211': 'gradle-loaders/fabric.properties',
+            'fabric-1201': 'gradle-loaders/fabric-1201.properties',
+    ]
+    if (fabricFiles.containsKey(active)) {
+        def props = new Properties()
+        def f = new File(settingsDir, fabricFiles[active])
+        if (f.isFile()) {
+            f.withInputStream { props.load(it) }
+        }
+        if (props.getProperty('loom_version')) {
+            plugins {
+                id 'fabric-loom' version props.getProperty('loom_version')
+            }
+        }
     }
 }
 
 rootProject.name = 'tandem-compat'
 
-// The template is always part of the build so CI proves the skeleton compiles.
-include ':modules:_template'
-project(':modules:_template').projectDir = file('modules/_template')
+// Every adapter lives at modules/<mod>/<loader>/<target-mc-version>/.
+//
+// The loader + Minecraft version decide which toolchain skeleton (and which
+// loader Gradle plugin) a module uses. Because NeoGradle, ForgeGradle and Loom
+// are mutually incompatible inside one build, each (loader, mc) combination is
+// its own build group, selected with -PcompatGroup=<key>:
+//
+//   key             loader/mc            plugin            property file
+//   neoforge-1211   neoforge/1.21.1      NeoGradle         gradle.properties (root)
+//   neoforge-1201   neoforge/1.20.1      ForgeGradle 6     gradle-loaders/neoforge-1201.properties
+//   forge-1201      forge/1.20.1         ForgeGradle 6     gradle-loaders/1201.properties
+//   forge-1211      forge/1.21.1         ForgeGradle 6     gradle-loaders/forge.properties
+//   fabric-1211     fabric/1.21.1        Loom              gradle-loaders/fabric.properties
+//   fabric-1201     fabric/1.20.1        Loom              gradle-loaders/fabric-1201.properties
+def groups = [
+        'neoforge-1211': [loader: 'neoforge', mc: '1.21.1'],
+        'neoforge-1201': [loader: 'neoforge', mc: '1.20.1'],
+        'forge-1201'   : [loader: 'forge',    mc: '1.20.1'],
+        'forge-1211'   : [loader: 'forge',    mc: '1.21.1'],
+        'fabric-1211'  : [loader: 'fabric',   mc: '1.21.1'],
+        'fabric-1201'  : [loader: 'fabric',   mc: '1.20.1'],
+]
 
-// Real adapters live at modules/<mod>/<loader>/<target-mc-version>/. They are
-// discovered automatically: creating the directory with a build.gradle is enough.
+def groupKey = providers.gradleProperty('compatGroup').getOrElse('neoforge-1211').toString()
+def group = groups[groupKey]
+if (group == null) {
+    throw new GradleException("Unknown compatGroup '${groupKey}'. Valid keys: ${groups.keySet().join(', ')}")
+}
+
+// The template is a NeoGradle 1.21.1 skeleton, so it is only part of the
+// neoforge-1211 group build (CI uses it to prove that skeleton compiles).
+if (groupKey == 'neoforge-1211') {
+    include ':modules:_template'
+    project(':modules:_template').projectDir = file('modules/_template')
+}
+
 def modulesDir = file('modules')
 if (modulesDir.isDirectory()) {
     modulesDir.eachDir { modDir ->
         if (modDir.name.startsWith('_')) {
             return
         }
-        modDir.eachDir { loaderDir ->
-            loaderDir.eachDir { mcDir ->
-                if (new File(mcDir, 'build.gradle').isFile()) {
-                    def projectPath = ":modules:${modDir.name}:${loaderDir.name}:${mcDir.name}"
-                    include projectPath
-                    project(projectPath).projectDir = mcDir
-                }
-            }
+        def loaderDir = new File(modDir, group.loader)
+        if (!loaderDir.isDirectory()) {
+            return
+        }
+        def mcDir = new File(loaderDir, group.mc)
+        if (mcDir.isDirectory() && new File(mcDir, 'build.gradle').isFile()) {
+            def projectPath = ":modules:${modDir.name}:${group.loader}:${group.mc}"
+            include projectPath
+            project(projectPath).projectDir = mcDir
         }
     }
 }

@@ -1,5 +1,36 @@
 // Root project is an aggregator only. Each compat module owns its plugins,
 // dependencies and version metadata so it stays independently copyable.
+
+// Per-build-group properties. The selected compatGroup (see settings.gradle)
+// maps to a property file that carries the toolchain versions the modules in
+// that group expect (mapping_channel, minecraft_version, forge/neo/fabric/loom
+// versions, tandem API ranges). The root gradle.properties carries only
+// group-independent values, so one group never leaks its versions into another.
+def groupPropertyFiles = [
+        'neoforge-1211': 'gradle-loaders/neoforge-1211.properties',
+        'neoforge-1201': 'gradle-loaders/neoforge-1201.properties',
+        'forge-1201'   : 'gradle-loaders/1201.properties',
+        'forge-1211'   : 'gradle-loaders/forge.properties',
+        'fabric-1211'  : 'gradle-loaders/fabric.properties',
+        'fabric-1201'  : 'gradle-loaders/fabric-1201.properties',
+]
+def activeGroup = (providers.gradleProperty('compatGroup').getOrElse('neoforge-1211')).toString()
+def groupProps = new Properties()
+def groupFile = rootProject.file(groupPropertyFiles[activeGroup])
+if (groupFile.isFile()) {
+    groupFile.withInputStream { groupProps.load(it) }
+}
+
+// Inject the group's toolchain properties into every module that does not
+// override them in its own gradle.properties (module values win).
+subprojects { p ->
+    groupProps.each { key, value ->
+        if (!p.hasProperty(key)) {
+            p.ext.set(key, value)
+        }
+    }
+}
+
 allprojects {
     group = compat_group_id
 
@@ -7,6 +38,11 @@ allprojects {
         // Mirrored NeoForged repository first: maven.neoforged.net is blocked on
         // the developer machine that produced this skeleton.
         maven { url = uri('https://neoforged.forgecdn.net/releases') }
+        maven { url = uri('https://maven.minecraftforge.net') }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
         maven { url = uri('https://mirrors.cloud.tencent.com/nexus/repository/maven-public/') }
         mavenCentral()
         maven { url = uri('https://libraries.minecraft.net') }
@@ -22,22 +58,28 @@ allprojects {
 // (SimpleVersionRange). The module gradle.properties must therefore carry the
 // target's *clean* semver line. Fail the build instead of shipping a range or a
 // pinned version that leaked the Minecraft prefix.
-allprojects { p ->
-    p.afterEvaluate {
-        if (!p.file('gradle.properties').isFile()) {
-            return
-        }
-        def range = p.findProperty('compat_target_mod_range')
-        if (range != null && java.util.regex.Pattern
-                .compile(/[\[(][^,)\]]*\d+\.\d+-\d/).matcher(range).find()) {
-            throw new GradleException("compat_target_mod_range '${range}' in ${p.path} " +
-                    "contains a Minecraft-version-prefixed endpoint. Use the target mod's " +
-                    "own semver line instead (see docs/ADDING-A-COMPAT.md).")
-        }
-        def pinned = p.findProperty('compat_target_mod_version')
-        if (pinned != null && pinned ==~ /\d+\.\d+(\.\d+)?[-+]\d.*/) {
-            throw new GradleException("compat_target_mod_version '${pinned}' in ${p.path} " +
-                    "carries a Minecraft prefix. Record the target mod's own version instead.")
+//
+// This contract belongs to the neoforge 1.21.1 adapters only: the other loader
+// groups were migrated from repositories with their own (looser) rules, and a
+// target's own version may legitimately look like "3.3.8-50" (Blood Magic).
+if (activeGroup == 'neoforge-1211') {
+    allprojects { p ->
+        p.afterEvaluate {
+            if (!p.file('gradle.properties').isFile()) {
+                return
+            }
+            def range = p.findProperty('compat_target_mod_range')
+            if (range != null && java.util.regex.Pattern
+                    .compile(/[\[(][^,)\]]*\d+\.\d+-\d/).matcher(range).find()) {
+                throw new GradleException("compat_target_mod_range '${range}' in ${p.path} " +
+                        "contains a Minecraft-version-prefixed endpoint. Use the target mod's " +
+                        "own semver line instead (see docs/ADDING-A-COMPAT.md).")
+            }
+            def pinned = p.findProperty('compat_target_mod_version')
+            if (pinned != null && pinned ==~ /\d+\.\d+(\.\d+)?[-+]\d.*/) {
+                throw new GradleException("compat_target_mod_version '${pinned}' in ${p.path} " +
+                        "carries a Minecraft prefix. Record the target mod's own version instead.")
+            }
         }
     }
 }
