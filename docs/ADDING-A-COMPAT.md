@@ -13,8 +13,9 @@ module `modules/_template` is a working Forge 1.21.1 example.
   a "working" adapter by copying the NeoForge jar into `libs/`.
 - You can build and run the target Forge loader version locally.
 
-Known status for this repository: Mekanism 10.7.x and AE2 19.2.x are NeoForge-only on 1.21.1.
-Their modules here are inert compile skeletons. Read `docs/VERSION-MATRIX.md` before starting.
+Known status for this repository (checked 2026-12-09): Storage Drawers 13.11.4 and Entangled 1.3.21a
+publish real Forge 1.21.1 artifacts and have working modules. Mekanism 10.7.x, AE2 19.2.x and Create
+6.0.x are NeoForge-only on 1.21.1. Read `docs/VERSION-MATRIX.md` before starting.
 
 ## 1. Create the module
 
@@ -147,7 +148,7 @@ Build and run with the actual target Forge pack:
 ## 7. Build and record
 
 ```bash
-./gradlew :modules:<mod>:forge:<mc>:build
+./gradlew :modules:<mod>:forge:<mc>:reobfJar
 ```
 
 Expected output:
@@ -155,6 +156,11 @@ Expected output:
 ```
 modules/<mod>/forge/<mc>/build/libs/tandem-compat-<mod>-forge-<mc>-<adapterVersion>.jar
 ```
+
+Production jars go through `reobfJar`, not plain `jar`. Copy the packaging block from an existing
+module (`modules/storagedrawers/forge/1.21.1/build.gradle`): on 1.21.1 the reobf task must use the
+generated identity TSRG2 map, because Forge runs official names and ForgeGradle's default SRG
+remap produces an unloadable jar (verified in-game).
 
 Update `docs/VERSION-MATRIX.md` (status, versions, notes). If the target is unavailable for Forge,
 record `blocked` and the upstream evidence instead of inventing a build result.

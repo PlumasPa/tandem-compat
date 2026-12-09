@@ -1,3 +1,5 @@
+License: MIT
+
 # tandem-compat-forge
 
 Standalone **Forge 1.21.1** compatibility adapters for [Tandem](../tandem). Tandem core is an AI
@@ -7,12 +9,13 @@ Tandem how to operate machines from other mods.
 This is the Forge counterpart of [tandem-compat](../tandem-compat) (NeoForge). The two repositories
 are independent: same module layout, same two-stage loading contract, different loader APIs.
 
-**Status: buildable Forge 1.21.1 skeleton (template build verified 2026-12-08).** `_template`
-compiles against Forge 1.21.1-52.1.21 and is the CI canary. The Mekanism and AE2 modules are **compile skeletons behind a build gate**: both
-mods are NeoForge-only on 1.21.1, so there is no Forge target jar to link against. Their Gradle
-tasks report `SKIPPED` until a jar is placed in `libs/`; the build stays green and no fake jar is
-produced. No semantic adapter is implemented or run in-game yet. See [blockers](#blockers) and
-[docs/VERSION-MATRIX.md](docs/VERSION-MATRIX.md).
+**Status: two real Forge 1.21.1 adapters (2026-12-09).** Storage Drawers **13.11.4** and
+Entangled **1.3.21a** ship real Forge 1.21.1 builds upstream, and their adapters are implemented,
+built with `reobfJar` and verified in a dedicated Forge 1.21.1 server. `_template` remains the CI
+canary. Mekanism, AE2 and Create are **unsupported** on Forge 1.21.1: Modrinth returns zero Forge
+artifacts for `1.21.1` and only NeoForge builds exist. The Mekanism/AE2 modules stay as inert
+compile skeletons behind the build gate, and Create has no module. See
+[blockers](#blockers) and [docs/VERSION-MATRIX.md](docs/VERSION-MATRIX.md).
 
 ## Repository boundary
 
@@ -32,6 +35,8 @@ produced. No semantic adapter is implemented or run in-game yet. See [blockers](
 tandem-compat-forge/
   modules/
     _template/                     # copyable Forge 1.21.1 sample (always built by CI)
+    storagedrawers/forge/1.21.1/   # real adapter (Storage Drawers 13.11.4 Forge)
+    entangled/forge/1.21.1/        # real adapter (Entangled 1.3.21a Forge)
     mekanism/forge/1.21.1/         # inert compile skeleton (upstream Forge artifact absent)
     ae2/forge/1.21.1/              # inert compile skeleton (upstream Forge artifact absent)
     <mod>/forge/<mc-version>/      # one real adapter per combination
@@ -128,11 +133,17 @@ Single module:
 
 ```bash
 ./gradlew :modules:_template:build
+./gradlew :modules:storagedrawers:forge:1.21.1:reobfJar
+./gradlew :modules:entangled:forge:1.21.1:reobfJar
 ./gradlew :modules:mekanism:forge:1.21.1:build   # SKIPPED until libs/ has a jar
 ./gradlew :modules:ae2:forge:1.21.1:build        # SKIPPED until libs/ has a jar
 ```
 
-Output (only for modules whose gate passes):
+Production jars are always produced by `reobfJar` (`minecraft.reobf = true` in each real module),
+never by `jar` alone. On 1.21.1 the task is configured with an identity TSRG2 map because Forge
+runs official names: ForgeGradle's default SRG remap produces a jar that loads but throws
+`NoSuchMethodError` at the first Minecraft call (reproduced in-game). The generated map lives under
+`build/reobf/identity.tsrg`; the task name, output path and manifest are unchanged.
 
 ```
 modules/<mod>/forge/1.21.1/build/libs/tandem-compat-<mod>-forge-1.21.1-0.1.0.jar
@@ -147,30 +158,28 @@ or faking a build.
 
 ## Blockers
 
-1. **No Forge 1.21.1 Mekanism.** Mekanism 10.7.x for 1.21.1 is NeoForge-only (Mekanism GitHub
-   releases and Modrinth, checked 2026-12-08). The last Forge line is 10.4.x on 1.20.1.
-2. **No Forge 1.21.1 AE2.** AE2 19.2.x for 1.21.1 is NeoForge/Fabric-only. The last Forge line is
-   `forge/v15.4.12` on 1.20.1.
+1. **No Forge 1.21.1 Mekanism.** Modrinth `mekanism` + `forge` + `1.21.1` returns 0 versions;
+   `neoforge` + `1.21.1` returns 21 (newest 10.7.19.85). The last Forge line is 10.4.x on 1.20.1.
+2. **No Forge 1.21.1 AE2.** Modrinth `ae2` + `forge` + `1.21.1` returns 0 versions; `neoforge` +
+   `1.21.1` returns 33 (newest 19.2.20). The last Forge line is `forge/v15.4.12` on 1.20.1.
+3. **No Forge 1.21.1 Create.** Modrinth `create` + `forge` + `1.21.1` returns 0 versions;
+   `neoforge` + `1.21.1` returns 11 (newest 6.0.10+mc1.21.1).
 
 Consequences:
 
-- The Forge 1.21.1 modules cannot compile against target classes. Their Gradle tasks stay `SKIPPED`
-  (with a log line) until a jar is present; this is by design, not missing implementation effort.
-- The Tandem Forge port and this toolchain are real and buildable; the missing piece is an upstream
-  Forge-compatible target artifact (or a supported connector path), not ForgeGradle.
+- The Mekanism/AE2 Forge 1.21.1 modules cannot compile against target classes. Their Gradle tasks
+  stay `SKIPPED` (with a log line) until a jar is present; this is by design, not missing
+  implementation effort. Create has no module for the same reason.
+- The Tandem Forge port and this toolchain are real and buildable; the missing piece for these
+  three mods is an upstream Forge-compatible target artifact, not ForgeGradle.
 - Do not copy NeoForge target jars into `libs/` and call it Forge support. That produces jars that
   compile against the wrong loader and cannot load in a Forge instance.
 
 ## Next steps
 
-1. Decide the product path for 1.21.1 targets:
-   - wait for upstream Forge builds, or
-   - target Sinytra Connector explicitly (separate module + tested pack), or
-   - ship the NeoForge adapters from `tandem-compat` and keep this repo for the 1.20.1 Forge line.
-2. If a Forge-compatible artifact appears: add the jar to `libs/`, implement
-   `MekanismControlProvider` / `Ae2ControlProvider` against public APIs, and update
-   `docs/VERSION-MATRIX.md`.
-3. For a 1.20.1 Forge target, add `modules/<mod>/forge/1.20.1/` with `forge_version` overridden to
+1. Add adapters only when upstream publishes a real Forge 1.21.1 artifact (or target Sinytra
+   Connector explicitly as a separate, tested pack).
+2. For a 1.20.1 Forge target, add `modules/<mod>/forge/1.20.1/` with `forge_version` overridden to
    the 47.4.x line and JDK 17 — this repository layout supports it, but the current root properties
    are pinned to 1.21.1/JDK 21.
 

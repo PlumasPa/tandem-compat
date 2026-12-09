@@ -1,6 +1,6 @@
 package com.tandem.compat.example.forge.mc1_21_1;
 
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
@@ -33,7 +33,8 @@ public final class CompatMod {
 
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat/" + MOD_ID);
 
-    public CompatMod(IEventBus modEventBus, ModContainer modContainer) {
+    public CompatMod(FMLJavaModLoadingContext context) {
+        ModContainer modContainer = context == null ? null : context.getContainer();
         if (!CompatGate.coreReady(MOD_ID, COMPILED_API_VERSION)) {
             return;
         }
