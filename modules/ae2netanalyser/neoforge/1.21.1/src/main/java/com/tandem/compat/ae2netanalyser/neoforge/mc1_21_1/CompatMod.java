@@ -18,6 +18,8 @@ public final class CompatMod {
     public static final String MOD_ID = "tandem_compat_ae2netanalyser";
     public static final String PROVIDER_ID = "tandem-compat:ae2netanalyser";
     static final String TARGET_MOD_ID = "ae2netanalyser";
+    /** Precise supported target range, enforced at runtime (see the toml note). */
+    static final String TARGET_VERSION_RANGE = "[2.1,2.2)";
     static final String COMPILED_API_VERSION = "1.0.0";
 
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat/" + MOD_ID);
@@ -26,8 +28,8 @@ public final class CompatMod {
         if (!CompatGate.coreReady(MOD_ID, COMPILED_API_VERSION)) {
             return;
         }
-        String targetRange = CompatGate.declaredRange(modContainer, TARGET_MOD_ID);
-        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, targetRange)) {
+        // The toml declares "*"; FML cannot parse Minecraft-prefixed target versions.
+        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, TARGET_VERSION_RANGE)) {
             return;
         }
         String adapterVersion = modContainer.getModInfo().getVersion().toString();
