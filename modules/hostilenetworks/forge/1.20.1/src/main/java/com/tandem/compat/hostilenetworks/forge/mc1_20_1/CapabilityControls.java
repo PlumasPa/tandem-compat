@@ -110,8 +110,8 @@ final class CapabilityControls {
                 metadata.put("slot_limit", Integer.toString(items.getSlotLimit(i)));
                 boolean writable = items instanceof IItemHandlerModifiable;
                 controls.add(new ControlDescriptor(prefix + "slot." + i, "Slot " + i,
-                        ControlKind.TEXT_FIELD, writable ? SLOT_ACTIONS : Set.of(),
-                        writable, false, metadata));
+                        writable ? ControlKind.TEXT_FIELD : ControlKind.INDICATOR,
+                        writable ? SLOT_ACTIONS : Set.of(), true, false, metadata));
             }
         }
         return List.copyOf(controls);
