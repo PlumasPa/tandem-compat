@@ -1,0 +1,65 @@
+[compat5:botania_blood] pid=23976 start 2026-12-09T12:05:32.9985487+08:00
+[compat5:botania_blood] BOOT OK
+=== tandem compat list ===
+  === Tandem compat providers ===
+    id=tandem-compat:ad_astra mod=ad_astra version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:ae2 mod=ae2 version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:apotheosis mod=apotheosis version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:ars_nouveau mod=ars_nouveau version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:bigreactors mod=bigreactors version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:blood_magic mod=bloodmagic version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:botania mod=botania version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:enderio mod=enderio version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:entangled mod=entangled version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:farmersdelight mod=farmersdelight version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:hostilenetworks mod=hostilenetworks version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersiveengineering mod=immersiveengineering version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersivepetroleum mod=immersivepetroleum version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:industrialforegoing mod=industrialforegoing version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:justdirethings mod=justdirethings version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:megacells mod=megacells version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanism mod=mekanism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanismgenerators mod=mekanismgenerators version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mysticalagriculture mod=mysticalagriculture version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:occultism mod=occultism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:pneumaticcraft mod=pneumaticcraft version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:powah mod=powah version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:productivebees mod=productivebees version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:refinedstorage mod=refinedstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:rftoolsstorage mod=rftoolsstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:silentgear mod=silentgear version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:sophisticatedbackpacks mod=sophisticatedbackpacks version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:sophisticatedstorage mod=sophisticatedstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:storagedrawers mod=storagedrawers version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:tconstruct mod=tconstruct version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:thermal mod=thermal_expansion version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:xnet mod=xnet version=0.1.0 api=1.0.0 priority=0
+  === Tandem recipe providers (0) ===
+    none (install tandem-compat recipe modules for JEI/EMI/Mekanism)
+=== botania botania:mana_pool @ 100,-60,0
+  setblock -> Changed the block at 100, -60, 0 
+  describe controls=5
+    botania.status kind=INDICATOR value=botania:mana_pool
+    botania.mana kind=INDICATOR value=0
+    botania.mana.receive kind=SLIDER value=
+    botania.mana_pool.capacity kind=INDICATOR value=1000000
+    botania.mana_pool.color kind=DROPDOWN value=none
+  readback.before botania.mana=0 
+  invoke(botania.mana.receive,SET_VALUE) -> {"ok":true,"data":{"result":{"amount":1000,"mana":1000},"amount":1000,"mana":1000,"provider":"tandem-compat:botania","control":"botania.mana.receive","action":"SET_VALUE","destructive":false,"code":"OK","menu_less":true},"meta":{"tool":"gui_act","call_id":"mcp-520084db","session":"52cc84d9-b689-4bac-beea-5ede03940dae","tick":192,"elapsed_ms":8,"truncated":false,"cursor":"evt-2","events":[{"seq":2,"cursor":"evt-2","time_ms":1796789214762,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -> OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+  readback.after botania.mana value=1000 blood= count=
+=== blood_magic bloodmagic:altar @ 104,-60,0
+  setblock -> Changed the block at 104, -60, 0 
+  describe controls=8
+    bloodmagic.status kind=INDICATOR value=bloodmagic:altar
+    bloodmagic.altar.blood kind=INDICATOR value=0 / 10000
+    bloodmagic.altar.progress kind=INDICATOR value=0
+    bloodmagic.altar.start kind=BUTTON value=
+    bloodmagic.altar.pause kind=TOGGLE value=false
+    bloodmagic.altar.output kind=TOGGLE value=false
+    bloodmagic.altar.fill kind=SLIDER value=
+    bloodmagic.container.0 kind=TEXT_FIELD value=empty
+  readback.before bloodmagic.altar.blood=0 / 10000 0
+  invoke(bloodmagic.altar.fill,SET_VALUE) -> {"ok":true,"data":{"result":{"amount":1000,"blood":1000},"amount":1000,"blood":1000,"provider":"tandem-compat:blood_magic","control":"bloodmagic.altar.fill","action":"SET_VALUE","destructive":false,"code":"OK","menu_less":true},"meta":{"tool":"gui_act","call_id":"mcp-5c4f16e7","session":"52cc84d9-b689-4bac-beea-5ede03940dae","tick":261,"elapsed_ms":1,"truncated":false,"cursor":"evt-5","events":[{"seq":5,"cursor":"evt-5","time_ms":1796789218269,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -> OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+  readback.after bloodmagic.altar.blood value=1000 / 10000 blood=1000 count=
+[compat5:botania_blood] pass=2 fail=0
+[compat5] stop sent

@@ -1,5 +1,19 @@
 # tandem-compat-1201
 
+## Acceptance summary (Forge 1.20.1, 2026-12-09)
+
+Full state: **34 source modules** → **PASS 26 / READ_ONLY 7 / BLOCKED 1**,
+plus 12 modules with no Forge 1.20.1 adapter (N/A).
+
+- PASS: registered, `describe` returned controls, write accepted (`ok:true`).
+- READ_ONLY: registered and `describe` OK, but the exercised block exposed only
+  read-only indicators (or a write path needing in-world prerequisites).
+- BLOCKED: `extendedae_plus` — mandatory `expatternprovider` dependency is not
+  obtainable for 1.20.1 (Modrinth 404); never boot-registered.
+- `create` passes only in an EnderIO/SophisticatedCore/Ad Astra-free pack; all
+  three carry Create 0.6 integration. See `docs/ACCEPTANCE-1201-forge.md` for the
+  full table, evidence files and the exact conflict tracebacks.
+
 Tandem compatibility adapters for **Minecraft 1.20.1 / Forge**. Separate from the
 1.21.1 NeoForge `tandem-compat` repository because the 1.20.1 mod APIs differ
 substantially (SRG member names, ForgeGradle 6, Java 17).
@@ -133,7 +147,11 @@ Forge capabilities. Ad Astra additionally toggles the public
 
 **Pack conflict:** EnderIO 6.x and Create 0.5.1.j cannot share a 1.20.1 instance:
 EnderIO's optional Create range expects 0.6 and its mixin references a Create-0.6
-class. The acceptance pack therefore omits Create while EnderIO is installed.
+class. Sophisticated Core 1.5.44 (mixin on `MountedItemStorage`) and Ad Astra
+1.15.21 (`CreateRegistries`) also ship Create-0.6 integrations and abort Create
+0.5.1.j at load. The acceptance pack therefore omits Create while EnderIO is
+installed; Create was verified in a separate pack with those three mods moved to
+`_disabled/`.
 
 See each module's `README.md` for its control surface and the explicit
 `GUI_UNSUPPORTED` list.
