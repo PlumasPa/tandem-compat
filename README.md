@@ -1,3 +1,5 @@
+License: MIT
+
 # tandem-compat-fabric
 
 Standalone Fabric compatibility adapters for [Tandem](../tandem). Tandem core is an AI player mod;
