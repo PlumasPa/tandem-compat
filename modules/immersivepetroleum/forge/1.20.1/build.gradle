@@ -1,0 +1,84 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+version = compat_adapter_version
+group = compat_group_id
+
+base {
+    archivesName = "tandem-compat-${compat_mod}-${compat_loader}-${compat_mc_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: minecraft_version
+}
+
+repositories {
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${forge_version}"
+    compileOnly files(rootProject.file("libs/tandem-api-${tandem_api_version}.jar"))
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+processResources {
+    filesMatching('META-INF/mods.toml') {
+        expand(
+                compat_mod: compat_mod,
+                compat_loader: compat_loader,
+                compat_mc_version: compat_mc_version,
+                compat_mod_id: compat_mod_id,
+                compat_mod_name: compat_mod_name,
+                compat_authors: compat_authors,
+                compat_target_mod_id: compat_target_mod_id,
+                compat_target_mod_range: compat_target_mod_range,
+                version: project.version,
+                forge_runtime_range: forge_runtime_range,
+                tandem_version_range: tandem_version_range,
+                tandem_api_range: tandem_api_range
+        )
+    }
+}
+
+def targetJars = fileTree('libs') { include '*.jar' }
+def targetBuildable = !targetJars.isEmpty()
+
+if (!targetBuildable) {
+    logger.lifecycle("[tandem-compat-1201] ${project.path} SKIPPED: no target jar in "
+            + "${file('libs')}. See README.md for how to add it.")
+}
+
+tasks.matching { it.name in ['compileJava', 'processResources', 'classes', 'jar'] }.configureEach {
+    onlyIf { targetBuildable }
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Implementation-Title': "Tandem Compat ${compat_mod} (${compat_loader} ${compat_mc_version})",
+                'Implementation-Version': project.version,
+                'Tandem-Compat-Mod': compat_mod,
+                'Tandem-Compat-Loader': compat_loader,
+                'Tandem-Compat-Minecraft': compat_mc_version,
+                'Tandem-Compat-Api': tandem_api_version,
+                'Tandem-Api-Range': tandem_api_range
+        )
+    }
+}
+
+tasks.named('jar').configure {
+    finalizedBy 'reobfJar'
+}
