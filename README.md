@@ -6,6 +6,35 @@ Standalone compatibility adapters for [Tandem](../tandem). Tandem core is an AI 
 repository holds the per-mod, per-loader, per-Minecraft-version code that teaches Tandem how to
 operate machines from other mods.
 
+## Building one loader group
+
+Every adapter lives at `modules/<mod>/<loader>/<target-mc-version>/`. Because NeoGradle,
+ForgeGradle and Fabric Loom cannot coexist in one Gradle build, the repository builds one
+`(loader, mc)` group at a time, selected with `-PcompatGroup=<key>`:
+
+| Group key | Loader / MC | Plugin | Gradle |
+| --- | --- | --- | --- |
+| `neoforge-1211` (default) | NeoForge 1.21.1 | NeoGradle userdev | 8.12 (`./gradlew`) |
+| `neoforge-1201` | NeoForge 1.20.1 | ForgeGradle 6 | 8.12 (`./gradlew`) |
+| `forge-1201` | Forge 1.20.1 | ForgeGradle 6 | 8.12 (`./gradlew`) |
+| `forge-1211` | Forge 1.21.1 | ForgeGradle 6 | 8.12 (`./gradlew`) |
+| `fabric-1211` | Fabric 1.21.1 | Loom 1.10.5 | 8.12 (`./gradlew`) |
+| `fabric-1201` | Fabric 1.20.1 | Loom 1.16.3 | **9.4** (`gradlew-fabric-1201.bat`) |
+
+```shell
+# NeoForge 1.21.1 (default)
+./gradlew :modules:ae2:neoforge:1.21.1:build
+
+# Forge 1.20.1
+./gradlew :modules:ae2:forge:1.20.1:build -PcompatGroup=forge-1201
+
+# Fabric 1.20.1 needs Gradle 9.4 for Loom 1.16.3
+gradlew-fabric-1201.bat :modules:ae2:fabric:1.20.1:build
+```
+
+Per-group toolchain versions live in `gradle-loaders/<group>.properties`; the module scripts never
+read a sibling group's versions.
+
 **Status: machine, energy/reactor, tech, magic/agriculture, endgame, logistics and AE2-addon
 adapters +
 recipe providers implemented.** The NeoForge 1.21.1 adapters `mekanism`, `ae2`, `sophisticatedstorage`,
