@@ -7,7 +7,10 @@ import com.tandem.api.ControlResult;
 import com.tandem.api.MachineContext;
 import com.tandem.api.MachineControlProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -82,7 +85,15 @@ final class FarmersdelightControlProvider implements MachineControlProvider {
     }
 
     private List<ControlDescriptor> describeTarget(BlockEntity be) {
-        return CapabilityControls.describe(PREFIX, be);
+        List<ControlDescriptor> controls = new ArrayList<>(CapabilityControls.describe(PREFIX, be));
+        if (be instanceof CookingPotBlockEntity pot) {
+            Map<String, String> metadata = new LinkedHashMap<>();
+            metadata.put("value", Boolean.toString(pot.isHeated()));
+            controls.add(new ControlDescriptor(PREFIX + "heated", "Heated",
+                    com.tandem.api.ControlKind.INDICATOR, java.util.Set.of(), true, false,
+                    metadata));
+        }
+        return List.copyOf(controls);
     }
 
     @Override
