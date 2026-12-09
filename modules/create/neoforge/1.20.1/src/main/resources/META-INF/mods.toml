@@ -9,10 +9,10 @@ version = "${version}"
 displayName = "${compat_mod_name}"
 authors = "${compat_authors}"
 description = '''
-Server-side control adapter for Create 6.0.x on NeoForge 1.20.1.
-Uses public block-entity APIs only: filters, scroll/value settings, kinetic speed sources,
-sequencers, schematicannon options and logistics addresses. No GUI clicking, no client
-packets and no NBT edits.
+Server-side control adapter for Create 0.5.1j on NeoForge 1.20.1.
+Uses public block-entity APIs only: kinetic speed, filters, scroll values, sequenced
+gearshift, schematic cannon/table, belts, chutes, ejectors, deployers. No GUI clicking
+and no NBT edits.
 '''
 
 [[dependencies.${compat_mod_id}]]
@@ -41,6 +41,13 @@ side = "BOTH"
 [[dependencies.${compat_mod_id}]]
 modId = "${compat_target_mod_id}"
 mandatory = false
-versionRange = "*"
+versionRange = "${compat_target_mod_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "flywheel"
+mandatory = false
+versionRange = "[0.6,0.7)"
 ordering = "NONE"
 side = "BOTH"

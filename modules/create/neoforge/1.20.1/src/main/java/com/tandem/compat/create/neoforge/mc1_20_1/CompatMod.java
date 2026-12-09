@@ -1,5 +1,6 @@
 package com.tandem.compat.create.neoforge.mc1_20_1;
 
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -14,8 +15,8 @@ import org.slf4j.LoggerFactory;
  * referenced only after every gate succeeds. JVM class loading is lazy, so an absent or
  * unsupported target never causes {@code NoClassDefFoundError} here.</p>
  *
- * <p>Create 6.0 is the NeoForge 1.20.1 line. The optional dependency in mods.toml keeps the
- * adapter inert when Create is absent or outside that line.</p>
+ * <p>The target is optional in mods.toml: the adapter loads and stays inert when the mod is
+ * absent or outside the supported version line.</p>
  */
 @Mod(CompatMod.MOD_ID)
 public final class CompatMod {
@@ -44,9 +45,6 @@ public final class CompatMod {
         // Version range comes from the optional dependency declared in mods.toml,
         // so metadata and runtime policy cannot drift apart.
         String targetRange = CompatGate.declaredRange(container, TARGET_MOD_ID);
-        if ("*".equals(targetRange)) {
-            targetRange = "[6.0,6.1)";
-        }
         if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, targetRange)) {
             return;
         }
@@ -61,3 +59,6 @@ public final class CompatMod {
         }
     }
 }
+
+
+

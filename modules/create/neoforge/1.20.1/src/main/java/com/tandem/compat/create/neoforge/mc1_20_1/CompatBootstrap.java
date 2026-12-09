@@ -5,11 +5,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Stage 2 bootstrap for the Tandem Compat - Create adapter.
+ * Stage 2 bootstrap for the Tandem Compat - Thermal Series adapter.
  *
- * <p>This is the only class in the module allowed to import target-mod classes. It is referenced
- * by {@link CompatMod} only after the core API and target-mod gates succeed, so the JVM never
- * resolves target types for a game without the mod.</p>
+ * <p>This is the only class referenced by {@link CompatMod} that pulls in the provider, and the
+ * provider is the only place allowed to import target-mod classes. It is loaded only after the
+ * core API gate, the target-presence gate and the version-range gate all succeed.</p>
  */
 final class CompatBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -20,7 +20,8 @@ final class CompatBootstrap {
     static void bootstrap(String providerId, String targetModId, String adapterVersion,
                           String compiledApiVersion) {
         CompatRegistry.Registration registration = CompatRegistry.register(
-                new CreateControlProvider(providerId, targetModId, adapterVersion, compiledApiVersion));
+                new CreateControlProvider(providerId, targetModId, adapterVersion,
+                        compiledApiVersion));
         if (!registration.accepted()) {
             LOG.warn("[{}] provider '{}' was not accepted: {} ({})",
                     CompatMod.MOD_ID, providerId, registration.status(),
@@ -31,3 +32,4 @@ final class CompatBootstrap {
                 registration.status(), registration.message());
     }
 }
+

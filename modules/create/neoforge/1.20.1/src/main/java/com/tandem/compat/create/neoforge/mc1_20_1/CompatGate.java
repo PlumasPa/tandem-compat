@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Runtime gates evaluated before any target-mod class is touched.
  *
- * <p>Must not import target classes. See the two-stage loading rule in
- * {@code docs/ADDING-A-COMPAT.md}.</p>
+ * <p>Must not import target-mod classes. Tandem core is a hard dependency in mods.toml;
+ * these checks are defense in depth for a mismatched API or an unexpectedly absent target.</p>
  */
 final class CompatGate {
     private static final Logger LOG = LoggerFactory.getLogger("tandem-compat");
@@ -39,7 +39,7 @@ final class CompatGate {
         return true;
     }
 
-    /** Target mod presence plus version-range check (for example {@code [6.0,6.1)}). */
+    /** Target mod presence plus version-range check (for example {@code [11.0,11.1)}). */
     static boolean targetReady(String compatModId, String targetModId, String supportedRange) {
         ModList modList = ModList.get();
         if (modList == null || !modList.isLoaded(targetModId)) {
@@ -63,17 +63,19 @@ final class CompatGate {
 
     /**
      * Reads the version range declared for {@code targetModId} in {@code mods.toml}.
-     * Returns {@code *} when the dependency is absent, so an adapter without a declared range is
-     * still allowed to run.
+     * Returns {@code *} when the dependency is absent, so an adapter without a declared
+     * range is still allowed to run.
      */
     static String declaredRange(ModContainer container, String targetModId) {
         if (container == null || container.getModInfo() == null) {
             return "*";
         }
         return container.getModInfo().getDependencies().stream()
-                .filter(dependency -> dependency != null && targetModId.equals(dependency.getModId()))
+                .filter(dependency -> dependency != null
+                        && targetModId.equals(dependency.getModId()))
                 .map(dependency -> String.valueOf(dependency.getVersionRange()))
                 .findFirst()
                 .orElse("*");
     }
 }
+

@@ -9,13 +9,10 @@ import java.util.List;
  * <p>Supports {@code *}, exact versions and the common {@code [min,max)} / {@code [min,)}
  * forms. Build metadata ({@code +...}) and pre-release suffixes ({@code -...}) are ignored.</p>
  *
- * <p>Modpack jars often publish versions such as {@code 1.20.1-1.5.5} or
- * {@code 1.21-2.1.3-neoforge}. The helper therefore also tests each hyphen/plus-separated suffix
- * ({@code 1.5.5}, {@code 2.1.3}) so a Minecraft prefix or loader suffix cannot make an otherwise
- * supported adapter look out of range.</p>
- *
- * <p>Kept local to the module because the public Tandem API intentionally has no Minecraft or
- * Maven dependency.</p>
+ * <p>Modpack jars often publish versions such as {@code 1.20.1-3.3.8-50} or
+ * {@code 1.20.1-0.5.1.j}. The helper therefore also tests each hyphen/plus-separated suffix
+ * so a Minecraft prefix or loader suffix cannot make an otherwise supported adapter look out
+ * of range.</p>
  */
 final class SimpleVersionRange {
     private SimpleVersionRange() {
@@ -75,8 +72,8 @@ final class SimpleVersionRange {
 
     /**
      * Returns suffix candidates of a decorated version, for example
-     * {@code 1.20.1-1.5.5 -> [1.5.5]} and
-     * {@code 1.21-2.1.3-neoforge -> [2.1.3, neoforge, 2.1.3-neoforge]}.
+     * {@code 1.20.1-0.5.1.j -> [0.5.1.j]} and
+     * {@code 1.20.1-3.3.8-50 -> [3.3.8, 50, 3.3.8-50]}.
      */
     private static List<String> candidates(String version) {
         List<String> result = new ArrayList<>();
@@ -156,3 +153,4 @@ final class SimpleVersionRange {
         return true;
     }
 }
+

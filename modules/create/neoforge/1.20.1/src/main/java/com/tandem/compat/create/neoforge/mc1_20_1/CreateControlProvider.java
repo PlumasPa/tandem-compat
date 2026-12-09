@@ -2,29 +2,17 @@ package com.tandem.compat.create.neoforge.mc1_20_1;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.simibubi.create.content.kinetics.crank.ValveHandleBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
-import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.sequencer.Instruction;
 import com.simibubi.create.content.kinetics.transmission.sequencer.InstructionSpeedModifiers;
 import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
-import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.EjectorBlockEntity;
-import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
-import com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity;
-import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
-import com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
-import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
-import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
-import com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.simibubi.create.content.schematics.table.SchematicTableBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -60,30 +48,27 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Tandem controls for Create 6.0.x (NeoForge 1.20.1).
+ * Tandem controls for Create 0.5.1j on NeoForge 1.20.1.
  *
  * <p>Only public, server-executable APIs are used. Control ids describe intent, never GUI
  * pixels:</p>
  * <ul>
- *   <li>{@code create.motor.speed}, {@code create.speed_controller.speed},
- *       {@code create.valve.angle}, {@code create.arm.selection_mode} and generic
- *       {@code create.value.<behaviour>} &mdash; scroll-value settings;</li>
+ *   <li>{@code create.kinetic.speed}, {@code create.speed_controller.speed},
+ *       {@code create.valve.angle} and generic {@code create.value.<behaviour>} &mdash;
+ *       scroll-value settings;</li>
  *   <li>{@code create.filter.<behaviour>} plus {@code .amount}/{@code .mode}, and
  *       {@code create.filter.<side>} on brass tunnels &mdash; filter slots;</li>
  *   <li>{@code create.sequencer.*} &mdash; sequenced gearshift instruction list;</li>
- *   <li>{@code create.schematicannon.*} and {@code create.schematic_table.*} &mdash; blueprint
+ *   <li>{@code create.schematicannon.*} / {@code create.schematic_table.*} &mdash; blueprint
  *       cannon options and table status;</li>
- *   <li>{@code create.package_port.*}, {@code create.redstone_requester.*},
- *       {@code create.stock_ticker.*}, {@code create.packager.*} &mdash; logistics addresses,
- *       requests and stock summaries;</li>
- *   <li>{@code create.belt.*}, {@code create.chute.*}, {@code create.chain_conveyor.*},
- *       {@code create.ejector.*}, {@code create.press.mode}, {@code create.manufacturer.stress}
- *       &mdash; telemetry and safe actions.</li>
+ *   <li>{@code create.belt.*}, {@code create.chute.*}, {@code create.ejector.*},
+ *       {@code create.press.mode}, {@code create.deployer.toggle_mode} &mdash; telemetry and
+ *       safe actions.</li>
  * </ul>
  *
- * <p>No NBT is written, no client packet is forged and no GUI is clicked. Recipe-grid editing
- * (mechanical crafter), arm interaction-point linking, chain-conveyor link creation (which costs
- * chain items) and schematic upload/placement remain {@code GUI_UNSUPPORTED}.</p>
+ * <p>0.5.1 has no factory panels, package logistics or stock ticker (Create 6 features), so
+ * those ids do not exist here. Arm interaction-point linking, chain-conveyor creation and
+ * schematic upload/placement remain {@code GUI_UNSUPPORTED} (documented in the README).</p>
  */
 final class CreateControlProvider implements MachineControlProvider {
     private static final String FILTER = "create.filter.";
@@ -157,8 +142,8 @@ final class CreateControlProvider implements MachineControlProvider {
         } catch (RuntimeException error) {
             Map<String, String> metadata = new LinkedHashMap<>();
             metadata.put("error", error.getClass().getSimpleName());
-            return List.of(new ControlDescriptor("create.status", "Create machine", ControlKind.INDICATOR,
-                    Set.of(), false, false, metadata));
+            return List.of(new ControlDescriptor("create.status", "Create machine",
+                    ControlKind.INDICATOR, Set.of(), false, false, metadata));
         }
     }
 
@@ -166,8 +151,8 @@ final class CreateControlProvider implements MachineControlProvider {
         List<ControlDescriptor> controls = new ArrayList<>();
         Links links = links(be);
 
-        controls.add(indicator("create.block", "Create block",
-                blockId(be), Map.of("block_entity", be.getClass().getSimpleName())));
+        controls.add(indicator("create.block", "Create block", blockId(be),
+                Map.of("block_entity", be.getClass().getSimpleName())));
 
         if (be instanceof KineticBlockEntity kinetic) {
             Map<String, String> metadata = new LinkedHashMap<>();
@@ -216,36 +201,15 @@ final class CreateControlProvider implements MachineControlProvider {
                             : BuiltInRegistries.ITEM.getKey(item.getItem()) + " x" + item.getCount(),
                     Map.of()));
         }
-        if (be instanceof ChainConveyorBlockEntity conveyor) {
-            controls.addAll(chainConveyorControls(conveyor));
-        }
-        if (be instanceof EjectorBlockEntity ejector) {
-            controls.addAll(ejectorControls(ejector));
+        if (be instanceof EjectorBlockEntity) {
+            controls.add(new ControlDescriptor("create.ejector.activate", "Activate ejector",
+                    ControlKind.BUTTON, BUTTON, true, false, Map.of()));
         }
         if (be instanceof SchematicannonBlockEntity cannon) {
             controls.addAll(schematicannonControls(cannon));
         }
         if (be instanceof SchematicTableBlockEntity table) {
             controls.addAll(schematicTableControls(table));
-        }
-        if (be instanceof PackagePortBlockEntity port) {
-            controls.addAll(packagePortControls(port));
-        }
-        if (be instanceof RedstoneRequesterBlockEntity requester) {
-            controls.addAll(redstoneRequesterControls(requester));
-        }
-        if (be instanceof StockTickerBlockEntity ticker) {
-            controls.addAll(stockTickerControls(ticker));
-        }
-        if (be instanceof PackagerBlockEntity packager) {
-            controls.addAll(packagerControls(packager));
-        }
-        if (be instanceof SmartBlockEntity smart) {
-            for (BlockEntityBehaviour behaviour : smart.getAllBehaviours()) {
-                if (behaviour instanceof FactoryPanelBehaviour panel) {
-                    controls.addAll(factoryPanelControls(panel));
-                }
-            }
         }
         return List.copyOf(controls);
     }
@@ -294,19 +258,17 @@ final class CreateControlProvider implements MachineControlProvider {
         metadata.put("value", value);
         metadata.put("options", "item_id");
         metadata.put("action", "add|clear");
-        metadata.put("max", Integer.toString(safeMax(filter)));
+        metadata.put("max", Integer.toString(Math.max(1, filter.getAmount())));
         return new ControlDescriptor(id, labelFor(id, "Filter"), ControlKind.TEXT_FIELD,
                 FILTER_ACTIONS, true, false, metadata);
     }
 
     private static ControlDescriptor filterAmountControl(String id, FilteringBehaviour filter) {
-        ValueSettingsBehaviour.ValueSettings settings = safeSettings(filter);
-        int value = settings == null ? Math.max(1, filter.getAmount()) : settings.value();
-        int max = Math.max(1, safeMax(filter));
+        int value = Math.max(1, filter.count);
         Map<String, String> metadata = new LinkedHashMap<>();
         metadata.put("value", Integer.toString(value));
         metadata.put("min", "1");
-        metadata.put("max", Integer.toString(max));
+        metadata.put("max", "64");
         metadata.put("step", "1");
         metadata.put("unit", "items");
         return new ControlDescriptor(id + ".amount", labelFor(id, "Filter") + " amount",
@@ -314,8 +276,7 @@ final class CreateControlProvider implements MachineControlProvider {
     }
 
     private static ControlDescriptor filterModeControl(String id, FilteringBehaviour filter) {
-        ValueSettingsBehaviour.ValueSettings settings = safeSettings(filter);
-        boolean upTo = settings == null || settings.row() == 0;
+        boolean upTo = filter.upTo;
         Map<String, String> metadata = new LinkedHashMap<>();
         metadata.put("value", upTo ? "up_to" : "exact");
         metadata.put("options", "up_to,exact");
@@ -328,13 +289,11 @@ final class CreateControlProvider implements MachineControlProvider {
                                        Map<String, Object> args) {
         String base = controlId;
         String suffix = "";
-        int amountSuffix = controlId.endsWith(".amount") ? 8 : 0;
-        int modeSuffix = controlId.endsWith(".mode") ? 6 : 0;
-        if (amountSuffix > 0) {
-            base = controlId.substring(0, controlId.length() - amountSuffix);
+        if (controlId.endsWith(".amount")) {
+            base = controlId.substring(0, controlId.length() - ".amount".length());
             suffix = "amount";
-        } else if (modeSuffix > 0) {
-            base = controlId.substring(0, controlId.length() - modeSuffix);
+        } else if (controlId.endsWith(".mode")) {
+            base = controlId.substring(0, controlId.length() - ".mode".length());
             suffix = "mode";
         }
         FilteringBehaviour filter = links.filters.get(base);
@@ -348,14 +307,12 @@ final class CreateControlProvider implements MachineControlProvider {
             if (amount == null) {
                 return ControlResult.fail("BAD_VALUE", "An integer amount is required");
             }
-            int max = Math.max(1, safeMax(filter));
-            int clamped = Math.max(1, Math.min(amount, max));
-            ValueSettingsBehaviour.ValueSettings current = safeSettings(filter);
-            int row = current == null ? 1 : current.row();
-            filter.setValueSettings(player, new ValueSettingsBehaviour.ValueSettings(row, clamped), false);
+            int clamped = Math.max(1, Math.min(amount, 64));
+            filter.setValueSettings(player,
+                    new ValueSettingsBehaviour.ValueSettings(filter.upTo ? 0 : 1, clamped), false);
             markChanged(be);
             return ControlResult.ok("filter amount -> " + clamped,
-                    Map.of("control", controlId, "amount", clamped, "max", max));
+                    Map.of("control", controlId, "amount", clamped));
         }
         if ("mode".equals(suffix)) {
             String text = firstString(args, "value", "text", "mode", "option");
@@ -363,7 +320,7 @@ final class CreateControlProvider implements MachineControlProvider {
             boolean upTo;
             if (index != null) {
                 if (index < 0 || index > 1) {
-                    return ControlResult.fail("BAD_VALUE", "Mode index must be 0 (up_to) or 1 (exact)");
+                    return ControlResult.fail("BAD_VALUE", "Mode index must be 0 or 1");
                 }
                 upTo = index == 0;
             } else if (text == null) {
@@ -379,10 +336,9 @@ final class CreateControlProvider implements MachineControlProvider {
                     return ControlResult.fail("BAD_VALUE", "Expected up_to or exact");
                 }
             }
-            ValueSettingsBehaviour.ValueSettings current = safeSettings(filter);
-            int value = current == null ? Math.max(1, filter.getAmount()) : current.value();
             filter.setValueSettings(player,
-                    new ValueSettingsBehaviour.ValueSettings(upTo ? 0 : 1, value), false);
+                    new ValueSettingsBehaviour.ValueSettings(upTo ? 0 : 1,
+                            Math.max(1, filter.count)), false);
             markChanged(be);
             return ControlResult.ok("filter mode -> " + (upTo ? "up_to" : "exact"),
                     Map.of("control", controlId, "mode", upTo ? "up_to" : "exact"));
@@ -411,11 +367,10 @@ final class CreateControlProvider implements MachineControlProvider {
 
         if (clear) {
             if (!filter.setFilter(ItemStack.EMPTY)) {
-                return ControlResult.fail("FILTER_REJECTED", "This filter rejected the clear operation");
+                return ControlResult.fail("FILTER_REJECTED", "This filter rejected the clear");
             }
             markChanged(be);
-            return ControlResult.ok("filter cleared",
-                    Map.of("control", base, "value", ""));
+            return ControlResult.ok("filter cleared", Map.of("control", base, "value", ""));
         }
 
         ParsedItem parsed = parseItem(text, intArgument(args, 1, "amount", "count"));
@@ -446,7 +401,7 @@ final class CreateControlProvider implements MachineControlProvider {
                 current = selected == null ? "" : selected.name();
                 options = optionNames(selected);
             } catch (RuntimeException ignored) {
-                // Keep the control visible even if one option list is temporarily unavailable.
+                // Keep the control visible even if one option list is unavailable.
             }
             Map<String, String> metadata = new LinkedHashMap<>();
             metadata.put("value", current);
@@ -526,9 +481,6 @@ final class CreateControlProvider implements MachineControlProvider {
     }
 
     private static int[] rangeFor(BlockEntity be, String id) {
-        if ("create.motor.speed".equals(id)) {
-            return new int[]{0, 256};
-        }
         if ("create.speed_controller.speed".equals(id)) {
             return new int[]{-256, 256};
         }
@@ -583,7 +535,6 @@ final class CreateControlProvider implements MachineControlProvider {
             if (instructions.size() <= 1) {
                 return ControlResult.fail("OUT_OF_RANGE", "No removable instruction remains");
             }
-            // Create keeps END as the final instruction; remove the one before it.
             instructions.remove(instructions.size() - 2);
             markChanged(be);
             return ControlResult.ok("instruction removed", Map.of("count", instructions.size()));
@@ -601,8 +552,8 @@ final class CreateControlProvider implements MachineControlProvider {
         } catch (IllegalArgumentException error) {
             return ControlResult.fail("BAD_VALUE", "Unknown instruction type '" + typeText + "'");
         }
-        int value = intArgument(args, 0, "value", "amount", "parameter");
-        value = Math.max(0, Math.min(value, 100_000));
+        int value = Math.max(0, Math.min(intArgument(args, 1, "value", "amount", "parameter"),
+                100_000));
         InstructionSpeedModifiers speed = InstructionSpeedModifiers.FORWARD;
         String speedText = firstString(args, "speed", "modifier");
         if (speedText != null) {
@@ -749,222 +700,6 @@ final class CreateControlProvider implements MachineControlProvider {
         }
     }
 
-    // ------------------------------------------------------------------ logistics
-
-    private static List<ControlDescriptor> packagePortControls(PackagePortBlockEntity port) {
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(new ControlDescriptor("create.package_port.accepts_packages",
-                "Accepts packages", ControlKind.TOGGLE, TOGGLE, true, false,
-                Map.of("value", Boolean.toString(port.acceptsPackages))));
-        Map<String, String> address = new LinkedHashMap<>();
-        address.put("value", port.addressFilter == null ? "" : port.addressFilter);
-        address.put("options", "text");
-        controls.add(new ControlDescriptor("create.package_port.address",
-                "Package address filter", ControlKind.TEXT_FIELD, TEXT, true, false, address));
-        String target = port.target == null ? "none" : port.target.getClass().getSimpleName();
-        controls.add(indicator("create.package_port.target", "Package port target", target,
-                Map.of("target", target, "filter", port.getFilterString())));
-        return controls;
-    }
-
-    private ControlResult invokePackagePort(BlockEntity be, String controlId,
-                                            Map<String, Object> args) {
-        if (!(be instanceof PackagePortBlockEntity port)) {
-            return null;
-        }
-        if ("create.package_port.accepts_packages".equals(controlId)) {
-            boolean value = boolArgument(args, !port.acceptsPackages);
-            port.acceptsPackages = value;
-            port.filterChanged();
-            markChanged(be);
-            return ControlResult.ok("accepts_packages -> " + value, Map.of("value", value));
-        }
-        if ("create.package_port.address".equals(controlId)) {
-            String text = firstString(args, "value", "text", "address", "filter");
-            if (text == null) {
-                return ControlResult.fail("BAD_VALUE", "An address string is required");
-            }
-            String address = text.trim();
-            if (address.length() > 64) {
-                return ControlResult.fail("BAD_VALUE", "Address must be at most 64 characters");
-            }
-            port.addressFilter = address;
-            port.filterChanged();
-            markChanged(be);
-            return ControlResult.ok("address -> '" + address + "'", Map.of("value", address));
-        }
-        return null;
-    }
-
-    private static List<ControlDescriptor> redstoneRequesterControls(
-            RedstoneRequesterBlockEntity requester) {
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(new ControlDescriptor("create.redstone_requester.allow_partial",
-                "Allow partial requests", ControlKind.TOGGLE, TOGGLE, true, false,
-                Map.of("value", Boolean.toString(requester.allowPartialRequests))));
-        Map<String, String> address = new LinkedHashMap<>();
-        address.put("value", requester.encodedTargetAdress == null
-                ? "" : requester.encodedTargetAdress);
-        address.put("options", "text");
-        controls.add(new ControlDescriptor("create.redstone_requester.target_address",
-                "Request target address", ControlKind.TEXT_FIELD, TEXT, true, false, address));
-        controls.add(indicator("create.redstone_requester.request", "Encoded request",
-                requestSummary(requester.encodedRequest),
-                Map.of("last_succeeded", Boolean.toString(requester.lastRequestSucceeded))));
-        controls.add(new ControlDescriptor("create.redstone_requester.add_item",
-                "Add requested item", ControlKind.CUSTOM, Set.of(ControlAction.CUSTOM), true, false,
-                Map.of("arguments", "item,amount")));
-        controls.add(new ControlDescriptor("create.redstone_requester.clear_request",
-                "Clear requested items", ControlKind.BUTTON, BUTTON, true, true, Map.of()));
-        controls.add(new ControlDescriptor("create.redstone_requester.trigger",
-                "Trigger request", ControlKind.BUTTON, BUTTON, true, false, Map.of()));
-        return controls;
-    }
-
-    private ControlResult invokeRedstoneRequester(BlockEntity be, String controlId,
-                                                  Map<String, Object> args) {
-        if (!(be instanceof RedstoneRequesterBlockEntity requester)) {
-            return null;
-        }
-        switch (controlId) {
-            case "create.redstone_requester.allow_partial" -> {
-                boolean value = boolArgument(args, !requester.allowPartialRequests);
-                requester.allowPartialRequests = value;
-                markChanged(be);
-                return ControlResult.ok("allow_partial -> " + value, Map.of("value", value));
-            }
-            case "create.redstone_requester.target_address" -> {
-                String text = firstString(args, "value", "text", "address");
-                if (text == null) {
-                    return ControlResult.fail("BAD_VALUE", "An address string is required");
-                }
-                String address = text.trim();
-                if (address.length() > 64) {
-                    return ControlResult.fail("BAD_VALUE", "Address must be at most 64 characters");
-                }
-                requester.encodedTargetAdress = address;
-                markChanged(be);
-                return ControlResult.ok("target_address -> '" + address + "'",
-                        Map.of("value", address));
-            }
-            case "create.redstone_requester.add_item" -> {
-                String text = firstString(args, "item", "value", "text", "id");
-                if (text == null) {
-                    return ControlResult.fail("BAD_VALUE", "An item id is required");
-                }
-                int amount = intArgument(args, 1, "amount", "count");
-                ParsedItem parsed = parseItem(text, amount);
-                if (parsed.error() != null) {
-                    return ControlResult.fail("BAD_VALUE", parsed.error());
-                }
-                List<BigItemStack> stacks = new ArrayList<>();
-                if (requester.encodedRequest != null) {
-                    for (BigItemStack existing : requester.encodedRequest.stacks()) {
-                        stacks.add(existing == null ? null : new BigItemStack(
-                                existing.stack.copy(), existing.count));
-                    }
-                    stacks.removeIf(java.util.Objects::isNull);
-                }
-                stacks.add(new BigItemStack(parsed.stack().copy(), Math.max(1, amount)));
-                requester.encodedRequest = PackageOrderWithCrafts.simple(stacks);
-                markChanged(be);
-                return ControlResult.ok("request item added: " + text + " x" + amount,
-                        Map.of("item", text, "amount", amount,
-                                "entries", stacks.size()));
-            }
-            case "create.redstone_requester.clear_request" -> {
-                requester.encodedRequest = PackageOrderWithCrafts.empty();
-                markChanged(be);
-                return ControlResult.ok("request cleared", Map.of());
-            }
-            case "create.redstone_requester.trigger" -> {
-                requester.triggerRequest();
-                markChanged(be);
-                return ControlResult.ok("request triggered",
-                        Map.of("last_succeeded", requester.lastRequestSucceeded));
-            }
-            default -> {
-                return null;
-            }
-        }
-    }
-
-    private static List<ControlDescriptor> stockTickerControls(StockTickerBlockEntity ticker) {
-        InventorySummary summary = ticker.getRecentSummary();
-        int total = summary == null ? 0 : summary.getTotalCount();
-        int stacks = summary == null ? 0 : summary.getStacks().size();
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(indicator("create.stock_ticker.stock", "Stock summary",
-                total + " items / " + stacks + " types",
-                Map.of("total", Integer.toString(total), "types", Integer.toString(stacks))));
-        controls.add(indicator("create.stock_ticker.links", "Contributing links",
-                Integer.toString(summary == null ? 0 : summary.contributingLinks),
-                Map.of("keeper", Boolean.toString(ticker.isKeeperPresent()))));
-        return controls;
-    }
-
-    private static List<ControlDescriptor> packagerControls(PackagerBlockEntity packager) {
-        String address = Boolean.TRUE.equals(packager.hasCustomComputerAddress)
-                ? packager.customComputerAddress : packager.signBasedAddress;
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(indicator("create.packager.address", "Packager address",
-                address == null ? "" : address,
-                Map.of("sign", packager.signBasedAddress == null ? "" : packager.signBasedAddress,
-                        "custom", Boolean.toString(Boolean.TRUE.equals(
-                                packager.hasCustomComputerAddress)))));
-        controls.add(indicator("create.packager.redstone", "Redstone powered",
-                Boolean.toString(packager.redstonePowered), Map.of()));
-        controls.add(new ControlDescriptor("create.packager.trigger_stock_check",
-                "Trigger stock check", ControlKind.BUTTON, BUTTON, true, false, Map.of()));
-        return controls;
-    }
-
-    // ------------------------------------------------------------------ factory panels
-
-    private static List<ControlDescriptor> factoryPanelControls(FactoryPanelBehaviour panel) {
-        String slot = panel.slot == null ? "panel" : panel.slot.name().toLowerCase(Locale.ROOT);
-        String prefix = "create.factory_panel." + slot + ".";
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(new ControlDescriptor(prefix + "enabled", "Panel enabled",
-                ControlKind.TOGGLE, TOGGLE, true, false,
-                Map.of("value", Boolean.toString(panel.isActive()))));
-        controls.add(indicator(prefix + "address", "Panel recipe address",
-                panel.recipeAddress == null ? "" : panel.recipeAddress,
-                Map.of("output", Integer.toString(panel.recipeOutput))));
-        controls.add(indicator(prefix + "status", "Panel status",
-                panel.satisfied ? "satisfied" : panel.promisedSatisfied ? "promised" : "waiting",
-                Map.of("satisfied", Boolean.toString(panel.satisfied),
-                        "promised", Boolean.toString(panel.promisedSatisfied),
-                        "waiting", Boolean.toString(panel.waitingForNetwork))));
-        return controls;
-    }
-
-    private ControlResult invokeFactoryPanel(BlockEntity be, String controlId,
-                                             Map<String, Object> args) {
-        if (!(be instanceof SmartBlockEntity smart)) {
-            return null;
-        }
-        for (BlockEntityBehaviour behaviour : smart.getAllBehaviours()) {
-            if (!(behaviour instanceof FactoryPanelBehaviour panel)) {
-                continue;
-            }
-            String slot = panel.slot == null ? "panel" : panel.slot.name().toLowerCase(Locale.ROOT);
-            if (!controlId.equals("create.factory_panel." + slot + ".enabled")) {
-                continue;
-            }
-            boolean value = boolArgument(args, !panel.isActive());
-            if (value) {
-                panel.enable();
-            } else {
-                panel.disable();
-            }
-            markChanged(be);
-            return ControlResult.ok("factory panel " + slot + " enabled -> " + value,
-                    Map.of("value", value));
-        }
-        return null;
-    }
-
     // ------------------------------------------------------------------ telemetry / safe actions
 
     private static List<ControlDescriptor> beltControls(BeltBlockEntity belt) {
@@ -987,66 +722,6 @@ final class CreateControlProvider implements MachineControlProvider {
         return controls;
     }
 
-    private static List<ControlDescriptor> chainConveyorControls(ChainConveyorBlockEntity conveyor) {
-        int connections = conveyor.connections == null ? 0 : conveyor.connections.size();
-        int packages = 0;
-        if (conveyor.getLoopingPackages() != null) {
-            packages += conveyor.getLoopingPackages().size();
-        }
-        if (conveyor.getTravellingPackages() != null) {
-            for (List<?> list : conveyor.getTravellingPackages().values()) {
-                if (list != null) {
-                    packages += list.size();
-                }
-            }
-        }
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(indicator("create.chain_conveyor.connections", "Chain connections",
-                Integer.toString(connections), Map.of("count", Integer.toString(connections))));
-        controls.add(indicator("create.chain_conveyor.packages", "Packages on chain",
-                Integer.toString(packages), Map.of("count", Integer.toString(packages))));
-        controls.add(indicator("create.chain_conveyor.reversed", "Reversed",
-                Boolean.toString(conveyor.reversed), Map.of()));
-        controls.add(new ControlDescriptor("create.chain_conveyor.disconnect",
-                "Disconnect chain", ControlKind.CUSTOM, Set.of(ControlAction.CUSTOM), true, true,
-                Map.of("arguments", "x,y,z")));
-        return controls;
-    }
-
-    private ControlResult invokeChainConveyor(BlockEntity be, String controlId,
-                                              Map<String, Object> args) {
-        if (!(be instanceof ChainConveyorBlockEntity conveyor)
-                || !"create.chain_conveyor.disconnect".equals(controlId)) {
-            return null;
-        }
-        Integer x = intObject(args, "x");
-        Integer y = intObject(args, "y");
-        Integer z = intObject(args, "z");
-        if (x == null || y == null || z == null) {
-            return ControlResult.fail("BAD_VALUE", "x, y and z are required");
-        }
-        BlockPos target = new BlockPos(x, y, z);
-        boolean removed = conveyor.removeConnectionTo(target);
-        if (!removed) {
-            return ControlResult.fail("NO_SUCH_CONNECTION",
-                    "No chain connection to " + target.toShortString());
-        }
-        markChanged(be);
-        return ControlResult.ok("chain connection removed",
-                Map.of("x", x, "y", y, "z", z));
-    }
-
-    private static List<ControlDescriptor> ejectorControls(EjectorBlockEntity ejector) {
-        List<ControlDescriptor> controls = new ArrayList<>();
-        controls.add(new ControlDescriptor("create.ejector.activate", "Activate ejector",
-                ControlKind.BUTTON, BUTTON, true, false, Map.of()));
-        BlockPos target = ejector.getTargetPosition();
-        controls.add(indicator("create.ejector.target", "Ejector target",
-                target == null ? "" : target.toShortString(),
-                Map.of("state", ejector.getState() == null ? "" : ejector.getState().name())));
-        return controls;
-    }
-
     // ------------------------------------------------------------------ dispatch
 
     private ControlResult invokeSpecial(MachineContext context, BlockEntity be, String controlId,
@@ -1056,18 +731,6 @@ final class CreateControlProvider implements MachineControlProvider {
         }
         if (controlId.startsWith("create.schematicannon.")) {
             return invokeSchematicannon(be, controlId, args);
-        }
-        if (controlId.startsWith("create.package_port.")) {
-            return invokePackagePort(be, controlId, args);
-        }
-        if (controlId.startsWith("create.redstone_requester.")) {
-            return invokeRedstoneRequester(be, controlId, args);
-        }
-        if (controlId.startsWith("create.factory_panel.")) {
-            return invokeFactoryPanel(be, controlId, args);
-        }
-        if (controlId.startsWith("create.chain_conveyor.")) {
-            return invokeChainConveyor(be, controlId, args);
         }
         if ("create.deployer.toggle_mode".equals(controlId)
                 && be instanceof DeployerBlockEntity deployer) {
@@ -1080,12 +743,6 @@ final class CreateControlProvider implements MachineControlProvider {
             ejector.activate();
             markChanged(be);
             return ControlResult.ok("ejector activated", Map.of());
-        }
-        if ("create.packager.trigger_stock_check".equals(controlId)
-                && be instanceof PackagerBlockEntity packager) {
-            packager.triggerStockCheck();
-            markChanged(be);
-            return ControlResult.ok("stock check triggered", Map.of());
         }
         return null;
     }
@@ -1108,19 +765,20 @@ final class CreateControlProvider implements MachineControlProvider {
                         child = null;
                     }
                     if (child != null) {
-                        String id = FILTER + direction.getName();
-                        filters.putIfAbsent(id, child);
+                        filters.putIfAbsent(FILTER + direction.getName(), child);
                     }
                 }
                 continue;
             }
             if (behaviour instanceof FilteringBehaviour filter) {
-                String name = sanitize(filter.getType() == null ? "filter" : filter.getType().getName());
+                String name = sanitize(filter.getType() == null ? "filter"
+                        : filter.getType().getName());
                 filters.putIfAbsent(unique(FILTER + name, filters), filter);
             } else if (behaviour instanceof ScrollValueBehaviour scroll) {
                 String id = specificValueId(be, scroll);
                 if (id == null) {
-                    String name = sanitize(scroll.getType() == null ? "value" : scroll.getType().getName());
+                    String name = sanitize(scroll.getType() == null ? "value"
+                            : scroll.getType().getName());
                     id = unique(VALUE + name, values);
                 }
                 values.putIfAbsent(id, scroll);
@@ -1130,9 +788,6 @@ final class CreateControlProvider implements MachineControlProvider {
     }
 
     private static String specificValueId(BlockEntity be, ScrollValueBehaviour behaviour) {
-        if (be instanceof CreativeMotorBlockEntity motor && motor.generatedSpeed == behaviour) {
-            return "create.motor.speed";
-        }
         if (be instanceof SpeedControllerBlockEntity controller
                 && controller.targetSpeed == behaviour) {
             return "create.speed_controller.speed";
@@ -1140,21 +795,12 @@ final class CreateControlProvider implements MachineControlProvider {
         if (be instanceof ValveHandleBlockEntity valve && valve.angleInput == behaviour) {
             return "create.valve.angle";
         }
-        if (be instanceof ArmBlockEntity && behaviour instanceof ScrollOptionBehaviour<?>) {
-            return "create.arm.selection_mode";
-        }
-        if (be instanceof BrassTunnelBlockEntity && behaviour instanceof ScrollOptionBehaviour<?>) {
-            return "create.brass_tunnel.mode";
-        }
         return null;
     }
 
     private static boolean isSpecificValue(String controlId) {
-        return "create.motor.speed".equals(controlId)
-                || "create.speed_controller.speed".equals(controlId)
-                || "create.valve.angle".equals(controlId)
-                || "create.arm.selection_mode".equals(controlId)
-                || "create.brass_tunnel.mode".equals(controlId);
+        return "create.speed_controller.speed".equals(controlId)
+                || "create.valve.angle".equals(controlId);
     }
 
     private record Links(Map<String, FilteringBehaviour> filters,
@@ -1184,35 +830,6 @@ final class CreateControlProvider implements MachineControlProvider {
         return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
     }
 
-    private static int safeMax(FilteringBehaviour filter) {
-        // Create 6.0.8 for 1.20.1 does not expose getMaxStackSize(); filter counts are item stacks.
-        return 64;
-    }
-
-    private static ValueSettingsBehaviour.ValueSettings safeSettings(FilteringBehaviour filter) {
-        try {
-            return filter.getValueSettings();
-        } catch (RuntimeException ignored) {
-            return null;
-        }
-    }
-
-    private static String requestSummary(PackageOrderWithCrafts request) {
-        if (request == null || request.isEmpty()) {
-            return "empty";
-        }
-        int entries = request.stacks() == null ? 0 : request.stacks().size();
-        int amount = 0;
-        if (request.stacks() != null) {
-            for (BigItemStack stack : request.stacks()) {
-                if (stack != null) {
-                    amount += stack.count;
-                }
-            }
-        }
-        return amount + " items / " + entries + " types";
-    }
-
     private static ServerPlayer player(MachineContext context) {
         ServerLevel level = context.level(ServerLevel.class);
         return level == null ? null : ServerGuard.actor(context, level);
@@ -1220,9 +837,7 @@ final class CreateControlProvider implements MachineControlProvider {
 
     private static void markChanged(BlockEntity be) {
         be.setChanged();
-        if (be instanceof SmartBlockEntity smart) {
-            smart.notifyUpdate();
-        } else if (be.getLevel() != null) {
+        if (be.getLevel() != null) {
             BlockState state = be.getBlockState();
             be.getLevel().sendBlockUpdated(be.getBlockPos(), state, state, 3);
         }

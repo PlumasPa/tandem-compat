@@ -10,12 +10,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 /**
  * Server-side preconditions shared by every control invocation.
  *
- * <p>Core already checks its own actor permissions before routing a control here. This guard adds
- * the adapter-local checks the API contract requires: the call must be on the server thread, the
- * actor must still exist as a live non-spectator player in the same dimension, the block must be
- * loaded and within interaction reach, and the AI's live menu must still be the one described by
- * {@link MachineContext}. Any failure is returned as a {@link ControlResult}; the caller never
- * mutates machine state before this guard passes.</p>
+ * <p>Core already checks its own actor permissions before routing a control here. This guard
+ * adds the adapter-local checks the API contract requires: the call must be on the server
+ * thread, the actor must still exist as a live non-spectator player in the same dimension, the
+ * block must be loaded and within interaction reach, and the AI's live menu (when one is
+ * described) must still be the one in {@link MachineContext}. Any failure is returned as a
+ * {@link ControlResult}; no machine state is mutated before this guard passes.</p>
  */
 final class ServerGuard {
     /** Eight blocks is more generous than vanilla block reach but still prevents remote edits. */
@@ -43,7 +43,8 @@ final class ServerGuard {
             return ControlResult.fail("NO_ACTOR", "AI player is not online");
         }
         if (player.isSpectator()) {
-            return ControlResult.fail("ACTOR_SPECTATOR", "Spectators cannot change machine settings");
+            return ControlResult.fail("ACTOR_SPECTATOR",
+                    "Spectators cannot change machine settings");
         }
         if (!player.isAlive()) {
             return ControlResult.fail("ACTOR_DEAD", "AI player is not alive");
@@ -76,3 +77,4 @@ final class ServerGuard {
         return level.getServer().getPlayerList().getPlayer(context.actorId());
     }
 }
+
