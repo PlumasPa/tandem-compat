@@ -1,0 +1,50 @@
+[compat5:create] pid=20304 start 2026-12-09T12:24:38.5905032+08:00
+[compat5:create] BOOT OK
+=== tandem compat list ===
+  === Tandem compat providers ===
+    id=tandem-compat:ae2 mod=ae2 version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:apotheosis mod=apotheosis version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:ars_nouveau mod=ars_nouveau version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:bigreactors mod=bigreactors version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:blood_magic mod=bloodmagic version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:botania mod=botania version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:create mod=create version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:entangled mod=entangled version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:farmersdelight mod=farmersdelight version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:hostilenetworks mod=hostilenetworks version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersiveengineering mod=immersiveengineering version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersivepetroleum mod=immersivepetroleum version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:industrialforegoing mod=industrialforegoing version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:justdirethings mod=justdirethings version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:megacells mod=megacells version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanism mod=mekanism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanismgenerators mod=mekanismgenerators version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mysticalagriculture mod=mysticalagriculture version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:occultism mod=occultism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:pneumaticcraft mod=pneumaticcraft version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:powah mod=powah version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:productivebees mod=productivebees version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:refinedstorage mod=refinedstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:rftoolsstorage mod=rftoolsstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:silentgear mod=silentgear version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:storagedrawers mod=storagedrawers version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:tconstruct mod=tconstruct version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:thermal mod=thermal_expansion version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:xnet mod=xnet version=0.1.0 api=1.0.0 priority=0
+  === Tandem recipe providers (0) ===
+    none (install tandem-compat recipe modules for JEI/EMI/Mekanism)
+=== create create:sequenced_gearshift @ 10,-60,0
+  setblock -> Could not set the block 
+  describe controls=7
+    create.block kind=INDICATOR value=create:sequenced_gearshift
+    create.kinetic.speed kind=INDICATOR value=
+    create.sequencer.count kind=INDICATOR value=2
+    create.sequencer.add kind=CUSTOM value=
+    create.sequencer.remove_last kind=BUTTON value=
+    create.sequencer.reset kind=BUTTON value=
+    create.sequencer.run kind=BUTTON value=
+  readback.before create.sequencer.count=2 2
+  invoke(create.sequencer.add,CUSTOM) -> {"ok":true,"data":{"result":{"type":"DELAY","speed":"FORWARD","count":3,"value":20},"type":"DELAY","speed":"FORWARD","count":3,"value":20,"provider":"tandem-compat:create","control":"create.sequencer.add","action":"CUSTOM","destructive":false,"code":"OK","menu_less":true},"meta":{"tool":"gui_act","call_id":"mcp-d88bc5ec","session":"d1f1db23-511e-44c4-a0fb-6ec75688d448","tick":498,"elapsed_ms":27,"truncated":false,"cursor":"evt-3","events":[{"seq":3,"cursor":"evt-3","time_ms":1796790371051,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -> OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+  readback.after create.sequencer.count value=3 blood= count=3
+[compat5:create] pass=1 fail=0
+[compat5] stop sent

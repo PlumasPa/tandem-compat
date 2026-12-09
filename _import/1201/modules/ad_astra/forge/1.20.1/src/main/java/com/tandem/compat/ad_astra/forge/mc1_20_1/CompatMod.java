@@ -1,0 +1,53 @@
+package com.tandem.compat.ad_astra.forge.mc1_20_1;
+
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Stage 1 entry point for the Tandem Compat - Ad Astra adapter.
+ *
+ * <p>This class and {@link CompatGate} must not import any target class. They only decide
+ * whether the adapter can run; target-aware code lives in {@link CompatBootstrap} and is
+ * referenced only after every gate succeeds. JVM class loading is lazy, so an absent or
+ * unsupported target never causes {@code NoClassDefFoundError} here.</p>
+ */
+@Mod(CompatMod.MOD_ID)
+public final class CompatMod {
+    /** Must follow {@code tandem_compat_<mod>}. */
+    public static final String MOD_ID = "tandem_compat_ad_astra";
+
+    /** Globally unique provider id registered with {@code CompatRegistry}. */
+    public static final String PROVIDER_ID = "tandem-compat:ad_astra";
+
+    /** The mod this adapter gates on (sync with {@code compat_target_mod_id}). */
+    static final String TARGET_MOD_ID = "ad_astra";
+
+    /** Tandem API version this adapter was compiled against (sync with gradle.properties). */
+    static final String COMPILED_API_VERSION = "1.0.0";
+
+    private static final Logger LOG = LoggerFactory.getLogger("tandem-compat/" + MOD_ID);
+
+    public CompatMod() {
+        if (!CompatGate.coreReady(MOD_ID, COMPILED_API_VERSION)) {
+            return;
+        }
+
+        ModContainer container = ModList.get() == null ? null
+                : ModList.get().getModContainerById(MOD_ID).orElse(null);
+
+        if (!CompatGate.targetReady(MOD_ID, TARGET_MOD_ID, CompatGate.SUPPORTED_RANGE)) {
+            return;
+        }
+
+        String adapterVersion = container == null ? "0" : container.getModInfo().getVersion().toString();
+        try {
+            CompatBootstrap.bootstrap(PROVIDER_ID, TARGET_MOD_ID, adapterVersion,
+                    COMPILED_API_VERSION);
+        } catch (Throwable t) {
+            LOG.error("[{}] bootstrap failed; adapter disabled", MOD_ID, t);
+        }
+    }
+}

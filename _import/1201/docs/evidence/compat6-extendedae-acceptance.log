@@ -1,0 +1,102 @@
+[compat6:extendedae] pid=51096 start 2026-12-09T13:04:26.0480155+08:00
+[compat6:extendedae] BOOT OK
+=== mods present (AE chain) ===
+  appliedenergistics2-forge-15.4.12.jar
+  ExtendedAE-1.20-1.4.22-forge.jar
+  extendedae_plus-1.6.4.jar
+  Glodium-1.20-1.5-forge.jar
+  tandem-compat-extendedae_plus-forge-1.20.1-0.1.0.jar
+=== tandem compat list ===
+  === Tandem compat providers ===
+    id=tandem-compat:ad_astra mod=ad_astra version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:ae2 mod=ae2 version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:apotheosis mod=apotheosis version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:ars_nouveau mod=ars_nouveau version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:bigreactors mod=bigreactors version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:blood_magic mod=bloodmagic version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:botania mod=botania version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:enderio mod=enderio version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:entangled mod=entangled version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:extendedae_plus mod=extendedae_plus version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:farmersdelight mod=farmersdelight version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:hostilenetworks mod=hostilenetworks version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersiveengineering mod=immersiveengineering version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:immersivepetroleum mod=immersivepetroleum version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:industrialforegoing mod=industrialforegoing version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:justdirethings mod=justdirethings version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:megacells mod=megacells version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanism mod=mekanism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mekanismgenerators mod=mekanismgenerators version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:mysticalagriculture mod=mysticalagriculture version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:occultism mod=occultism version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:pneumaticcraft mod=pneumaticcraft version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:powah mod=powah version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:productivebees mod=productivebees version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:refinedstorage mod=refinedstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:rftoolsstorage mod=rftoolsstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:silentgear mod=silentgear version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:sophisticatedbackpacks mod=sophisticatedbackpacks version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:sophisticatedstorage mod=sophisticatedstorage version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:storagedrawers mod=storagedrawers version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:tconstruct mod=tconstruct version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:thermal mod=thermal_expansion version=0.1.0 api=1.0.0 priority=0
+    id=tandem-compat:xnet mod=xnet version=0.1.0 api=1.0.0 priority=0
+  === Tandem recipe providers (0) ===
+    none (install tandem-compat recipe modules for JEI/EMI/Mekanism)
+=== probe extendedae_plus:circuit_cutter_plus @ 20,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":false,"error":{"code":"GUI_UNSUPPORTED","message":"No compat provider exposes controls for net.minecraft.world.level.block.entity.BlockEntityType@6f6e3748 and it has no container menu","retryable":false},"meta":{"tool":"gui_snapshot","call_id":"mcp-cc8d2382","session":"26485e67-b088-4f58-9f48-474a18453423","tick":267,"elapsed_ms":26,"truncated":false,"cursor":"evt-2","events":[{"seq":1,"cursor":"evt-1","time_ms":1796792773084,"type":"SYSTEM","channel":"SYSTEM","source":"system","trust":"observed","text":"Tandem services started mode=ASSIST compat=33 recipe_providers=0 mcp=true events=500/20/2000","data":{"api_version":"1.0.0","permission_mode":"ASSIST","mcp_enabled":true,"compat_providers":33,"recipe_providers":0,"inbox_capacity":500,"replayed":true}},{"seq":2,"cursor":"evt-2","time_ms":1796792773086,"type":"COMMAND","channel":"SYSTEM","source":"server","trust":"untrusted","text":"Summon failed [ALREADY_ONLINE]: Tandem Tester is already online","data":{"ok":false}}]}}
+=== probe extendedae_plus:assembler_matrix_pattern_plus @ 24,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":true,"data":{"snapshot":{"snapshot_id":"be-24--60-0-22640","tick":22640,"menu":{"container_id":-1,"menu_type":"none","menu_class":"tandem:block_entity","mod_id":"extendedae_plus","title":"extendedae_plus:assmbler_matrix_pattern_plus","block_pos":{"x":24,"y":-60,"z":0},"dimension":"minecraft:overworld","block_id":"extendedae_plus:assembler_matrix_pattern_plus","block_entity_type":"extendedae_plus:assmbler_matrix_pattern_plus","still_valid":true,"state_id":0},"slot_count":0,"container_slots":0,"remote_slot_count":0,"slots":[],"data_slots":[],"remote_slots":[],"carried":{},"adapter":{"id":"none","version":"0","confidence":0.0,"supports_buttons":false,"has_custom_buttons":false,"buttons":[],"extra":{},"capabilities":[]},"warnings":[],"summary":{"container_id":-1,"menu_type":"none","slot_count":0,"container_slots":0,"non_empty_slots":0,"state_id":0}},"controls":[{"id":"extendedae_plus.status","label":"Block status","kind":"INDICATOR","actions":["CLICK"],"enabled":true,"destructive":false,"source":"provider","provider":"tandem-compat:extendedae_plus","provider_version":"0.1.0","metadata":{"value":"extendedae_plus:assmbler_matrix_pattern_plus","block":"extendedae_plus:assmbler_matrix_pattern_plus","block_entity":"PatternCorePlusBlockEntity"}}],"controls_total":1,"controls_truncated":false,"controls_included":true,"snapshot_id":"be-24--60-0-22640","slot_count":0,"container_slots":0,"remote_slot_count":0,"non_empty_slots":0,"adapter":"none","menu_less":true,"block_entity":{"x":24,"y":-60,"z":0,"block_entity_type":"extendedae_plus:assmbler_matrix_pattern_plus","block_id":"extendedae_plus:assembler_matrix_pattern_plus"}},"meta":{"tool":"gui_snapshot","call_id":"mcp-1c01436f","session":"26485e67-b088-4f58-9f48-474a18453423","tick":374,"elapsed_ms":16,"truncated":false,"cursor":"evt-3","events":[{"seq":3,"cursor":"evt-3","time_ms":1796792781608,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -\u003e GUI_UNSUPPORTED","data":{"tool":"gui_snapshot","ok":false,"code":"GUI_UNSUPPORTED"}}]}}
+=== probe extendedae_plus:assembler_matrix_crafter_plus @ 28,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":true,"data":{"snapshot":{"snapshot_id":"be-28--60-0-22743","tick":22743,"menu":{"container_id":-1,"menu_type":"none","menu_class":"tandem:block_entity","mod_id":"extendedae_plus","title":"extendedae_plus:assembler_matrix_crafter_plus","block_pos":{"x":28,"y":-60,"z":0},"dimension":"minecraft:overworld","block_id":"extendedae_plus:assembler_matrix_crafter_plus","block_entity_type":"extendedae_plus:assembler_matrix_crafter_plus","still_valid":true,"state_id":0},"slot_count":0,"container_slots":0,"remote_slot_count":0,"slots":[],"data_slots":[],"remote_slots":[],"carried":{},"adapter":{"id":"none","version":"0","confidence":0.0,"supports_buttons":false,"has_custom_buttons":false,"buttons":[],"extra":{},"capabilities":[]},"warnings":[],"summary":{"container_id":-1,"menu_type":"none","slot_count":0,"container_slots":0,"non_empty_slots":0,"state_id":0}},"controls":[{"id":"extendedae_plus.status","label":"Block status","kind":"INDICATOR","actions":["CLICK"],"enabled":true,"destructive":false,"source":"provider","provider":"tandem-compat:extendedae_plus","provider_version":"0.1.0","metadata":{"value":"extendedae_plus:assembler_matrix_crafter_plus","block":"extendedae_plus:assembler_matrix_crafter_plus","block_entity":"CrafterCorePlusBlockEntity"}}],"controls_total":1,"controls_truncated":false,"controls_included":true,"snapshot_id":"be-28--60-0-22743","slot_count":0,"container_slots":0,"remote_slot_count":0,"non_empty_slots":0,"adapter":"none","menu_less":true,"block_entity":{"x":28,"y":-60,"z":0,"block_entity_type":"extendedae_plus:assembler_matrix_crafter_plus","block_id":"extendedae_plus:assembler_matrix_crafter_plus"}},"meta":{"tool":"gui_snapshot","call_id":"mcp-60c9817a","session":"26485e67-b088-4f58-9f48-474a18453423","tick":477,"elapsed_ms":0,"truncated":false,"cursor":"evt-4","events":[{"seq":4,"cursor":"evt-4","time_ms":1796792786959,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -\u003e OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+=== probe extendedae_plus:network_pattern_controller @ 32,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":true,"data":{"snapshot":{"snapshot_id":"be-32--60-0-22849","tick":22849,"menu":{"container_id":-1,"menu_type":"none","menu_class":"tandem:block_entity","mod_id":"extendedae_plus","title":"extendedae_plus:network_pattern_controller","block_pos":{"x":32,"y":-60,"z":0},"dimension":"minecraft:overworld","block_id":"extendedae_plus:network_pattern_controller","block_entity_type":"extendedae_plus:network_pattern_controller","still_valid":true,"state_id":0},"slot_count":0,"container_slots":0,"remote_slot_count":0,"slots":[],"data_slots":[],"remote_slots":[],"carried":{},"adapter":{"id":"none","version":"0","confidence":0.0,"supports_buttons":false,"has_custom_buttons":false,"buttons":[],"extra":{},"capabilities":[]},"warnings":[],"summary":{"container_id":-1,"menu_type":"none","slot_count":0,"container_slots":0,"non_empty_slots":0,"state_id":0}},"controls":[{"id":"extendedae_plus.status","label":"Block status","kind":"INDICATOR","actions":["CLICK"],"enabled":true,"destructive":false,"source":"provider","provider":"tandem-compat:extendedae_plus","provider_version":"0.1.0","metadata":{"value":"extendedae_plus:network_pattern_controller","block":"extendedae_plus:network_pattern_controller","block_entity":"NetworkPatternControllerBlockEntity"}}],"controls_total":1,"controls_truncated":false,"controls_included":true,"snapshot_id":"be-32--60-0-22849","slot_count":0,"container_slots":0,"remote_slot_count":0,"non_empty_slots":0,"adapter":"none","menu_less":true,"block_entity":{"x":32,"y":-60,"z":0,"block_entity_type":"extendedae_plus:network_pattern_controller","block_id":"extendedae_plus:network_pattern_controller"}},"meta":{"tool":"gui_snapshot","call_id":"mcp-d25f47c4","session":"26485e67-b088-4f58-9f48-474a18453423","tick":583,"elapsed_ms":3,"truncated":false,"cursor":"evt-5","events":[{"seq":5,"cursor":"evt-5","time_ms":1796792792091,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -\u003e OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+=== probe extendedae_plus:wireless_transceiver @ 36,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":true,"data":{"snapshot":{"snapshot_id":"be-36--60-0-22960","tick":22960,"menu":{"container_id":-1,"menu_type":"none","menu_class":"tandem:block_entity","mod_id":"extendedae_plus","title":"extendedae_plus:wireless_transceiver","block_pos":{"x":36,"y":-60,"z":0},"dimension":"minecraft:overworld","block_id":"extendedae_plus:wireless_transceiver","block_entity_type":"extendedae_plus:wireless_transceiver","still_valid":true,"state_id":0},"slot_count":0,"container_slots":0,"remote_slot_count":0,"slots":[],"data_slots":[],"remote_slots":[],"carried":{},"adapter":{"id":"none","version":"0","confidence":0.0,"supports_buttons":false,"has_custom_buttons":false,"buttons":[],"extra":{},"capabilities":[]},"warnings":[],"summary":{"container_id":-1,"menu_type":"none","slot_count":0,"container_slots":0,"non_empty_slots":0,"state_id":0}},"controls":[{"id":"extendedae_plus.status","label":"Block status","kind":"INDICATOR","actions":["CLICK"],"enabled":true,"destructive":false,"source":"provider","provider":"tandem-compat:extendedae_plus","provider_version":"0.1.0","metadata":{"value":"extendedae_plus:wireless_transceiver","block":"extendedae_plus:wireless_transceiver","block_entity":"WirelessTransceiverBlockEntity"}}],"controls_total":1,"controls_truncated":false,"controls_included":true,"snapshot_id":"be-36--60-0-22960","slot_count":0,"container_slots":0,"remote_slot_count":0,"non_empty_slots":0,"adapter":"none","menu_less":true,"block_entity":{"x":36,"y":-60,"z":0,"block_entity_type":"extendedae_plus:wireless_transceiver","block_id":"extendedae_plus:wireless_transceiver"}},"meta":{"tool":"gui_snapshot","call_id":"mcp-4167cefa","session":"26485e67-b088-4f58-9f48-474a18453423","tick":694,"elapsed_ms":0,"truncated":false,"cursor":"evt-6","events":[{"seq":6,"cursor":"evt-6","time_ms":1796792797380,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -\u003e OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+=== probe extendedae_plus:labeled_wireless_transceiver @ 40,-60,0
+  setblock -> Could not set the block 
+  describe controls=1
+  raw={"ok":true,"data":{"snapshot":{"snapshot_id":"be-40--60-0-23069","tick":23069,"menu":{"container_id":-1,"menu_type":"none","menu_class":"tandem:block_entity","mod_id":"extendedae_plus","title":"extendedae_plus:labeled_wireless_transceiver","block_pos":{"x":40,"y":-60,"z":0},"dimension":"minecraft:overworld","block_id":"extendedae_plus:labeled_wireless_transceiver","block_entity_type":"extendedae_plus:labeled_wireless_transceiver","still_valid":true,"state_id":0},"slot_count":0,"container_slots":0,"remote_slot_count":0,"slots":[],"data_slots":[],"remote_slots":[],"carried":{},"adapter":{"id":"none","version":"0","confidence":0.0,"supports_buttons":false,"has_custom_buttons":false,"buttons":[],"extra":{},"capabilities":[]},"warnings":[],"summary":{"container_id":-1,"menu_type":"none","slot_count":0,"container_slots":0,"non_empty_slots":0,"state_id":0}},"controls":[{"id":"extendedae_plus.status","label":"Block status","kind":"INDICATOR","actions":["CLICK"],"enabled":true,"destructive":false,"source":"provider","provider":"tandem-compat:extendedae_plus","provider_version":"0.1.0","metadata":{"value":"extendedae_plus:labeled_wireless_transceiver","block":"extendedae_plus:labeled_wireless_transceiver","block_entity":"LabeledWirelessTransceiverBlockEntity"}}],"controls_total":1,"controls_truncated":false,"controls_included":true,"snapshot_id":"be-40--60-0-23069","slot_count":0,"container_slots":0,"remote_slot_count":0,"non_empty_slots":0,"adapter":"none","menu_less":true,"block_entity":{"x":40,"y":-60,"z":0,"block_entity_type":"extendedae_plus:labeled_wireless_transceiver","block_id":"extendedae_plus:labeled_wireless_transceiver"}},"meta":{"tool":"gui_snapshot","call_id":"mcp-4eba1fdf","session":"26485e67-b088-4f58-9f48-474a18453423","tick":803,"elapsed_ms":7,"truncated":false,"cursor":"evt-7","events":[{"seq":7,"cursor":"evt-7","time_ms":1796792802958,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -\u003e OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+=== probe extendedae_plus:mirror_pattern_provider @ 44,-60,0
+  setblock -> Could not set the block 
+  describe controls=19
+    extendedae_plus.status kind=INDICATOR actions=CLICK value=extendedae_plus:mirror_pattern_provider
+    extendedae_plus.tank.0 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.1 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.2 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.3 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.4 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.5 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.6 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.7 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.tank.8 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.0 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.1 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.2 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.3 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.4 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.5 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.6 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.7 kind=INDICATOR actions=CLICK value=empty
+    extendedae_plus.slot.8 kind=INDICATOR actions=CLICK value=empty
+
+=== canonical case: extendedae_plus:mirror_pattern_provider ===
+  setblock -> Could not set the block 
+  describe controls=19
+  tanks=9 slots=9 writable_slots=0
+  invoke(extendedae_plus.status,SET_VALUE) -> {"ok":false,"error":{"code":"UNSUPPORTED_ACTION","message":"Control 'extendedae_plus.status' does not support SET_VALUE","retryable":false,"details":{"result":{},"provider":"tandem-compat:extendedae_plus","control":"extendedae_plus.status","action":"SET_VALUE","destructive":false,"code":"UNSUPPORTED_ACTION","menu_less":true}},"meta":{"tool":"gui_act","call_id":"mcp-7e66482e","session":"26485e67-b088-4f58-9f48-474a18453423","tick":1127,"elapsed_ms":19,"truncated":false,"cursor":"evt-10","events":[{"seq":10,"cursor":"evt-10","time_ms":1796792824429,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -> OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+  invoke(extendedae_plus.slot.0,SET_VALUE minecraft:stone) -> {"ok":false,"error":{"code":"UNSUPPORTED_ACTION","message":"Control 'extendedae_plus.slot.0' does not support SET_VALUE","retryable":false,"details":{"result":{},"provider":"tandem-compat:extendedae_plus","control":"extendedae_plus.slot.0","action":"SET_VALUE","destructive":false,"code":"UNSUPPORTED_ACTION","menu_less":true}},"meta":{"tool":"gui_act","call_id":"mcp-8a02b4fb","session":"26485e67-b088-4f58-9f48-474a18453423","tick":1128,"elapsed_ms":4,"truncated":false,"cursor":"evt-11","events":[{"seq":11,"cursor":"evt-11","time_ms":1796792824601,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_act -> UNSUPPORTED_ACTION","data":{"tool":"gui_act","ok":false,"code":"UNSUPPORTED_ACTION"}}]}}
+  readback extendedae_plus.slot.0 value=empty
+  RESULT: READ_ONLY (describe works; target exposes a read-only IItemHandler, no writable capability)
+[compat6:extendedae] pass=1 fail=0
+[compat6] stop sent

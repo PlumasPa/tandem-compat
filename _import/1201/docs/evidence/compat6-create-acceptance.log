@@ -1,0 +1,25 @@
+[compat6:create] pid=19196 start 2026-12-09T13:14:24.9089222+08:00
+[compat6:create] BOOT OK
+=== mods present (create chain) ===
+  create-1.20.1-0.5.1.j.jar
+=== tandem compat list ===
+  === Tandem compat providers ===
+    id=tandem-compat:create mod=create version=0.1.0 api=1.0.0 priority=0
+  === Tandem recipe providers (0) ===
+    none (install tandem-compat recipe modules for JEI/EMI/Mekanism)
+=== create:sequenced_gearshift @ 10,-60,0 (fresh world world-create2)
+  setblock -> Changed the block at 10, -60, 0 
+  describe controls=7
+    create.block kind=INDICATOR value=create:sequenced_gearshift
+    create.kinetic.speed kind=INDICATOR value=
+    create.sequencer.count kind=INDICATOR value=2
+    create.sequencer.add kind=CUSTOM value=
+    create.sequencer.remove_last kind=BUTTON value=
+    create.sequencer.reset kind=BUTTON value=
+    create.sequencer.run kind=BUTTON value=
+  readback.before create.sequencer.count=2
+  invoke(create.sequencer.add,CUSTOM DELAY 20) -> {"ok":true,"data":{"result":{"speed":"FORWARD","count":3,"value":20,"type":"DELAY"},"speed":"FORWARD","count":3,"value":20,"type":"DELAY","provider":"tandem-compat:create","control":"create.sequencer.add","action":"CUSTOM","destructive":false,"code":"OK","menu_less":true},"meta":{"tool":"gui_act","call_id":"mcp-3b419d22","session":"94f194bf-41f1-4a11-805a-218f663cddf7","tick":364,"elapsed_ms":7,"truncated":false,"cursor":"evt-3","events":[{"seq":3,"cursor":"evt-3","time_ms":1796793310696,"type":"MCP","channel":"SYSTEM","source":"mcp","trust":"observed","text":"tool gui_snapshot -> OK","data":{"tool":"gui_snapshot","ok":true,"code":"OK"}}]}}
+  readback.after create.sequencer.count=3
+  RESULT: PASS
+[compat6:create] pass=1 fail=0
+[compat6] stop sent

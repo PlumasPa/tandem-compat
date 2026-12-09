@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "TBD"
+issueTrackerURL = "https://example.invalid/tandem-compat/issues"
+
+[[mods]]
+modId = "${compat_mod_id}"
+version = "${version}"
+displayName = "${compat_mod_name}"
+authors = "${compat_authors}"
+description = '''
+Server-side control adapter for Occultism on Forge 1.20.1.
+Occultism storage controller sort/mode and slot controls. No GUI clicking, no packet forging and no NBT edits.
+'''
+
+[[dependencies.${compat_mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_runtime_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${compat_mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${compat_mc_version},1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+# Required core: the adapter has no meaning without Tandem.
+[[dependencies.${compat_mod_id}]]
+modId = "tandem"
+mandatory = true
+versionRange = "${tandem_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Optional target: adapter loads but stays inert when the mod is absent.
+[[dependencies.${compat_mod_id}]]
+modId = "${compat_target_mod_id}"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

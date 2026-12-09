@@ -1,0 +1,106 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+// adapterVersion is this adapter's own SemVer, independent of the target mod and
+// of Tandem core. Bump it whenever the adapter changes.
+version = compat_adapter_version
+group = compat_group_id
+
+base {
+    // Required jar name: tandem-compat-<mod>-<loader>-<mcVersion>-<adapterVersion>.jar
+    archivesName = "tandem-compat-${compat_mod}-${compat_loader}-${compat_mc_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+minecraft {
+    // Official Mojang mappings. Forge 1.20.1 runs on Java 17.
+    mappings channel: mapping_channel, version: minecraft_version
+}
+
+repositories {
+    // Compile-only target mod jars copied here by the developer. Never committed.
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    // ForgeGradle expands this into the patched Minecraft + Forge userdev classpath.
+    minecraft "net.minecraftforge:forge:${forge_version}"
+
+    // First-party Tandem API contract, built from the sibling tandem repository.
+    // compileOnly: the installed Tandem core supplies these classes at runtime.
+    compileOnly files(rootProject.file("libs/tandem-api-${tandem_api_version}.jar"))
+
+    // Target mod jar(s) plus any jar-in-jar libraries they bundle, extracted into
+    // libs/. Compile-only; the game provides them at runtime. Never shaded.
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+processResources {
+    filesMatching('META-INF/mods.toml') {
+        expand(
+                compat_mod: compat_mod,
+                compat_loader: compat_loader,
+                compat_mc_version: compat_mc_version,
+                compat_mod_id: compat_mod_id,
+                compat_mod_name: compat_mod_name,
+                compat_authors: compat_authors,
+                compat_target_mod_id: compat_target_mod_id,
+                compat_target_mod_range: compat_target_mod_range,
+                version: project.version,
+                forge_runtime_range: forge_runtime_range,
+                tandem_version_range: tandem_version_range,
+                tandem_api_range: tandem_api_range
+        )
+    }
+}
+
+// --- compile-only target gate -------------------------------------------------
+// A module needs the matching Forge 1.20.1 target jar in libs/. If it is absent,
+// skip only the code tasks: the module is reported as skipped, the rest of the
+// build stays green and no jar is produced. Never fake a target build with a
+// NeoForge/1.21.1 jar.
+def targetJars = fileTree('libs') { include '*.jar' }
+def targetBuildable = !targetJars.isEmpty()
+
+if (!targetBuildable) {
+    logger.lifecycle("[tandem-compat-1201] ${project.path} SKIPPED: no target jar in "
+            + "${file('libs')}. See README.md for how to add it.")
+}
+
+tasks.matching { it.name in ['compileJava', 'processResources', 'classes', 'jar'] }.configureEach {
+    onlyIf { targetBuildable }
+}
+
+jar {
+    // Keep only this adapter's own classes/resources. The Tandem API and the
+    // target mod are provided by the game, never bundled.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Implementation-Title': "Tandem Compat ${compat_mod} (${compat_loader} ${compat_mc_version})",
+                'Implementation-Version': project.version,
+                'Tandem-Compat-Mod': compat_mod,
+                'Tandem-Compat-Loader': compat_loader,
+                'Tandem-Compat-Minecraft': compat_mc_version,
+                'Tandem-Compat-Api': tandem_api_version,
+                'Tandem-Api-Range': tandem_api_range
+        )
+    }
+}
+
+// Forge 1.20.1 runs on SRG member names. ForgeGradle produces official-mapped
+// classes at compile time, so the output jar must be reobfuscated back to SRG
+// before it is usable in a Forge 1.20.1 instance.
+tasks.named('jar').configure {
+    finalizedBy 'reobfJar'
+}
