@@ -1,25 +1,23 @@
-# tandem-compat-thermal_innovation (Forge 1.20.1)
+# thermal_innovation (Forge 1.20.1) - NO BLOCK-ENTITY CONTROL SURFACE
 
-Target: Thermal Innovation 11.0.1, together with Thermal Foundation 11.0.x and the
-nested Thermal Core 11.0.x (mod id `thermal`). Gate: `thermal_innovation` `[11.0,11.1)`.
+Thermal Innovation **does have** a Forge 1.20.1 artifact on Modrinth
+(`thermal_innovation-1.20.1-11.0.1.23.jar`, 11.0.1), but the 1.20.1 build registers no
+blocks. Its content is items only (Flux Drill/Saw/Pump/Capacitor/Magnet/Grapple,
+Fluid Reservoir, Potion Infuser/Quiver).
 
-The adapter reuses the family provider from `tandem-compat-thermal`: every Thermal
-addon block entity extends `AugmentableBlockEntity` (CoFH Thermal Library), so the
-same public control modules apply.
+## Evidence (checked 2026-12-09)
 
-## Control surface
+```
+jar tf thermal_innovation-1.20.1-11.0.1.23.jar | grep '/block/'
+-> cofh/thermal/innovation/common/block/entity/WirelessChargerBlockEntity.class
 
-- `thermal_innovation.status` / `.active` - block id and active flag.
-- `thermal_innovation.energy` - stored / capacity (RF).
-- `thermal_innovation.progress` / `.generation` - machine or dynamo rates.
-- `thermal_innovation.side.<side>` - `IReconfigurable` face configuration
-  (`none/input/output/both/accessible`).
-- `thermal_innovation.auto_input` / `.auto_output` - `ITransferControllable`.
-- `thermal_innovation.redstone.mode` / `.redstone.threshold` - `IRedstoneControllable`.
-- `thermal_innovation.tank.<i>` / `.slot.<i>` - read-only inventory and tank view.
+javap -p cofh.thermal.innovation.init.registries.TInoBlocks
+-> only register(); no block fields
+strings over all classes -> no "wireless_charger" id
+```
 
-## GUI_UNSUPPORTED
+`WirelessChargerBlockEntity` extends `AugmentableBlockEntity` but is never registered to
+a block, so it cannot appear in a world. `MachineControlProvider` only sees placed block
+entities; no module is produced.
 
-- Editing filter contents: CoFH exposes only `IFilter.read/write(CompoundTag)`; writing
-  NBT is out of contract.
-- Augment slot insertion requires the menu; there is no public server-side mutator.
+Project page: https://modrinth.com/mod/thermal-innovation

@@ -90,6 +90,43 @@ RFTools Storage and XNet publish jars whose FML version keeps a Minecraft prefix
 lives in `CompatGate.SUPPORTED_RANGE` (`[5.0,6.0)`, `[6.0,7.0)`), matching the
 existing prefix rule.
 
+## Modules (fourth batch)
+
+| Module | Target | Version line |
+| --- | --- | --- |
+| `tinkers` | Tinkers' Construct | 3.12.x |
+| `megacells` | MEGA Cells | 2.4.x |
+| `extendedae_plus` | ExtendedAE Plus | 1.6.x |
+| `hostilenetworks` | Hostile Neural Networks | 5.3.x |
+| `farmersdelight` | Farmer's Delight | 1.3.x |
+| `productivebees` | Productive Bees | 12.6.x |
+| `silentgear` | Silent Gear | 3.6.x |
+| `ad_astra` | Ad Astra | 1.15.x |
+| `pneumaticcraft` | PneumaticCraft: Repressurized | 6.0.x |
+| `immersivepetroleum` | Immersive Petroleum | 4.3.x |
+| `extreme_reactors` | Extreme Reactors | 2.0.x |
+
+The rest are capability-driven: they attach to block entities in the target's registry
+namespace and expose energy / fluid telemetry plus writable item slots through public
+Forge capabilities. Ad Astra additionally toggles the public
+`MachineBlockEntity#setLit` flag. See each module README for details.
+
+**UNSUPPORTED (Modrinth evidence, no module):**
+
+- `apothic_enchanting`, `apothic_spawners` — Modrinth publishes only NeoForge builds;
+  zero 1.20.1 releases.
+- `projecte`, `croptopia`, `flux_networks` — the main mod is not on Modrinth (HTTP 404);
+  CurseForge-only, outside the requested check.
+- `extendedae` — original slug is 404; the maintained fork is `extendedae_plus`.
+
+**Artifact exists but no block-entity control surface:**
+
+- `appflux` — only mixins into AE2 block entities; registers no own block entity type.
+- `ae2wtlib` — item-only (wireless terminals/upgrades); registers no block entities.
+- `thermal_innovation` — items only; its WirelessChargerBlockEntity is never registered.
+- `thermal_cultivation` — crops plus a plain PotionCakeBlockEntity, no machine API.
+- `thermal_locomotion` — minecart entities only; no block entities.
+
 **UNSUPPORTED:** `modernindustrialization` has no Forge 1.20.1 release (all
 1.20.1 builds are Fabric-only). See
 `modules/modernindustrialization/forge/1.20.1/README.md` for the API evidence.

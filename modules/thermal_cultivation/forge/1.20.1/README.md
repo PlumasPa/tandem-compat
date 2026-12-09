@@ -1,25 +1,13 @@
-# tandem-compat-thermal_cultivation (Forge 1.20.1)
+# thermal_cultivation (Forge 1.20.1) - NO BLOCK-ENTITY CONTROL SURFACE
 
-Target: Thermal Cultivation 11.0.1, together with Thermal Foundation 11.0.x and the
-nested Thermal Core 11.0.x (mod id `thermal`). Gate: `thermal_cultivation` `[11.0,11.1)`.
+Thermal Cultivation **does have** a Forge 1.20.1 artifact on Modrinth
+(`thermal_cultivation-1.20.1-11.0.1.24.jar`, 11.0.1), but it adds only crops and a
+Potion Cake block.
 
-The adapter reuses the family provider from `tandem-compat-thermal`: every Thermal
-addon block entity extends `AugmentableBlockEntity` (CoFH Thermal Library), so the
-same public control modules apply.
+The only block entity is `PotionCakeBlockEntity`, which extends
+`net.minecraft.world.level.block.entity.BlockEntity` (not CoFH's `AugmentableBlockEntity`)
+and exposes only `cacheEffects/applyEffects/getColor/createItemStackTag`. There is no
+server-side setter for a machine control surface, so the family provider does not apply
+and no module is produced.
 
-## Control surface
-
-- `thermal_cultivation.status` / `.active` - block id and active flag.
-- `thermal_cultivation.energy` - stored / capacity (RF).
-- `thermal_cultivation.progress` / `.generation` - machine or dynamo rates.
-- `thermal_cultivation.side.<side>` - `IReconfigurable` face configuration
-  (`none/input/output/both/accessible`).
-- `thermal_cultivation.auto_input` / `.auto_output` - `ITransferControllable`.
-- `thermal_cultivation.redstone.mode` / `.redstone.threshold` - `IRedstoneControllable`.
-- `thermal_cultivation.tank.<i>` / `.slot.<i>` - read-only inventory and tank view.
-
-## GUI_UNSUPPORTED
-
-- Editing filter contents: CoFH exposes only `IFilter.read/write(CompoundTag)`; writing
-  NBT is out of contract.
-- Augment slot insertion requires the menu; there is no public server-side mutator.
+Project page: https://modrinth.com/mod/thermal-cultivation

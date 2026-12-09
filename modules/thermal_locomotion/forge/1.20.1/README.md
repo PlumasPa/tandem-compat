@@ -1,25 +1,16 @@
-# tandem-compat-thermal_locomotion (Forge 1.20.1)
+# thermal_locomotion (Forge 1.20.1) - NO BLOCK-ENTITY CONTROL SURFACE
 
-Target: Thermal Locomotion 11.0.1, together with Thermal Foundation 11.0.x and the
-nested Thermal Core 11.0.x (mod id `thermal`). Gate: `thermal_locomotion` `[11.0,11.1)`.
+Thermal Locomotion **does have** a Forge 1.20.1 artifact on Modrinth
+(`thermal_locomotion-1.20.1-11.0.1.19.jar`, 11.0.1), but it adds minecart **entities**
+only (Energy/Fluid/Underwater Minecart) plus their items and menus. It registers no block
+entities:
 
-The adapter reuses the family provider from `tandem-compat-thermal`: every Thermal
-addon block entity extends `AugmentableBlockEntity` (CoFH Thermal Library), so the
-same public control modules apply.
+```
+jar tf thermal_locomotion-1.20.1-11.0.1.19.jar | grep -i 'block/entity'
+-> (no matches)
+```
 
-## Control surface
+`MachineControlProvider` only sees block entities, so no module is produced. Minecart
+control would need an entity control contract, which Tandem does not expose yet.
 
-- `thermal_locomotion.status` / `.active` - block id and active flag.
-- `thermal_locomotion.energy` - stored / capacity (RF).
-- `thermal_locomotion.progress` / `.generation` - machine or dynamo rates.
-- `thermal_locomotion.side.<side>` - `IReconfigurable` face configuration
-  (`none/input/output/both/accessible`).
-- `thermal_locomotion.auto_input` / `.auto_output` - `ITransferControllable`.
-- `thermal_locomotion.redstone.mode` / `.redstone.threshold` - `IRedstoneControllable`.
-- `thermal_locomotion.tank.<i>` / `.slot.<i>` - read-only inventory and tank view.
-
-## GUI_UNSUPPORTED
-
-- Editing filter contents: CoFH exposes only `IFilter.read/write(CompoundTag)`; writing
-  NBT is out of contract.
-- Augment slot insertion requires the menu; there is no public server-side mutator.
+Project page: https://modrinth.com/mod/thermal-locomotion
