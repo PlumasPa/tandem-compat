@@ -7,10 +7,10 @@ This adapter is capability-driven. It attaches to block entities registered in t
 
 ## Control surface
 
-- `tinkers.status` - block id / block entity type / custom name (read-only).
-- `tinkers.energy` - stored / capacity (read-only).
-- `tinkers.tank.<i>` - fluid tank contents (read-only).
-- `tinkers.slot.<i>` - item slots; `SET_VALUE`/`SUBMIT` writes an item id (+ optional
+- `tconstruct.status` - block id / block entity type / custom name (read-only).
+- `tconstruct.energy` - stored / capacity (read-only).
+- `tconstruct.tank.<i>` - fluid tank contents (read-only).
+- `tconstruct.slot.<i>` - item slots; `SET_VALUE`/`SUBMIT` writes an item id (+ optional
   `count`) through `IItemHandlerModifiable`, `CLICK` clears the slot.
 
 ## GUI_UNSUPPORTED

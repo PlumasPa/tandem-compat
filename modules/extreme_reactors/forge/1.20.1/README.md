@@ -7,10 +7,10 @@ This adapter is capability-driven. It attaches to block entities registered in t
 
 ## Control surface
 
-- `extreme_reactors.status` - block id / block entity type / custom name (read-only).
-- `extreme_reactors.energy` - stored / capacity (read-only).
-- `extreme_reactors.tank.<i>` - fluid tank contents (read-only).
-- `extreme_reactors.slot.<i>` - item slots; `SET_VALUE`/`SUBMIT` writes an item id (+ optional
+- `bigreactors.status` - block id / block entity type / custom name (read-only).
+- `bigreactors.energy` - stored / capacity (read-only).
+- `bigreactors.tank.<i>` - fluid tank contents (read-only).
+- `bigreactors.slot.<i>` - item slots; `SET_VALUE`/`SUBMIT` writes an item id (+ optional
   `count`) through `IItemHandlerModifiable`, `CLICK` clears the slot.
 
 ## GUI_UNSUPPORTED
