@@ -2,14 +2,16 @@
 
 ## Acceptance summary (Forge 1.20.1, 2026-12-09)
 
-Full state: **34 source modules** → **PASS 26 / READ_ONLY 7 / BLOCKED 1**,
+Full state: **34 source modules** → **PASS 26 / READ_ONLY 8 / BLOCKED 0**,
 plus 12 modules with no Forge 1.20.1 adapter (N/A).
 
 - PASS: registered, `describe` returned controls, write accepted (`ok:true`).
 - READ_ONLY: registered and `describe` OK, but the exercised block exposed only
   read-only indicators (or a write path needing in-world prerequisites).
-- BLOCKED: `extendedae_plus` — mandatory `expatternprovider` dependency is not
-  obtainable for 1.20.1 (Modrinth 404); never boot-registered.
+- BLOCKED: none. `extendedae_plus` was unblocked by installing its mandatory
+  `expatternprovider` dependency (ExtendedAE 1.20-1.4.22-forge, CurseForge) plus
+  `glodium`; it boots and describes controls, and is READ_ONLY because the target
+  inventory is not `IItemHandlerModifiable`.
 - `create` passes only in an EnderIO/SophisticatedCore/Ad Astra-free pack; all
   three carry Create 0.6 integration. See `docs/ACCEPTANCE-1201-forge.md` for the
   full table, evidence files and the exact conflict tracebacks.
@@ -132,6 +134,9 @@ Forge capabilities. Ad Astra additionally toggles the public
 - `projecte`, `croptopia`, `flux_networks` — the main mod is not on Modrinth (HTTP 404);
   CurseForge-only, outside the requested check.
 - `extendedae` — original slug is 404; the maintained fork is `extendedae_plus`.
+  `extendedae_plus` also needs `expatternprovider` (ExtendedAE), which is
+  CurseForge-only — file evidence in
+  `modules/extendedae_plus/forge/1.20.1/libs/README.md`.
 
 **Artifact exists but no block-entity control surface:**
 
@@ -168,5 +173,8 @@ registered and answered `describe`:
   `bigreactors` (solid access port slot).
 - Read-only telemetry confirmed: `megacells` (energy cell status), `farmersdelight`
   (stove status), `immersivepetroleum` (gas generator energy/fluid view).
-- `extendedae_plus` compiled but is not boot-tested: its required `expatternprovider`
-  dependency is not on Modrinth.
+- `extendedae_plus` boot-verified on 2026-12-09 (compat6) with ExtendedAE
+  1.20-1.4.22-forge + Glodium 1.20-1.5-forge: provider registered,
+  `mirror_pattern_provider` described 19 controls (status + 9 fluid tanks +
+  9 pattern slots). READ_ONLY — the target's item handler is not modifiable and
+  every other target machine exposes no Forge capability.

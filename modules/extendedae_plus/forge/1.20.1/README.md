@@ -19,7 +19,35 @@ public Forge capabilities, never GUI packets or NBT writes.
   configuration) is not exposed: the target provides no public server-side setter for it.
 ## Runtime verification status
 
-Compiles against `extendedae_plus-1.6.4.jar` + AE2 15.4.12. It was **not** boot-tested:
-`extendedae_plus` declares a required dependency on mod id `expatternprovider`, whose
-Modrinth slug is unavailable (HTTP 404), so a complete runtime set could not be assembled.
-Gate and provider still load safely and stay inert when `extendedae_plus` is absent.
+**READ_ONLY — boot-verified 2026-12-09 (compat6).** Compiles against
+`extendedae_plus-1.6.4.jar` + AE2 15.4.12 and now boots with the complete mandatory
+dependency set:
+
+| mod | jar | source |
+| --- | --- | --- |
+| AE2 | `appliedenergistics2-forge-15.4.12.jar` | pack |
+| ExtendedAE (`expatternprovider`) | `ExtendedAE-1.20-1.4.22-forge.jar` | CurseForge project 892005, file 9304849 |
+| Glodium (`glodium`) | `Glodium-1.20-1.5-forge.jar` | CurseForge project 957920, file 5226922 |
+
+`ExtendedAE-1.20-1.4.22-forge.jar` satisfies `[1.20-1.4.6-forge,)`; ExtendedAE in turn
+requires `glodium >= 1.0` and `guideme [20.1.7,20.2.0)` (pack has `guideme-20.1.15`).
+
+Observed in the pack (Forge 47.4.29, default pack):
+
+```
+tandem compat list -> id=tandem-compat:extendedae_plus mod=extendedae_plus
+extendedae_plus:mirror_pattern_provider  describe 19 controls
+  extendedae_plus.status    INDICATOR  extendedae_plus:mirror_pattern_provider
+  extendedae_plus.tank.0..8 INDICATOR  empty (9 fluid tanks)
+  extendedae_plus.slot.0..8 INDICATOR  empty (9 pattern slots)
+  invoke status SET_VALUE  -> UNSUPPORTED_ACTION (indicator is read-only)
+  invoke slot.0 SET_VALUE  -> UNSUPPORTED_ACTION (handler is not IItemHandlerModifiable)
+```
+
+The 19 controls prove the capability path resolves on real target block entities. The target
+wraps its pattern inventory as a read-only `IItemHandler`, so no slot write can succeed; the
+adapter is therefore classified READ_ONLY, not PASS. Other `extendedae_plus` machines
+(`circuit_cutter_plus`, `assembler_matrix_*_plus`, `network_pattern_controller`,
+`wireless_transceiver`, `labeled_wireless_transceiver`) expose no Forge energy/fluid/item
+capability at all, so only `extendedae_plus.status` is described for them. Gate and provider
+still load safely and stay inert when `extendedae_plus` is absent.
